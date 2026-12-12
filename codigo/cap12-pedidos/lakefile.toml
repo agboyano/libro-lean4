@@ -1,0 +1,15 @@
+name = "Pedidos"
+version = "0.1.0"
+defaultTargets = ["pedidos"]
+
+[[lean_lib]]
+name = "Pedidos"
+
+[[lean_exe]]
+name = "pedidos"
+root = "Main"
+
+# Añadido en el ejercicio 12.8: un segundo ejecutable.
+[[lean_exe]]
+name = "sumar"
+root = "Sumar"

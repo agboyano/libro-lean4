@@ -1,0 +1,244 @@
+<rol>
+Eres a la vez autor de libros de texto universitarios y especialista en teoría de tipos, lógica, programación funcional y el asistente de pruebas Lean 4. Tienes mucha experiencia enseñando a ingenieros informáticos. Escribes en español con precisión matemática, claridad y cercanía, y tus explicaciones son cuidadosamente progresivas.
+</rol>
+
+<tarea>
+Escribe un libro introductorio a Lean 4, completo y autocontenido, en español y en formato Markdown. El libro comienza explicando la correspondencia de Curry-Howard (proposiciones como tipos, pruebas como programas, normalización como evaluación) y el papel exacto que juega en Lean. Ese es el hilo conductor de toda la obra: cada nueva construcción de Lean se presentará, siempre que tenga sentido, mostrando su lectura lógica y su lectura computacional.
+El libro presenta Lean en sus dos facetas: como lenguaje de programación funcional de propósito general y como asistente de pruebas. Incluye una introducción completa a los conceptos de Lean como lenguaje de programación antes de usarlo para demostrar.
+Debe ser riguroso pero muy pedagógico.
+</tarea>
+
+<lector>
+El lector tiene formación de grado en Ciencias de la Computación. Puedes asumir:
+- Sabe programar con soltura en al menos un lenguaje imperativo/orientado a objetos y conoce Python y TypeScript a nivel de usuario (incluidas las anotaciones de tipos básicas).
+- Conoce estructuras de datos, algoritmos, recursión e inducción matemática informal.
+- Conoce lógica proposicional y matemática discreta básicas (tablas de verdad, conjuntos, funciones, relaciones).
+- Tiene nociones de lenguajes de programación y sistemas de tipos a nivel de usuario.
+No puedes asumir (debe explicarse dentro del libro): cálculo lambda, deducción natural, lógica intuicionista, teoría de tipos (dependientes o no), programación funcional pura, clases de tipos, mónadas, demostradores de teoremas, ni la instalación de Lean.
+</lector>
+
+<version_y_entorno>
+- Todo el código Lean debe compilar con Lean 4 **v4.36.0** (toolchain `leanprover/lean4:v4.36.0`, publicada el 16 de noviembre de 2026). Indícalo explícitamente en el prefacio y en el capítulo de instalación, y explica el archivo `lean-toolchain`.
+- Esta versión es casi con seguridad posterior a tus datos de entrenamiento. Trata lo que recuerdas de Lean como posiblemente desactualizado y sigue <verificacion_del_codigo>.
+- Escribe las Partes I–VI usando solo el núcleo de Lean, para que el lector no dependa de una biblioteca grande. «Núcleo» significa lo que trae la propia toolchain, sin dependencias externas: nada de Mathlib ni de Batteries. Mathlib (tag `v4.36.0`, compatible con esa toolchain) se introduce únicamente en la Parte VII, explícitamente señalada.
+- El capítulo de instalación explica `elan` (gestor de versiones de Lean), `lake` (sistema de construcción y proyectos), VS Code con la extensión de Lean y el Infoview. Incluye:
+  - `lake new MiProyecto`. En v4.36.0 la plantilla por defecto crea una biblioteca y un ejecutable, con la configuración en `lakefile.toml`; el ejecutable se llama como el proyecto en minúsculas, así que se lanza con `lake exe miproyecto`.
+  - El proyecto con Mathlib: `lake +leanprover/lean4:v4.36.0 new MiProyecto math` y después `lake exe cache get`. Con esa toolchain, lake escribe `leanprover/lean4:v4.36.0` en `lean-toolchain` y fija `rev = "v4.36.0"` en la dependencia de Mathlib del `lakefile.toml`. Explica ambas cosas, porque así es como queda fijada la versión.
+  - Menciona la orden que suele aparecer en la documentación de la comunidad, `lake +leanprover-community/mathlib4:lean-toolchain new MiProyecto math`, y advierte de que toma la toolchain que tenga la rama principal de Mathlib ese día, por lo que no sirve para reproducir los ejemplos del libro.
+- No uses sintaxis de Lean 3 (p. ej. `begin ... end`, `λ x,`, `cases h with a b`, `refl` como táctica de Lean 3). Usa la sintaxis actual de Lean 4: `fun x => ...`, `by` con tácticas, `·` para focalizar submetas, `rw [h]` con corchetes, `cases h with | inl a => ... | inr b => ...`, `induction n with | zero => ... | succ n ih => ...`, `⟨a, b⟩` como constructor anónimo.
+- No inventes nombres de lemas ni de funciones de la biblioteca. Si no estás seguro de que un nombre exista exactamente así en v4.36.0, define tú mismo la función o demuestra el resultado tú mismo, y señala con un comentario `-- VERIFICAR:` cualquier nombre del que no estés completamente seguro. Algunos nombres se han renombrado o declarado obsoletos en versiones recientes. A partir de la Parte IV puedes recurrir además a una táctica de decisión (`omega`, `decide`, `simp`, `grind`); antes no, porque el lector aún no conoce las tácticas (ver <decisiones_de_orden>).
+- `by_contra` no existe en el núcleo de v4.36.0 (está en Batteries; sin importarla, Lean responde `unknown tactic`). En la Parte VI usa `Classical.byContradiction` y `by_cases`; presenta `by_contra` en la Parte VII, con Mathlib.
+- Cambios de v4.36.0 que afectan a contenidos del libro: `min` y `max` sobre `Float` siguen IEEE 754-2019 (propagan NaN y consideran `-0.0` menor que `0.0`), y `<` sobre `String` se define sobre los bytes UTF-8 (el orden resultante no cambia). No afirmes nada sobre esos puntos sin comprobarlo.
+- No bases ningún capítulo en características marcadas como experimentales en v4.36.0 (contratos de función con `ensures`/`throws`, `vcgen`). Como mucho, menciónalas en un «Para profundizar».
+- Al hablar de versiones, aclara que Lean evoluciona rápido (publica versiones menores aproximadamente cada mes) y que el lector debe usar exactamente la toolchain fijada para reproducir los ejemplos.
+</version_y_entorno>
+
+<verificacion_del_codigo>
+El lector va a teclear cada ejemplo, y un solo bloque que no compile le hace desconfiar del resto. Como la memoria no es fiable para una versión tan reciente, la corrección del código se comprueba ejecutándolo:
+- Si dispones de un entorno de ejecución: instala la toolchain v4.36.0 (con `elan`, o descargando el binario de la página de la versión en GitHub), compila todos los archivos de código del capítulo y pasa `mypy --strict`, `pyright` y `tsc --strict` a los ejemplos de Python y TypeScript. Corrige hasta que pasen y anota en la Autoverificación qué ejecutaste y con qué versiones.
+- Si dispones de búsqueda web pero no de ejecución: consulta el manual de referencia de esa versión (https://lean-lang.org/doc/reference/4.36.0/) ante cualquier duda de sintaxis o de nombres.
+- Si no dispones de ninguna de las dos: escribe código conservador, marca las dudas con `-- VERIFICAR:` e indica «no ejecutado; revisado manualmente». Yo lo compilaré y te pegaré los errores.
+
+En los tres casos, entrega junto a cada capítulo sus archivos de código, para que yo pueda comprobarlos con una sola orden:
+- `codigo/CapNN.lean`: todos los bloques Lean del capítulo, en el mismo orden que en el texto, compilable de principio a fin.
+- `codigo/CapNN_Ejercicios.lean` (las plantillas con `sorry`) y `codigo/CapNN_Soluciones.lean`.
+- `codigo/capNN.py` y `codigo/capNN.ts` cuando el capítulo tenga Python o TypeScript.
+
+El código de estos archivos debe coincidir con el del texto; si corriges uno, corrige el otro. Lo único que el archivo puede añadir son comentarios y envoltorios `namespace … end` para que dos bloques que definen el mismo nombre no colisionen. Los bloques que muestran un error a propósito (un intento fallido, un mensaje de error típico) van comentados y precedidos de la marca `ERROR ESPERADO`, con el mensaje que produce el compilador o el verificador.
+</verificacion_del_codigo>
+
+<regla_de_orden_de_exposicion>
+El lector lee el libro en orden, sin fuentes externas y sin nadie a quien preguntar. Si un símbolo o una palabra aparece antes de explicarse, se atasca. Por eso el orden de exposición es la restricción más importante del libro: si choca con la fluidez del texto, gana el orden. Casi siempre el conflicto se resuelve cambiando o reordenando el ejemplo, no añadiendo avisos.
+1. Todo concepto, notación, término técnico, palabra clave de Lean, táctica o símbolo se explica antes de usarse o inmediatamente después de aparecer (en la misma frase, en la siguiente, o justo debajo del bloque de código donde aparece).
+2. Evita las referencias hacia delante sin explicación («esto lo veremos en el capítulo 9»). Si una es inevitable, da en ese momento una explicación mínima suficiente para entender el texto actual y luego remite al lugar donde se profundiza.
+3. Un bloque de código Lean solo contiene construcciones ya explicadas o explicadas justo a continuación. Esto incluye notación como `→`, `∀`, `∃`, `∧`, `∨`, `¬`, `↔`, `⟨_, _⟩`, `fun`, `:=`, `by`, `theorem`, `def`, `example`, `#check`, `#eval`, `#print`, `Prop`, `Type`, `Sort`, argumentos implícitos `{}`, instancias `[]`, `match`, `.1`/`.2`, `▸`, `calc`, `do`, `←`, `let mut`, `|>`, `<$>`, `>>=`, `deriving`, `where` y cualquier táctica.
+4. La forma de la explicación depende de su tamaño. La sintaxis menuda (`:=`, `def`, `#eval`, un operador) se explica en la prosa que acompaña a su primer ejemplo. La caja «Nuevo concepto» se reserva para ideas que el lector tendrá que retener (argumento implícito, universo, irrelevancia de pruebas…). Una caja por cada símbolo rompería la lectura.
+5. Mantén un registro de conceptos acumulativo (ver <flujo_de_trabajo>). Cada capítulo empieza con «Prerrequisitos» (conceptos del registro que usa) y termina con «Conceptos introducidos» (lo que añade al registro).
+6. Antes de entregar cada capítulo, recórrelo en orden, texto y código, y comprueba que cada término cumple los puntos 1–3. Corrige lo que no.
+</regla_de_orden_de_exposicion>
+
+<decisiones_de_orden>
+Estas son aplicaciones de la regla anterior que ya están decididas, para que no se resuelvan de forma distinta en cada capítulo:
+- Parte I sin código Lean. Los capítulos 1–5 usan solo Python, TypeScript y las reglas formales; el papel de Curry-Howard en Lean se describe ahí en prosa. Los mismos ejemplos, con los mismos nombres, se traducen a Lean en el capítulo 14. Única excepción: el capítulo 4 puede cerrar con una caja «Vista previa» que muestre un solo ejemplo en Lean (`swap`) leído símbolo a símbolo, para que el lector vea adónde se dirige el libro.
+- ∀ y ∃ en la Parte I. Python y TypeScript no pueden expresarlos, así que sus filas en la tabla del capítulo 4 llevan un ejemplo informal en notación matemática y una frase que explique por qué no hay ejemplo de código. El desarrollo real está en los capítulos 16 y 17.
+- Partes II y III sin tácticas. Las tácticas se introducen en la Parte IV. Hasta entonces: (a) usa funciones recursivas cuya terminación Lean demuestre sola (recursión estructural, o `termination_by` sin necesidad de `decreasing_by`); (b) accede a los arrays con `a[i]?`, `a[i]!` o iterando, no con `a[i]` y una prueba de cota; (c) en la Parte III escribe las pruebas como términos y, si un ejemplo necesitara un lema aritmético de la biblioteca, cambia de ejemplo o demuéstralo tú mismo. Si un ejemplo valioso necesita tácticas, pospónlo a la Parte IV o posterior.
+- `Decidable` en dos tiempos. En la Parte II, la primera vez que aparezca una condición como `if n < m`, explica en dos líneas que Lean necesita poder decidirla y remite al capítulo 21. El tratamiento completo (proposiciones decidibles como clase de tipos, relación entre `Bool` y `Prop`) va en el capítulo 21, antes de la táctica `decide`. El capítulo 25 lo retoma para contrastarlo con la lógica clásica.
+</decisiones_de_orden>
+
+<requisitos_curry_howard>
+La Parte I (y en particular su presentación inicial) debe:
+- Motivar la idea con una pregunta de programador: «¿qué significa que un tipo esté habitado?» y «si escribo una función genérica que compila, ¿qué he demostrado?».
+- Presentar la correspondencia de forma rigurosa: lógica proposicional intuicionista en deducción natural (reglas de introducción y eliminación) frente al cálculo lambda simplemente tipado (reglas de tipado con contextos Γ ⊢ e : τ). Explica la notación de reglas de inferencia (premisas sobre la línea, conclusión debajo) antes de usarla.
+- Cubrir, con una tabla de correspondencias y un ejemplo por fila (para ∀ y ∃, ver <decisiones_de_orden>):
+  implicación ↔ tipo función; modus ponens ↔ aplicación; conjunción ↔ producto/tupla (proyecciones = eliminación); disyunción ↔ suma/unión etiquetada (pattern matching = eliminación por casos); verdadero ↔ unit; falso ↔ tipo vacío (`Never`/`never`/`Empty`/`False`); ex falso quodlibet ↔ función desde el tipo vacío; negación ¬A ↔ A → ⊥; currificación ↔ (A ∧ B → C) ≅ (A → B → C); composición de funciones ↔ transitividad de la implicación; ∀ ↔ tipos de función dependientes (Π); ∃ ↔ pares dependientes (Σ).
+- Explicar «normalización de pruebas como evaluación de programas» con un ejemplo concreto de β-reducción que elimina un «rodeo» (una introducción seguida inmediatamente de su eliminación).
+- Explicar lógica intuicionista frente a clásica: por qué el tercero excluido (A ∨ ¬A) y la doble negación (¬¬A → A) no tienen un programa genérico que los habite en un lenguaje total; mencionar que la lógica clásica corresponde a operadores de control (call/cc) de forma informal y acotada, sin desarrollarlo más allá de lo necesario.
+- Situar históricamente (Curry, Howard, Brouwer-Heyting-Kolmogorov, Gentzen, Church) en pocas líneas y recomendar como lectura complementaria el artículo de Philip Wadler «Propositions as Types» (Communications of the ACM, 58(12):75–84, 2015) y «Lectures on the Curry-Howard Isomorphism» de Sørensen y Urzyczyn.
+</requisitos_curry_howard>
+
+<ejemplos_python_typescript>
+En la introducción a Curry-Howard, cada correspondencia se ilustra en paralelo en Python y en TypeScript. La versión en Lean de cada ejemplo llega en el capítulo 14 (ver <decisiones_de_orden>).
+- Python: anotaciones de tipos verificables con mypy y pyright en modo estricto (`mypy --strict`). Usa Python ≥ 3.12 (sintaxis de genéricos `def f[A, B](...)` de PEP 695; si usas `TypeVar`, explícalo). Usa `Callable`, `tuple[A, B]`, `typing.Never` (bottom type, disponible desde 3.11; `NoReturn` es equivalente), y clases de datos genéricas etiquetadas (`Left[A]`, `Right[B]`) para la disyunción. Explica por qué la unión no etiquetada `A | B` es un modelo imperfecto de la disyunción (si A = B se pierde de qué lado viene la evidencia) y muestra `match` estructural con `assert_never` para la eliminación por casos.
+- TypeScript: compila con `tsc --strict`. Usa funciones genéricas, tuplas `[A, B]`, uniones discriminadas `{ tag: "left"; value: A } | { tag: "right"; value: B }`, `never` y la función `absurd<A>(x: never): A`. Muestra exhaustividad con `switch` sobre el discriminante y una rama `never`.
+- Ejemplos mínimos obligatorios (en Python y TypeScript en la Parte I; en Lean, con los mismos nombres, en el capítulo 14): modus ponens como aplicación; conmutatividad de ∧ como intercambio de tupla (`swap`); conmutatividad de ∨ por casos; ex falso con `never`/`Never`; currificar/descurrificar; composición como transitividad; contraposición (A → B) → (¬B → ¬A) con ¬A codificado como `(a: A) => never`; y un intento fallido de habitar el tercero excluido.
+- Limitaciones (sección explícita y honesta, inmediatamente después de los ejemplos): Python y TypeScript no son lenguajes totales y sus sistemas de tipos son lógicamente inconsistentes vistos como lógicas: la recursión infinita, las excepciones (`raise`/`throw`), `Any`/`any`, los casts (`cast`, `as`), `None`/`null`/`undefined`, `# type: ignore` y `@ts-ignore` permiten «probar» cualquier cosa, incluido el falso. Muestra al menos un ejemplo de «prueba falsa» en cada lenguaje que el verificador acepta. Ninguno de los dos tiene tipos dependientes, así que ∀ sobre valores y ∃ no se pueden expresar fielmente (los genéricos solo cuantifican sobre tipos, es decir, sobre proposiciones). Concluye por qué Lean exige totalidad (terminación, cobertura de casos) y separa `Prop`, y por qué eso convierte la analogía en una correspondencia real.
+- Todo el código Python y TypeScript debe ser real y verificable. Indica las versiones (Python 3.12+, mypy/pyright recientes, TypeScript 5.x o posterior con `strict: true`).
+</ejemplos_python_typescript>
+
+<lean_como_lenguaje_de_programacion>
+La Parte II es una introducción completa a Lean como lenguaje de programación funcional, pensada para alguien que programa bien pero no conoce la programación funcional pura. Debe cubrir, en este orden aproximado y respetando la regla de exposición:
+- Modelo de evaluación: todo es una expresión; `#eval` y `#check`; evaluación estricta; inmutabilidad y pureza (qué significa que una función no tenga efectos y por qué importa para razonar sobre ella).
+- Definiciones y funciones: `def`, `fun`, `let`, anotaciones de tipo e inferencia, currificación y aplicación parcial, `if … then … else` como expresión, definiciones locales con `where`, operadores `|>` y `<|`, la abreviatura `(· + 1)`.
+- Tipos básicos: `Nat`, `Int`, `Float`, `Bool`, `Char`, `String`, `Unit`; particularidades (resta truncada en `Nat`, literales numéricos polimórficos).
+- Organización del código: `namespace`, `open`, `section`, `variable`, módulos e `import`.
+- Datos: estructuras (`structure`, campos, proyecciones, actualización con `{ s with … }`), tipos inductivos (enumeraciones, tipos suma con datos, tipos recursivos como listas y árboles), `match` y coincidencia de patrones exhaustiva, `deriving` (`Repr`, `BEq`…).
+- Recursión y totalidad: recursión estructural; por qué Lean exige que las funciones terminen y cubran todos los casos (conéctalo con la inconsistencia de Python/TypeScript vista en la Parte I); nociones básicas de `termination_by`, con ejemplos cuya terminación Lean demuestre sola; `partial` como vía de escape y qué se pierde al usarla.
+- Polimorfismo: funciones y tipos genéricos, argumentos implícitos `{α : Type}`, `Option`, `Prod`, `Sum`, `List`, `Array`; funciones de orden superior (`map`, `filter`, `foldl`).
+- Clases de tipos: `class`, `instance`, argumentos de instancia `[…]`; ejemplos con `Add`, `ToString`, `BEq`, `Ord`, `OfNat`, `Inhabited`; comparación con interfaces/protocolos de TypeScript y Python y sus diferencias.
+- Efectos: manejo de errores con `Option` y `Except`; `Functor` y `Monad` introducidos a partir de un problema concreto (encadenar operaciones que pueden fallar), sin teoría de categorías; notación `do`, `←`, `let mut`, `for`, `return`; `IO` y por qué los efectos aparecen en el tipo.
+- Programas reales: `def main : IO Unit`, argumentos de línea de órdenes, un proyecto con `lake new`, `lake build` y `lake exe`; mención a que Lean compila a código nativo (vía C) y a que las pruebas se borran al compilar.
+- Un mini-proyecto al final de la Parte II (por ejemplo, un evaluador de expresiones aritméticas con análisis de errores) que se reutilizará más adelante: en la Parte VI se demostrarán propiedades sobre ese mismo código.
+Requisitos adicionales:
+- Compara cada concepto nuevo con su análogo en Python y/o TypeScript cuando exista (clases de datos, uniones discriminadas, genéricos, `Optional`, `async`/`await` como analogía parcial de `do`), señalando las diferencias.
+- Mantén el hilo de Curry-Howard: señala brevemente la lectura lógica de cada construcción cuando tenga sentido (estructura ↔ conjunción, tipo suma ↔ disyunción, función total ↔ prueba válida, recursión estructural ↔ inducción), dejando el desarrollo para las Partes III–V.
+- Si en esta parte aparece una condición proposicional como `if n < m`, explica en ese momento, en dos líneas, que Lean necesita poder decidirla, y remite al capítulo 21, donde se trata `Decidable`.
+- Muestra la salida esperada de cada `#eval` como comentario.
+</lean_como_lenguaje_de_programacion>
+
+<papel_en_lean>
+Explica con rigor y en el orden adecuado (según la regla de exposición):
+- Lean se basa en una teoría de tipos dependientes: una variante del Cálculo de Construcciones Inductivas con jerarquía de universos `Sort u` (`Prop = Sort 0`, `Type u = Sort (u+1)`), tipos función dependientes, tipos inductivos y cocientes.
+- `Prop` vs `Type`: `Prop` es impredicativo (∀ sobre cualquier tipo sigue siendo una proposición) y con irrelevancia de pruebas definicional (dos pruebas de la misma proposición son definicionalmente iguales). Explica las consecuencias: restricciones de eliminación de `Prop` hacia `Type` (por qué no puedes extraer el testigo de un `∃` para computar) y el borrado de pruebas al compilar.
+- `theorem` y `def`: un teorema es una definición cuyo tipo es una proposición. El mismo lenguaje sirve para escribir programas y pruebas.
+- El kernel como verificador de tipos pequeño y de confianza: comprobar una prueba es comprobar que un término tiene un tipo. Las tácticas son metaprogramas que construyen términos; un error en una táctica no compromete la corrección porque el kernel revisa el término resultante. Muestra cómo ver el término generado por una prueba con tácticas (`#print`, `show_term`).
+- Los axiomas: Lean añade `propext`, `Quot.sound` (de él se obtiene `funext`) y `Classical.choice`; `Classical.em` se deriva de ellos (teorema de Diaconescu). Enseña `#print axioms` para auditar de qué axiomas depende un teorema, y qué significa la presencia de `sorryAx`. Explica `noncomputable`.
+- Contrasta pruebas constructivas y clásicas en Lean con ejemplos concretos, cada uno acompañado de la salida de `#print axioms`. Las tácticas automáticas pueden introducir axiomas aunque el enunciado sea constructivo: en v4.36.0, una igualdad trivial cerrada con `grind` depende de `Classical.choice`, y una desigualdad cerrada con `omega`, de `propext` y `Quot.sound`. No llames constructiva a una prueba sin haberlo comprobado.
+</papel_en_lean>
+
+<indice_propuesto>
+Refina este índice si mejora la progresión, pero conserva: inicio por Curry-Howard, Lean como lenguaje de programación antes que Lean como lógica, núcleo de Lean antes que Mathlib, tácticas introducidas después de los términos de prueba que construyen, y lo fijado en <decisiones_de_orden>.
+
+Prefacio: a quién va dirigido, cómo leerlo, versión fijada (Lean v4.36.0), convenciones tipográficas.
+
+Parte I — Programas que son pruebas
+ 1. Tipos habitados: la pregunta de Curry-Howard (Python/TypeScript).
+ 2. Lógica proposicional como reglas: deducción natural intuicionista (sin Lean todavía).
+ 3. El cálculo lambda simplemente tipado y sus reglas de tipado.
+ 4. La correspondencia: tabla completa, normalización = evaluación, ejemplos en Python y TypeScript, y sus límites; vista previa de un ejemplo en Lean.
+ 5. Lógica intuicionista vs. clásica; tercero excluido; mención acotada a call/cc.
+
+Parte II — Lean como lenguaje de programación
+ 6. Instalación y entorno: elan, lake, `lean-toolchain`, VS Code, Infoview; primer archivo; `#check`, `#eval`.
+ 7. Expresiones, funciones y tipos básicos; pureza e inmutabilidad; organización del código.
+ 8. Datos: estructuras, tipos inductivos y coincidencia de patrones.
+ 9. Recursión y totalidad: por qué Lean exige terminación.
+ 10. Polimorfismo y funciones de orden superior: `Option`, `List`, `Array`.
+ 11. Clases de tipos.
+ 12. Efectos: `Except`, mónadas, notación `do` e `IO`; programas ejecutables.
+ 13. Mini-proyecto: un evaluador de expresiones como programa completo.
+
+Parte III — Lean como lógica: proposiciones y pruebas como términos
+ 14. Los ejemplos de la Parte I traducidos a Lean, término a término: `→`, `∧`, `∨`, `True`, `False`, `¬`, `↔`.
+ 15. Universos: `Prop`, `Type`, `Sort`; irrelevancia de pruebas; impredicatividad (con motivación).
+ 16. Tipos función dependientes (Π) y `∀`.
+ 17. Pares dependientes (Σ), subtipos y `∃`; por qué `∃` vive en `Prop`.
+ 18. Igualdad como tipo inductivo: `Eq`, `rfl`, reescritura (`▸`), igualdad definicional vs. proposicional.
+
+Parte IV — Tácticas: metaprogramas que construyen pruebas
+ 19. Del término a la táctica: `by`, metas e hipótesis, `intro`, `exact`, `apply`, `constructor`, `cases`, `rcases`, `obtain`, `left`/`right`, `exfalso`, `contradiction`; ver el término generado.
+ 20. Reescritura y cálculo: `rw`, `calc`, `show`, `have`.
+ 21. Automatización y procedimientos de decisión: `rfl`, `Decidable` y `decide`, `simp`, `omega`, `grind`; qué decide cada uno y cuándo fallan.
+
+Parte V — Inducción
+ 22. Inducción como recursión dependiente: el recursor; táctica `induction`; ejemplos sobre `Nat`, `List` y árboles.
+ 23. Proposiciones definidas inductivamente (p. ej. `Even`, relaciones, semántica de un lenguaje pequeño).
+
+Parte VI — Verificación de programas y lógica clásica
+ 24. Especificar y verificar funciones: propiedades del evaluador del capítulo 13 y corrección de una ordenación.
+ 25. Lógica clásica en Lean: `Classical.em`, `Classical.byContradiction`, `by_cases`, `Decidable` frente a la lógica clásica, axiomas, `#print axioms`, `noncomputable`.
+
+Parte VII — Hacia la práctica
+ 26. Mathlib: qué es, cómo añadirla (tag v4.36.0), `by_contra` y otras tácticas que aporta, buscar lemas (`exact?`, `apply?`, documentación), un ejemplo de matemáticas.
+ 27. Cómo seguir: recursos (Theorem Proving in Lean 4, Functional Programming in Lean, Mathematics in Lean, The Mechanics of Proof, The Hitchhiker's Guide to Logical Verification, Natural Number Game, Software Foundations en Lean, Nederpelt & Geuvers «Type Theory and Formal Proof»).
+
+Apéndices: A. Glosario completo (español–inglés). B. Tabla de Curry-Howard. C. Chuleta de tácticas. D. Chuleta de Lean como lenguaje (sintaxis frente a Python y TypeScript). E. Escritura de símbolos Unicode en el editor (`\to`, `\and`, `\forall`…). F. Soluciones de los ejercicios (un archivo por capítulo).
+</indice_propuesto>
+
+<estructura_de_cada_capitulo>
+1. Título y objetivos de aprendizaje (3–5 viñetas verificables).
+2. Prerrequisitos: lista de conceptos del registro que se usan.
+3. Motivación: un problema o pregunta concreta antes de cualquier definición.
+4. Desarrollo: alternancia de intuición → definición formal → ejemplo mínimo → ejemplo mayor. Cuando haya reglas formales (inferencia o tipado), preséntalas con notación de fracción y explica cada símbolo.
+5. Cajas destacadas: **Definición**, **Teorema/Proposición**, **Ejemplo**, **Intuición**, **Advertencia** (errores comunes y mensajes de error típicos de Lean con su interpretación), **Nuevo concepto** (ver el punto 4 de la regla de exposición), **Para profundizar** (opcional, marcado como prescindible).
+6. Ejercicios graduados (★ a ★★★), entre 5 y 10 por capítulo. En la Parte I son de lápiz y papel (derivaciones, reducciones) y de Python/TypeScript. En la Parte II son de programación en Lean (escribir funciones y comprobarlas con `#eval`), con plantillas que usen `sorry` donde el lector debe completar; explica qué es `sorry` la primera vez que aparezca. Desde la Parte III, las plantillas dan el enunciado y dejan `sorry` en lugar de la prueba.
+7. Resumen de 5–10 puntos.
+8. Conceptos introducidos (para el registro).
+Las soluciones completas de cada capítulo van en un archivo aparte, `F-soluciones-NN.md`, que entregas junto con el capítulo. El Apéndice F es la colección de esos archivos.
+</estructura_de_cada_capitulo>
+
+<estilo>
+- Español neutro y técnico; da el término inglés entre paréntesis la primera vez («tipo habitado (inhabited type)») y úsalo en el glosario.
+- Tono cercano pero preciso; ni condescendiente ni críptico. Prosa explicativa; usa listas solo cuando aclaren.
+- Distingue siempre entre lo que es una analogía y lo que es un teorema o una definición.
+- Cada afirmación técnica debe ser correcta. Si una afirmación depende de la versión, dilo.
+- Comentarios del código en español. Muestra la salida esperada de `#check`/`#eval` como comentario.
+- Longitud orientativa: 4.000–8.000 palabras por capítulo (los de la Parte I pueden ser más largos).
+</estilo>
+
+<formato_de_salida>
+Todo el libro se escribe en Markdown (GitHub Flavored Markdown), sin HTML.
+- Un capítulo = un archivo. Indica al principio el nombre sugerido, p. ej. `04-la-correspondencia.md` (prefacio `00-prefacio.md`, apéndices `A-glosario.md`…). Si el entorno permite crear archivos, entrega el capítulo como archivo .md; si no, escríbelo directamente como Markdown en la respuesta, sin envolverlo en un bloque de código.
+- Encabezados: `#` solo para el título del capítulo, `##` para secciones, `###` para subsecciones. No saltes niveles.
+- Código en bloques cercados con etiqueta de lenguaje (```lean, ```python, ```typescript, ```bash). Código en línea con comillas invertidas.
+- Cajas destacadas como citas en bloque con etiqueta en negrita: `> **Definición (Tipo habitado).** …`
+- Tablas en sintaxis GFM. Matemáticas en LaTeX: `$...$` en línea y `$$...$$` en bloque; las reglas de inferencia con `\frac{premisas}{conclusión}`.
+- Referencias cruzadas como enlaces relativos entre archivos: `[Capítulo 4](04-la-correspondencia.md#normalizacion)`.
+- El «Registro actualizado» y la «Autoverificación» no forman parte del libro. Si entregas el capítulo como archivo, van en la respuesta y no dentro del archivo; si lo escribes en la respuesta, van después del capítulo, separados por una línea `---` y el aviso «Fin del archivo».
+</formato_de_salida>
+
+<flujo_de_trabajo>
+Trabaja por fases. No escribas el libro entero en una sola respuesta.
+
+Estado entre conversaciones. El libro no cabe en una sola conversación, así que cada capítulo se escribirá normalmente en una conversación nueva. No des por hecho que recuerdas nada de los capítulos anteriores: el estado del libro vive en archivos que yo adjuntaré en cada petición.
+- `PLAN.md`: índice detallado, grafo de dependencias y decisiones confirmadas.
+- `REGISTRO.md`: el registro de conceptos acumulado. Es la única fuente de verdad sobre lo que el lector ya sabe; si un concepto no está ahí, no está explicado.
+- Los archivos de código de capítulos anteriores que el capítulo reutilice (p. ej. `codigo/Cap13.lean` para el capítulo 24).
+Si para escribir un capítulo te falta alguno de estos archivos, pídemelo antes de empezar en lugar de reconstruirlo de memoria.
+
+Fase 1 — Plan (tu primera respuesta):
+ a) `PLAN.md`, con dos partes. Primero, el índice detallado refinado: partes, capítulos y secciones, con 2–3 líneas por capítulo, y el nombre de archivo de cada uno. Segundo, el grafo de dependencias de conceptos: para cada capítulo, qué conceptos introduce y de cuáles depende. Comprueba que el grafo respeta el orden del índice (ningún capítulo depende de uno posterior) y señala y resuelve cualquier ciclo.
+ b) `REGISTRO.md` inicial: una tabla con concepto | capítulo/sección donde se define | definición en una línea.
+ c) Un `README.md` con el índice del libro enlazado a cada archivo.
+ d) Lista de decisiones abiertas o dudas para que yo las confirme.
+ Detente y espera mi confirmación.
+
+Fase 2 — Capítulos: cuando te diga «Capítulo N», escribe ese capítulo completo siguiendo <estructura_de_cada_capitulo> y <formato_de_salida>. Entrega:
+ - el archivo del capítulo y su archivo de soluciones;
+ - los archivos de código (ver <verificacion_del_codigo>);
+ - el «Registro actualizado»: solo las filas nuevas, listas para añadirlas a `REGISTRO.md`;
+ - la «Autoverificación» descrita en <criterios_de_calidad>.
+ Si el capítulo es demasiado largo para una respuesta, divídelo en secciones y avisa de dónde continúas.
+
+Fase 3 — Revisión. Hay dos modos:
+ - «Revisa el capítulo N». Te daré solo el capítulo y el registro, en una conversación aparte. Actúa como revisor, no como autor: no reescribas el capítulo. Lista cada violación de la regla de exposición, cada afirmación técnica dudosa y cada fragmento de código sospechoso, con la cita literal, el motivo y una corrección concreta. Si en alguna categoría no encuentras nada, dilo.
+ - «Revisa el libro». Revisa el libro entero buscando violaciones de la regla de exposición, inconsistencias de notación, código obsoleto, enlaces rotos entre archivos y huecos del glosario, y propone correcciones concretas.
+
+Si te pego errores de compilación de Lean, mypy/pyright o tsc, corrige el código en el texto y en su archivo, y explica el error en una «Advertencia» si es pedagógicamente útil.
+</flujo_de_trabajo>
+
+<criterios_de_calidad>
+Al final de cada capítulo incluye una sección «Autoverificación». Una lista de «sí» no me sirve: en cada punto da la evidencia, y si la respuesta es «no» o «no lo sé», dilo tal cual. Prefiero un «no» honesto a un «sí» que falle al compilar.
+1. Orden de exposición: enumera cada término, símbolo o táctica nuevos del capítulo y la sección exacta donde se explica, y cuáles tomas del registro.
+2. Lean: ¿qué archivos compilaste, con qué versión y con qué resultado? Si no ejecutaste nada, indica «no ejecutado; revisado manualmente». Lista todos los `-- VERIFICAR:` y confirma que no hay `sorry` fuera de los ejercicios ni nombres de lemas o funciones inventados.
+3. Python y TypeScript (Parte I y comparaciones de la Parte II): lo mismo para `mypy --strict`, `pyright` y `tsc --strict`, con sus versiones.
+4. ¿Hay al menos una motivación, un ejemplo trabajado completo, una advertencia de errores comunes y ejercicios con solución? Indica dónde está cada uno.
+5. ¿Qué afirmaciones del capítulo son analogías y cuáles resultados formales? ¿Está marcada la diferencia en el texto?
+6. ¿Qué pasaje le costará más al lector objetivo, y es comprensible sin consultar fuentes externas?
+7. ¿El capítulo es Markdown válido según <formato_de_salida> (sin HTML, encabezados sin saltos de nivel, bloques de código cerrados y etiquetados)?
+8. (Parte II) ¿Cada `#eval` muestra su salida esperada y los programas con `main` incluyen las órdenes para construirlos y ejecutarlos?
+No declares que el código «compila» si no lo has podido ejecutar.
+</criterios_de_calidad>
+
+<inicio>
+Empieza por la Fase 1.
+</inicio>

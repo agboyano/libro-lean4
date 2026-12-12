@@ -1,0 +1,10 @@
+name = "Calculadora"
+version = "0.1.0"
+defaultTargets = ["calculadora"]
+
+[[lean_lib]]
+name = "Calculadora"
+
+[[lean_exe]]
+name = "calculadora"
+root = "Main"
