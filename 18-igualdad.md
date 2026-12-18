@@ -180,7 +180,7 @@ La pregunta «¿qué demuestra `rfl`?» se convierte así en «¿qué cálculos 
 
 ### Los cálculos, uno a uno
 
-Las secciones 15.4 y 16.5 hablaron de «iguales por definición» y de «calcular lo necesario» sin desglosarlo. El kernel conoce una lista corta y fija de pasos de cálculo. Cada uno tiene, por tradición, una letra griega. Los siguientes ejemplos aíslan cada paso; todos se cierran con `rfl`.
+Las secciones 15.4 y 16.5 hablaron de «iguales por definición» y de «calcular lo necesario» sin desglosarlo. El kernel conoce una lista corta de pasos de cálculo; estos son los principales. Cada uno tiene, por tradición, una letra griega. Los siguientes ejemplos aíslan cada paso; todos se cierran con `rfl`.
 
 **δ (delta): desplegar una definición.** Un nombre se sustituye por el cuerpo de su definición.
 
@@ -244,7 +244,7 @@ En la práctica los pasos se encadenan sin que los veas:
 example : double (2 + 1) = 6 := rfl
 ```
 
-Aquí hay un δ para desplegar `double`, un β para aplicar su cuerpo, más despliegues para llegar a la definición de la suma, y un ι por cada `succ` que la suma desmonta.
+Aquí hay un δ para desplegar `double`, un β para aplicar su cuerpo, más despliegues para llegar a la definición de la suma, y, en principio, un ι por cada `succ` que la suma desmonta (con números concretos el kernel usa un atajo: suma en binario).
 
 > **Definición (Igualdad definicional).** Dos expresiones son *iguales por definición* (definitionally equal), o *convertibles*, cuando el kernel las identifica usando solo los pasos δ, β, ι, η, ζ y la irrelevancia de pruebas, aplicados en cualquier lugar de las expresiones y en cualquier sentido. Se escribe $a \equiv b$. No es una proposición de Lean: es un juicio que el verificador hace por su cuenta, y no deja ningún término.
 
@@ -409,7 +409,7 @@ example (a b : Nat) (h : a = b) (ha : a + 1 = 5) : b + 1 = 5 :=
   Eq.subst (motive := fun x => x + 1 = 5) h ha
 ```
 
-La escritura `(motive := …)` es nueva: da un argumento *por su nombre*, sea implícito o explícito, sin tener que escribir `@` y rellenar los demás con guiones bajos. Sirve con cualquier función. Leído así, el término dice exactamente qué pasa: en el predicado «`x + 1 = 5`», que se cumple para `a` por `ha`, se cambia `a` por `b`.
+La escritura `(motive := …)` es la de la sección 10.1, que da un argumento *por su nombre*. Allí la usamos con un argumento implícito; sirve igual con los explícitos, sin tener que escribir `@` y rellenar los demás con guiones bajos, y con cualquier función. Leído así, el término dice exactamente qué pasa: en el predicado «`x + 1 = 5`», que se cumple para `a` por `ha`, se cambia `a` por `b`.
 
 ### `▸`: que lo busque Lean
 
@@ -420,7 +420,7 @@ example (a b : Nat) (h : a = b) (ha : a + 1 = 5) : b + 1 = 5 :=
   h ▸ ha
 ```
 
-El triángulo se teclea `\t`. `h ▸ e` se lee «`e`, reescrito con `h`». Si `h : a = b` y `e` prueba algo sobre `a`, entonces `h ▸ e` prueba lo mismo sobre `b`. Para calcular el predicado, Lean parte del tipo que se espera: busca en él las apariciones de `b`, las cambia por `a`, y comprueba que lo que resulta es el tipo de `e`. Si en el tipo esperado no aparece `b`, prueba con la igualdad al revés:
+El triángulo se teclea `\t`. `h ▸ e` se lee «`e`, reescrito con `h`». Si `h : a = b` y `e` prueba algo sobre `a`, entonces `h ▸ e` prueba lo mismo sobre `b`. Para calcular el predicado, Lean parte del tipo que se espera: busca en él las apariciones de `b`, las cambia por `a`, y comprueba que lo que resulta es el tipo de `e`. Si en el tipo esperado no aparece `b`, prueba con la igualdad al revés (y, si tampoco así encaja, prueba a reescribir el tipo de `e`):
 
 ```lean
 example (p : Nat → Prop) (a b : Nat) (h : a = b) (hb : p b) : p a :=
@@ -439,7 +439,7 @@ example (xs : List Nat) (h : xs = []) : xs.length = 0 :=
 
 En el primero, `n + 1 = 4` no sale por `rfl`: con `n` variable no hay nada que calcular. Reescrito con `h`, el enunciado es `3 + 1 = 4`, y ese sí.
 
-> **Nuevo concepto (Reescritura con `▸`).** Si `h : a = b`, el término `h ▸ e` tiene el tipo de `e` con `a` cambiado por `b` (o, si el tipo esperado no menciona `b`, con `b` cambiado por `a`). Qué apariciones cambian lo deduce Lean del tipo que se espera. Es $({=}\text{E})$ con el predicado calculado por Lean. No es una operación primitiva: el elaborador la traduce a la función de eliminación de `Eq`.
+> **Nuevo concepto (Reescritura con `▸`).** Si `h : a = b`, el término `h ▸ e` tiene el tipo de `e` con `a` cambiado por `b` (o, si el tipo esperado no menciona `b`, con `b` cambiado por `a`). Qué apariciones cambian lo deduce Lean del tipo que se espera. Es $({=}\text{E})$ con el predicado calculado por Lean. No es una operación primitiva: el elaborador la traduce a una sustitución como la de `Eq.subst`.
 
 ### Cambiar el tipo de un dato
 
@@ -478,7 +478,7 @@ end Dep
 
 El segundo ejemplo no necesita conversión: `1 + 2` y `3` son iguales por definición, y (Conv) se encarga. El tercero sí: `k` es una variable, y que valga `3` lo dice una hipótesis, no un cálculo. Ahí la prueba tiene que intervenir en el término. (`h.symm` da la vuelta a la igualdad, de `k = 3` a `3 = k`; es de la sección siguiente.)
 
-¿Por qué puede una prueba, aquí, producir un dato, si la sección 17.5 lo prohibía para `∃`? Por la eliminación de singleton. `Eq` tiene un solo constructor, y ese constructor no guarda ninguna información oculta: su único argumento, `a`, ya figura en el tipo `a = a` que construye. Es el caso de la «regla algo más amplia» que la sección 17.6 dejó en un paréntesis. Un `match` sobre una prueba de `n = m` no puede aprender nada que no esté ya en el enunciado, y no hay dos pruebas entre las que distinguir.
+¿Por qué puede una prueba, aquí, producir un dato, si la sección 17.5 lo prohibía para `∃`? Por la eliminación de singleton. `Eq` tiene un solo constructor, y ese constructor no guarda nada: `a` es un parámetro del tipo, fijado por el enunciado, y no un campo (en `MyEq`, `refl` no tiene ningún argumento). Cumple las dos condiciones de la sección 17.6. Un `match` sobre una prueba de `n = m` no puede aprender nada que no esté ya en el enunciado, y no hay dos pruebas entre las que distinguir.
 
 Tampoco hay nada que hacer al ejecutar. `Vec.cast` no recorre el vector ni lo copia: la prueba `h` se borra al compilar (sección 15.6), y lo que queda es la función identidad. El último ejemplo lo dice en el lenguaje del kernel: convertir con `rfl` es, por definición, no hacer nada.
 
@@ -731,7 +731,7 @@ theorem succ_ne_zero (n : Nat) : n + 1 ≠ 0 :=
 
 Aquí `h : n + 1 = 0` va en el sentido contrario al que necesitamos, de modo que se le da la vuelta.
 
-Para valores concretos construidos con constructores distintos no hace falta inventar el predicado. Lean sabe hacerlo, y basta un `nomatch` (sección 14.5), que declara que la hipótesis no tiene ningún caso posible:
+Para valores concretos que difieren en algún constructor no hace falta inventar el predicado. Lean sabe hacerlo, y basta un `nomatch` (sección 14.5), que declara que la hipótesis no tiene ningún caso posible:
 
 ```lean
 example : 2 ≠ 3 := fun h => nomatch h
@@ -863,7 +863,7 @@ example (a b c d : Nat) (h1 : a = b) (h2 : b = c) (h3 : c = d) : a = d :=
     _ = d := h3
 ```
 
-Un bloque `calc` es una lista de pasos. Cada paso tiene la forma `enunciado := prueba`. En el primero se escribe la igualdad entera. En los siguientes, el guion bajo de la izquierda significa «el lado derecho del paso anterior»: la segunda línea dice `b = c`, y la tercera, `c = d`. Los pasos deben ir alineados. El resultado del bloque es la igualdad entre el primer lado izquierdo y el último lado derecho, aquí `a = d`.
+Un bloque `calc` es una lista de pasos. Cada paso tiene la forma `enunciado := prueba`. En el primero se escribe la igualdad entera. En los siguientes, el guion bajo de la izquierda significa «el lado derecho del paso anterior»: la segunda línea dice `b = c`, y la tercera, `c = d`. Los pasos que empiezan por `_` deben ir alineados entre sí; el primero puede ir en la línea de `calc` o en la siguiente. El resultado del bloque es la igualdad entre el primer lado izquierdo y el último lado derecho, aquí `a = d`.
 
 > **Nuevo concepto (`calc`).** `calc` encadena pasos `aᵢ = aᵢ₊₁`, cada uno con su prueba, y los une por transitividad. Es un término como cualquier otro: puede ir donde se espere una prueba, y equivale al encadenamiento de `Eq.trans` que escribirías a mano. No demuestra nada por sí mismo; su valor es que el enunciado de cada paso queda escrito, y Lean comprueba cada prueba contra el suyo.
 
@@ -1102,7 +1102,7 @@ theorem length_append {α : Type} :
 
 1. Para el tipo `Light`, con la instancia de `BEq` derivada, demuestra por casos que `==` es reflexiva.
 2. Demuestra `beq_refl` para `Nat` por recursión. Antes, comprueba que `fun _ => rfl` no sirve, y explica por qué.
-3. Define una instancia de `BEq` para `Parity` que sea reflexiva y simétrica, pero que declare «iguales» dos valores distintos, y demuestra las dos cosas en `parity_beq` y `parity_ne`.
+3. Define una instancia de `BEq` para `Parity` que sea reflexiva y simétrica, pero que declare «iguales» dos valores distintos, y demuestra que lo hace: `parity_beq` dice que `==` los da por iguales y `parity_ne` que no lo son.
 4. Sin ejecutar nada: ¿qué responde `#eval [0.0 / 0.0].contains (0.0 / 0.0 : Float)`, sabiendo que `contains` compara con `==`? ¿Y es demostrable `(0.0 / 0.0 : Float) ≠ 0.0 / 0.0`?
 
 ```lean

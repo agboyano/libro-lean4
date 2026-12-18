@@ -38,7 +38,7 @@ def sumOdds : Nat → Nat
 #eval [sumOdds 1, sumOdds 2, sumOdds 3, sumOdds 4]    -- [1, 4, 9, 16]
 ```
 
-La suma de los primeros `n` impares parece ser `n * n`. Ni `simp`, ni `omega`, ni `grind` prueban `sumOdds n = n * n` para todo `n`: las tres trabajan sobre la meta que tienen delante con un número fijo de pasos, y aquí hace falta un argumento cuya longitud depende de `n`.
+La suma de los primeros `n` impares parece ser `n * n`. Ni `simp`, ni `omega`, ni `grind` prueban `sumOdds n = n * n` para todo `n`: las tres razonan sobre la meta tal como está, con `n` como una incógnita; ninguna parte `n` en casos ni supone el resultado para el número anterior.
 
 Sabes hacer ese argumento desde el capítulo 18: una función recursiva que, para probar el caso `n + 1`, se llama a sí misma con `n`. En el capítulo 20 lo escribiste con tácticas. Lo que no hemos hecho es mirar qué tienen en común todas esas pruebas. La respuesta es el título del capítulo, y cierra un círculo abierto en el capítulo 9: la inducción *es* la recursión estructural, cuando lo que se calcula es una prueba.
 
@@ -119,7 +119,7 @@ Pieza a pieza:
 
 La clave está en `Sort u_1`. `Sort` abarca a la vez `Prop` y los `Type` (sección 15.3), y por eso el recursor admite dos lecturas.
 
-**Primera lectura: `motive` es un predicado.** Si `motive : Nat → Prop`, el tipo de `Nat.rec` es letra por letra el enunciado de `nat_ind`: caso base, paso inductivo, conclusión para todo `n`.
+**Primera lectura: `motive` es un predicado.** Si `motive : Nat → Prop`, el tipo de `Nat.rec` es, pieza por pieza, el enunciado de `nat_ind`: caso base, paso inductivo, conclusión para todo `n`.
 
 ```lean
 theorem zero_add_by_rec (n : Nat) : 0 + n = n :=
@@ -147,7 +147,7 @@ def addRec (m n : Nat) : Nat :=
 
 No son dos mecanismos parecidos. Es uno solo, y la tabla es la correspondencia de Curry-Howard del capítulo 4 aplicada a los tipos recursivos. Entre las dos columnas queda el caso general, un `motive` que es una familia de tipos de datos que depende de `n`; de ahí el título del capítulo.
 
-> **Definición (recursor).** El recursor de un tipo inductivo `T` es la constante `T.rec` que Lean genera con su declaración. Recibe un `motive : T → Sort u` y, por cada constructor, un argumento que dice cómo obtener `motive` del valor construido a partir de los `motive` de sus componentes recursivas. Devuelve `motive t` para todo `t : T`. Es a la vez el esquema de recursión estructural sobre `T` y su principio de inducción.
+> **Definición (recursor).** El recursor de un tipo inductivo `T` es la constante `T.rec` que Lean genera con su declaración. Recibe un `motive : T → Sort u` (para algunas proposiciones, solo `T → Prop`; se verá con `Exists`) y, por cada constructor, un argumento que dice cómo obtener `motive` del valor construido a partir de los `motive` de sus componentes recursivas. Devuelve `motive t` para todo `t : T`. Es a la vez el esquema de recursión estructural sobre `T` y su principio de inducción.
 
 ### Cómo calcula
 
@@ -169,7 +169,7 @@ Un recursor no es un axioma: sabe calcular. `#print` muestra sus reglas:
 --     ==> succ n (Nat.rec zero succ n)
 ```
 
-Las dos últimas reglas son las dos líneas de `nat_iter`: aplicado a cero, el recursor devuelve el caso base; aplicado a un sucesor, aplica el paso al número y al resultado de sí mismo sobre el anterior. Son los pasos ι de la sección 18.3, y por eso estas igualdades salen por `rfl`:
+(Las líneas intermedias cuentan los argumentos: el `motive`, los dos casos, que Lean llama *minor premises*, y el valor que se analiza, *major premise*; no las necesitaremos.) Las dos reglas del final son las dos líneas de `nat_iter`: aplicado a cero, el recursor devuelve el caso base; aplicado a un sucesor, aplica el paso al número y al resultado de sí mismo sobre el anterior. Son los pasos ι de la sección 18.3 en su forma primitiva (allí los vimos sobre `match`, y enseguida veremos que un `match` acaba siendo un recursor), y por eso estas igualdades salen por `rfl`:
 
 ```lean
 example (m : Nat) : addRec m 0 = m := rfl
@@ -213,7 +213,7 @@ Aquí hay una diferencia que conviene no pasar por alto. En todos los anteriores
 
 ### Qué pasa con tus funciones recursivas
 
-El kernel de Lean no sabe de funciones que se llaman a sí mismas. Sabe de recursores. Cuando escribes una definición por ecuaciones, Lean la traduce a un término construido con el recursor del tipo, y es ese término el que el kernel comprueba. La «comprobación de terminación» del capítulo 9 es, en el fondo, el intento de hacer esa traducción: una recursión es estructural cuando se puede expresar con el recursor. De ahí viene la garantía de totalidad. No hay un vigilante que observe si tu función acaba; ocurre que con recursores solo se pueden escribir funciones que acaban.
+El kernel de Lean no sabe de funciones que se llaman a sí mismas. Sabe de recursores. Cuando escribes una definición por ecuaciones, Lean la traduce a un término construido con el recursor del tipo (o, si la recursión es bien fundada, con el de otro tipo de la biblioteca), y es ese término el que el kernel comprueba. La «comprobación de terminación» del capítulo 9 es, en el fondo, el intento de hacer esa traducción: una recursión es estructural cuando se puede expresar con el recursor. De ahí viene la garantía de totalidad. No hay un vigilante que observe si tu función acaba; ocurre que con recursores solo se pueden escribir funciones que acaban.
 
 ## 22.3 La táctica `induction`
 
@@ -301,7 +301,7 @@ Pruebas.lean:2:2: error: Alternative `succ` has not been provided
 --     n
 ```
 
-Un recursor aplicado a dos argumentos y a `n`: el caso base, `Eq.refl (0 + 0)`, y el paso, una función `fun k ih => …` cuyo cuerpo son los dos `rw`. El recursor que aparece es `Nat.recAux`, una variante de `Nat.rec` que escribe `0` y `n + 1` en lugar de `Nat.zero` y `n.succ`, para que las metas se lean mejor:
+Un término con forma de recursor aplicado a dos argumentos y a `n`: el caso base, `Eq.refl (0 + 0)`, y el paso, una función `fun k ih => …` cuyo cuerpo son los dos `rw`. El recursor que aparece es `Nat.recAux`, una variante de `Nat.rec` que escribe `0` y `n + 1` en lugar de `Nat.zero` y `n.succ`, para que las metas se lean mejor:
 
 ```lean
 #check @Nat.recAux
@@ -381,7 +381,7 @@ def map {α β : Type} (f : α → β) : List α → List β
   | x :: xs => f x :: map f xs
 ```
 
-Son las del capítulo 9, ahora polimórficas. Fíjate en `append`: hace recursión en el *primer* argumento. `append [] ys` se calcula a `ys`. En cambio, `append xs []` no se calcula a nada mientras `xs` sea una variable. Es la situación de `0 + n` y `n + 0`, y se resuelve igual:
+`append` y `length` son las del capítulo 9, ahora polimórficas; `map`, el `mapList` de la sección 10.4. Fíjate en `append`: hace recursión en el *primer* argumento. `append [] ys` se calcula a `ys`. En cambio, `append xs []` no se calcula a nada mientras `xs` sea una variable. Es la situación de `0 + n` y `n + 0`, y se resuelve igual:
 
 ```lean
 theorem append_nil {α : Type} (xs : List α) : append xs [] = xs := by
@@ -621,7 +621,7 @@ theorem revAcc_eq' {α : Type} (xs : List α) :
 
 Lo que importa es que, cuando `induction` actúa, `acc` no esté fijado en el contexto.
 
-> **Advertencia.** Si en el paso inductivo la hipótesis habla de un valor y la meta de otro distinto (un acumulador, un contador, un índice), no busques un truco para casarlos: generaliza. Es la causa más frecuente de inducciones atascadas, y se reconoce siempre por lo mismo, una función recursiva que cambia más de un argumento a la vez.
+> **Advertencia.** Si en el paso inductivo la hipótesis habla de un valor y la meta de otro distinto (un acumulador, un contador, un índice), no busques un truco para casarlos: generaliza. Es la causa más frecuente de inducciones atascadas, y casi siempre se reconoce por lo mismo, una función recursiva que cambia más de un argumento a la vez.
 
 El teorema que interesaba es un corolario:
 
@@ -815,7 +815,7 @@ def merge : List Nat → List Nat → List Nat
 #eval merge [1, 4, 6] [2, 3, 7]    -- [1, 2, 3, 4, 6, 7]
 ```
 
-Cada llamada recursiva acorta una de las dos listas, y cuál sea depende de una comparación. Ninguna inducción sobre `xs` ni sobre `ys` tiene esa forma. La de la función, sí:
+Cada llamada recursiva acorta una de las dos listas, y cuál sea depende de una comparación. Ninguna inducción sobre `xs` ni sobre `ys` tiene esa forma. Por eso mismo `merge` no es estructural: ningún argumento decrece en las dos llamadas. Lean la acepta por recursión bien fundada (sección 9.4), adivinando la medida, y, como se vio en las secciones 18.3 y 21.1, las igualdades sobre `merge` no salen por `rfl`. `fun_induction` no lo necesita:
 
 ```lean
 theorem merge_length (xs ys : List Nat) :
@@ -831,7 +831,7 @@ theorem merge_length (xs ys : List Nat) :
     omega
 ```
 
-Cuatro casos: las dos primeras ecuaciones, y la tercera partida en dos por el `if`. En cada rama del `if`, la condición está en el contexto como hipótesis:
+Cuatro casos: las dos primeras ecuaciones, y la tercera partida en dos por el `if`. La `h` de `case2` es `xs = [] → False`: como las ecuaciones se prueban de arriba abajo, la segunda solo se usa si la primera no encajó, y la táctica lo deja anotado. Aquí no hace falta. En cada rama del `if`, la condición está en el contexto como hipótesis:
 
 ```text
 case case3
@@ -997,7 +997,7 @@ reverse_reverse
 
 Ninguno de los tres se nos habría ocurrido de entrada. Los pidió la prueba, uno tras otro, en forma de metas que no avanzaban. Así se trabaja: se intenta la inducción directa; si se atasca, se mira qué expresión de la meta no se sabe transformar, se enuncia como lema lo que haría falta saber de ella, y se vuelve a empezar con el lema. A veces el lema necesita a su vez otro. A veces, como en la sección 22.5, lo que hay que cambiar es el propio enunciado.
 
-Una última comprobación. Estas pruebas se han hecho con `rw` y `rfl`, sin automatización:
+Una última comprobación. Las pruebas de esta sección, y la de `zero_add`, se han hecho con `rw` y `rfl`; otras del capítulo delegan en `omega`. La diferencia se ve en los axiomas:
 
 ```lean
 #print axioms zero_add
@@ -1060,7 +1060,7 @@ theorem map_id {α : Type} (xs : List α) : map (fun x => x) xs = xs := sorry
 
 Para el primero necesitarás uno de los teoremas del capítulo.
 
-**Ejercicio 22.4 (★★).** Intenta demostrar `append_assoc` por inducción sobre `zs` en lugar de sobre `xs`. Escribe el estado de los dos casos y explica, con la definición de `append` delante, por qué no se puede avanzar en ninguno. ¿Y por inducción sobre `ys`?
+**Ejercicio 22.4 (★★).** Intenta demostrar `append_assoc` por inducción sobre `zs` en lugar de sobre `xs`. Escribe el estado de los dos casos y explica, con la definición de `append` delante, por qué no se puede avanzar en ninguno desplegando `append`. ¿Y por inducción sobre `ys`?
 
 **Ejercicio 22.5 (★★).** La suma de una lista, directa y con acumulador:
 

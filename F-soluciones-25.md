@@ -127,7 +127,7 @@ Basta con decidir `p` porque es la única pregunta que la prueba hace. Una vez q
 theorem drinker {α : Type} [Inhabited α] (p : α → Prop) : ∃ x, p x → ∀ y, p y := by
   by_cases h : ∀ y, p y
   · exact ⟨default, fun _ => h⟩
-  · have ⟨x, hx⟩ := Classical.not_forall.mp h
+  · obtain ⟨x, hx⟩ := Classical.not_forall.mp h
     exact ⟨x, fun hpx => absurd hpx hx⟩
 
 #print axioms drinker

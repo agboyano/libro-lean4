@@ -28,7 +28,7 @@ Sobre todo, tienes un modelo de lo que ocurre. Cuando Lean rechaza algo, puedes 
 
 - *Del lenguaje*: la recursión bien fundada más allá de las medidas sencillas del capítulo 9, los tipos mutuamente inductivos y anidados, las mónadas más allá de `Option`, `Except` e `IO` (transformadores, `StateM`, `ReaderT`), las estructuras de datos eficientes más allá del `Array` de la sección 10.5, el sistema de módulos, la interoperabilidad con C.
 - *De la lógica*: los tipos cociente en uso (`Quotient`, `Setoid`), la igualdad heterogénea (`HEq`), la teoría de universos con polimorfismo explícito, las familias inductivas como herramienta de programación (vectores con longitud en el tipo, términos bien tipados por construcción).
-- *De las tácticas*: los patrones anidados de `rcases` y `rintro`, `conv`, `calc` con relaciones propias, `aesop`, la configuración de `simp` (conjuntos de lemas, `simp?`, `simp_all`), `grind` en profundidad, y escribir tácticas propias.
+- *De las tácticas*: `rintro` y los patrones más elaborados de `rcases`, `conv`, `calc` con relaciones propias, `aesop`, la configuración de `simp` (conjuntos de lemas, `simp?`, `simp_all`), `grind` en profundidad, y escribir tácticas propias.
 - *De la verificación*: razonar sobre programas con estado y con efectos, la lógica de Hoare, los invariantes de bucle, la verificación de programas imperativos escritos con `do`.
 - *De las matemáticas*: todo. El capítulo 26 demostró un teorema.
 
@@ -51,9 +51,9 @@ Y hay un libro que sirve a todas, por el que conviene pasar en cualquier caso:
 
 Es la introducción oficial a Lean como demostrador, y cubre aproximadamente el terreno de las Partes III a VI de este libro, en otro orden y con otro énfasis: teoría de tipos dependientes, proposiciones y pruebas, cuantificadores e igualdad, tácticas, tipos inductivos, inducción y recursión, estructuras, clases de tipos, axiomas y cómputo.
 
-Léelo ahora, y léelo deprisa. La mayor parte será repaso, y un repaso con otras palabras fija lo aprendido. Detente en lo que aquí no se ha tratado o se ha tratado poco: el capítulo sobre inducción y recursión explica la recursión bien fundada, los tipos mutuos y los patrones dependientes; el de tipos inductivos trata las familias inductivas con más generalidad; el de axiomas y cómputo desarrolla los cocientes, que aquí solo nombramos (sección 25.3). También es el mejor sitio para ver la sintaxis de Lean explicada de manera sistemática: argumentos implícitos, secciones, espacios de nombres, notación.
+Léelo ahora, y léelo deprisa. La mayor parte será repaso, y un repaso con otras palabras fija lo aprendido. Detente en lo que aquí no se ha tratado o se ha tratado poco: el capítulo sobre inducción y recursión explica la recursión bien fundada, la recursión mutua y los patrones dependientes; el de tipos inductivos trata las familias inductivas con más generalidad y los tipos mutuos y anidados; el de axiomas y cómputo desarrolla los cocientes, que aquí solo nombramos (sección 25.3). También es el mejor sitio para ver la sintaxis de Lean explicada de manera sistemática: argumentos implícitos, secciones, espacios de nombres, notación.
 
-Una advertencia que vale para todo lo que sigue: estos libros se actualizan con las versiones de Lean. Encontrarás pequeñas diferencias de sintaxis o de mensajes con lo que has visto en v4.36.0. Con lo que sabes del capítulo 6, eso no debería desorientarte.
+Una advertencia que vale para todo lo que sigue: cada uno de estos libros fija su propia versión de Lean, casi siempre algo anterior a la v4.36.0, y alguno bastante anterior. Encontrarás diferencias de sintaxis, de nombres o de mensajes con lo que has visto aquí. Haz sus ejercicios en el proyecto que trae cada libro, no en el tuyo: elan instalará la versión que pida (sección 6.2).
 
 ## 27.2 Si quieres programar
 
@@ -61,7 +61,7 @@ Una advertencia que vale para todo lo que sigue: estos libros se actualizan con 
 
 Es el libro oficial sobre Lean como lenguaje de programación, y continúa la Parte II de este. Sus primeros capítulos (expresiones, estructuras, tipos inductivos, polimorfismo, `IO`, clases de tipos) cubren lo que ya sabes; puedes leerlos en diagonal. Lo que aporta empieza después:
 
-- **Mónadas y transformadores de mónadas.** El capítulo 12 presentó `Option`, `Except` e `IO` y la notación `do`. Christiansen desarrolla la abstracción completa: la clase `Monad`, las mónadas de estado y de lectura, cómo se combinan con transformadores, y los funtores aplicativos. Es lo que hace falta para escribir programas de tamaño real.
+- **Mónadas y transformadores de mónadas.** El capítulo 12 presentó `Option`, `Except` e `IO`, la notación `do` y la clase `Monad`. Christiansen desarrolla lo demás: las mónadas de estado y de lectura, cómo se combinan con transformadores, y los funtores aplicativos. Es lo que hace falta para escribir programas de tamaño real.
 - **Programar con tipos dependientes.** Familias indexadas usadas para programar: vectores cuya longitud está en el tipo, tablas cuyo esquema está en el tipo. Es la continuación directa de los capítulos 16 y 17.
 - **Programas, pruebas y rendimiento.** Recursión de cola, arrays y sus pruebas de índices, terminación. Enlaza con el capítulo 9 y con lo que el 24 dijo de la verificación intrínseca.
 
@@ -81,23 +81,23 @@ Dos recursos complementarios, según tu punto de partida:
 
 **Heather Macbeth, *The Mechanics of Proof*.** En `https://hrmacbeth.github.io/math2001/`.
 
-Es un curso de primer año de matemáticas sobre cómo se escribe una demostración, con Lean como herramienta: desigualdades, divisibilidad, paridad, inducción, funciones, conjuntos, relaciones. Cada demostración aparece en prosa y en Lean, lado a lado. Usa una biblioteca propia, con tácticas más restringidas que las de Mathlib, para que el estudiante tenga que escribir los pasos. Si las matemáticas del capítulo 26 te resultaron menos familiares que la programación, empieza por aquí antes de *Mathematics in Lean*. Si tienes formación matemática, no lo necesitas.
+Es un curso de primer año de matemáticas sobre cómo se escribe una demostración, con Lean como herramienta: desigualdades, divisibilidad, paridad, inducción, funciones, conjuntos, relaciones. Cada demostración aparece en prosa y en Lean, lado a lado. Está escrito sobre Mathlib, pero en un dialecto propio: sustituye varias tácticas por versiones deliberadamente más débiles, para que el estudiante tenga que escribir los pasos. Su código está fijado a una versión antigua de Lean (v4.3.0); se trabaja en su propio proyecto, no en el tuyo. Si las matemáticas del capítulo 26 te resultaron menos familiares que la programación, empieza por aquí antes de *Mathematics in Lean*. Si tienes formación matemática, no lo necesitas.
 
 **El *Natural Number Game*.** En `https://adam.math.hhu.de/`, junto con otros juegos del mismo estilo.
 
 Es un juego de navegador, creado por Kevin Buzzard y otros, en el que se construye la aritmética de los naturales desde los axiomas de Peano, nivel a nivel, demostrando cada lema con tácticas. Es la introducción a Lean más conocida y, para ti, llega tarde: cubre lo que hicimos en los capítulos 18 a 22. Aun así es una buena tarde de práctica, y es lo que conviene recomendar a alguien que quiera probar Lean sin instalar nada. En el mismo sitio hay juegos sobre conjuntos, lógica y otros temas.
 
-Cuando empieces a trabajar por tu cuenta con Mathlib, dos páginas de la comunidad sirven de mapa: la lista de las matemáticas de grado que ya están formalizadas (`https://leanprover-community.github.io/undergrad.html`) y la guía de convenciones de nombres (`https://leanprover-community.github.io/contribute/naming.html`), que completa lo que resumió la sección 26.6.
+Cuando empieces a trabajar por tu cuenta con Mathlib, dos páginas de la comunidad sirven de mapa: la lista de las matemáticas de grado que ya están formalizadas (`https://mathlib.org/undergrad.html`) y la guía de convenciones de nombres (`https://mathlib.org/contribute/naming.html`), que completa lo que resumió la sección 26.6.
 
 ## 27.4 Si quieres verificar programas
 
-**Anne Baanen, Alexander Bentkamp, Jasmin Blanchette, Johannes Hölzl y Jannis Limperg, *The Hitchhiker's Guide to Logical Verification*.** El texto y los archivos de Lean se distribuyen desde el repositorio del curso; la edición de 2025 está en `https://github.com/lean-forward/logical_verification_2025`.
+**Anne Baanen, Alexander Bentkamp, Jasmin Blanchette, Xavier Généreux, Johannes Hölzl y Jannis Limperg, *The Hitchhiker's Guide to Logical Verification*.** El texto y los archivos de Lean se distribuyen desde el repositorio del curso; la edición de 2026 está en `https://github.com/lean-forward/logical_verification_2026`; cada año hay un repositorio nuevo, con el año en el nombre.
 
-Es el libro de un curso de máster sobre verificación con Lean, y es el que mejor continúa los capítulos 23 y 24. Sus primeras partes repasan, con rapidez, lo que conoces: tipos y términos, pruebas hacia atrás y hacia delante, programación funcional, predicados inductivos. Después entra en lo que aquí no se ha tratado:
+Es el libro de un curso de máster sobre verificación con Lean, y es el que mejor continúa los capítulos 23 y 24. Sus primeras partes repasan, con rapidez, lo que conoces: tipos y términos, pruebas hacia atrás y hacia delante, programación funcional, predicados inductivos; y también mónadas y metaprogramación, que aquí no hemos visto. Después entra en lo que aquí no se ha tratado:
 
 - **Semántica de lenguajes de programación.** Define un pequeño lenguaje imperativo, con asignaciones y bucles, y le da semántica operacional de paso grande y de paso pequeño, con predicados inductivos como el `BigStep` de la sección 23.7. Demuestra que las dos coinciden.
-- **Lógica de Hoare.** Triples con precondición y postcondición, invariantes de bucle, y un generador de condiciones de verificación. Es la respuesta a la pregunta que el capítulo 24 dejó abierta: cómo se razona sobre programas con estado.
-- **Semántica denotacional**, mónadas y metaprogramación.
+- **Lógica de Hoare.** Triples con precondición y postcondición, invariantes de bucle, y un generador de condiciones de verificación. El capítulo 24 solo verificó funciones puras. Esta es la técnica clásica para razonar sobre programas con estado: aquí, los de un pequeño lenguaje imperativo definido dentro de Lean.
+- **Semántica denotacional.**
 - **Fundamentos lógicos**: una exposición compacta de la teoría de Lean, con los axiomas, los cocientes y los subtipos.
 
 Es un texto denso, pensado para acompañar unas clases. Con este libro leído, se puede seguir solo.
@@ -106,15 +106,15 @@ Es un texto denso, pensado para acompañar unas clases. Con este libro leído, s
 
 Es la serie de referencia sobre fundamentos de la verificación de programas: lógica, programación funcional, semántica operacional, sistemas de tipos, lógica de Hoare, algoritmos verificados. Está escrita para Rocq, el asistente antes llamado Coq, que es pariente cercano de Lean: la misma familia de teorías de tipos, tipos inductivos, tácticas, la misma correspondencia de Curry-Howard. La sintaxis es distinta y las ideas son las mismas, de modo que con lo que sabes puedes leer el original y traducir mentalmente.
 
-El plan de este libro mencionaba «*Software Foundations* en Lean». Hay traducciones a Lean 4 hechas por la comunidad, de alcance desigual y sin el respaldo de los autores; no hemos comprobado el estado de ninguna y por eso no enlazamos una en concreto. Si encuentras una al día, es una buena opción; si no, el original en Rocq merece la pena, y hacer sus ejercicios en Lean, traduciendo los enunciados, es una práctica excelente. El primer volumen, *Logical Foundations*, se solapa mucho con este libro. El segundo, *Programming Language Foundations*, es el que aporta: semántica, tipos y lógica de Hoare.
+Desde 2026 existe además *Software Foundations in Lean*, una traducción de la serie hecha en el propio grupo de los autores (`https://github.com/plclub/sf-in-lean`; la versión para leer está en `https://www.engineering.upenn.edu/~cis5000/current/textbooks.html`). En diciembre de 2026 tenía dos volúmenes completos, *Logical Foundations* y *Hoare Logic*, y un tercero, *Type Systems*, en borrador. El primero se solapa mucho con este libro. El segundo es el que aporta: la semántica de un lenguaje imperativo y la lógica de Hoare, en Lean. Los demás volúmenes siguen solo en Rocq; con lo que sabes puedes leerlos en el original, y hacer sus ejercicios en Lean, traduciendo los enunciados, es una práctica excelente.
 
 ## 27.5 Si quieres entender la teoría
 
 **Rob Nederpelt y Herman Geuvers, *Type Theory and Formal Proof: An Introduction*.** Cambridge University Press, 2014.
 
-Es un libro de texto, en papel, sobre la teoría que hay debajo de los asistentes de demostración. Empieza por el cálculo lambda sin tipos y con tipos simples, lo que vimos en el capítulo 3, y añade una a una las tres extensiones que llevan al cálculo de construcciones: términos que dependen de tipos (polimorfismo), tipos que dependen de tipos (constructores de tipos) y tipos que dependen de términos (tipos dependientes). Las tres juntas forman el llamado *cubo lambda*, y su vértice más rico es el sistema del que desciende Lean. La segunda mitad desarrolla matemáticas dentro del sistema, con definiciones y axiomas.
+Es un libro de texto, de pago (no está en la web), sobre la teoría que hay debajo de los asistentes de demostración. Empieza por el cálculo lambda sin tipos y con tipos simples, lo que vimos en el capítulo 3, y añade una a una las tres extensiones que llevan al cálculo de construcciones: términos que dependen de tipos (polimorfismo), tipos que dependen de tipos (constructores de tipos) y tipos que dependen de términos (tipos dependientes). Las tres juntas forman el llamado *cubo lambda*, y su vértice más rico es el sistema del que desciende Lean. La segunda mitad desarrolla matemáticas dentro del sistema, con definiciones y axiomas.
 
-Es riguroso y muy pausado: cada regla se motiva y se ilustra, y hay ejercicios. Responde a las preguntas que este libro ha tenido que contestar con «no lo demostraremos»: por qué la comprobación de tipos es decidible, qué dice exactamente la normalización fuerte, por qué el sistema es consistente. No trata los tipos inductivos como primitivos, que es la gran diferencia con Lean; para eso hay que ir a las fuentes de más abajo.
+Es riguroso y muy pausado: cada regla se motiva y se ilustra, y hay ejercicios. Trata con precisión, sistema por sistema, las propiedades que aquí solo hemos enunciado: la normalización fuerte, la decidibilidad de la comprobación de tipos, la consistencia. No trata los tipos inductivos como primitivos, que es la gran diferencia con Lean; para eso hay que ir a las fuentes de más abajo.
 
 Los dos textos de la sección 5.7 siguen siendo los indicados para la correspondencia en sí: el artículo de Wadler, «Propositions as Types», si no lo has leído aún, y el libro de Sørensen y Urzyczyn, *Lectures on the Curry-Howard Isomorphism*, que ahora podrás abordar con mucha más base.
 
@@ -145,7 +145,7 @@ Los libros se leen una vez. Estas fuentes se consultan a diario.
 
 **Los buscadores de lemas.** Loogle (`https://loogle.lean-lang.org/`), por la forma del enunciado, como contó la sección 26.6. Hay además buscadores que aceptan una descripción en lenguaje natural, como LeanSearch (`https://leansearch.net/`); son útiles cuando no sabes cómo se llamaría lo que buscas.
 
-**Lean en el navegador.** `https://live.lean-lang.org/` ofrece un editor con Lean y Mathlib, sin instalar nada. Usa la versión más reciente, no la de este libro. Sirve para probar algo rápido y, sobre todo, para compartir un ejemplo: genera un enlace con el código dentro.
+**Lean en el navegador.** `https://live.lean-lang.org/` ofrece un editor con Lean y Mathlib, sin instalar nada. Por defecto usa el Mathlib más reciente, a veces sobre una versión candidata de Lean, y no la versión de este libro; un menú permite elegir otras. Sirve para probar algo rápido y, sobre todo, para compartir un ejemplo: genera un enlace con el código dentro.
 
 **El propio Lean.** `#check`, `#print`, `#print axioms`, ir a la definición, y el texto que aparece al pasar el cursor sobre un nombre. La documentación de una táctica está en su definición, y el editor la muestra. Es la fuente que siempre corresponde a tu versión.
 
@@ -153,9 +153,9 @@ Los libros se leen una vez. Estas fuentes se consultan a diario.
 
 ## 27.8 La comunidad
 
-El lugar de encuentro de los usuarios de Lean es un chat de Zulip: `https://leanprover.zulipchat.com/`. Es público, se puede leer sin cuenta, y está organizado en canales por temas; hay uno dedicado a principiantes (`new members`), otro a Mathlib, otro a la programación con Lean, otro a los anuncios. Su historial es además un archivo en el que se puede buscar: es muy probable que tu duda ya esté respondida.
+El lugar de encuentro de los usuarios de Lean es un chat de Zulip: `https://leanprover.zulipchat.com/`. Es público, se puede leer sin cuenta, y está organizado en canales por temas; hay uno dedicado a principiantes (`new members`), uno general, otro sobre Lean 4 (`lean4`), otro sobre Mathlib (`mathlib4`) y otro para preguntar si algo existe ya en la biblioteca (`Is there code for X?`). Su historial es además un archivo en el que se puede buscar: es muy probable que tu duda ya esté respondida.
 
-Allí responden, entre otros, quienes desarrollan Lean y Mathlib, y lo hacen con una generosidad poco común. Para que una pregunta reciba respuesta conviene seguir tres costumbres, que la comunidad pide expresamente.
+Allí responden, entre otros, quienes desarrollan Lean y Mathlib, y lo hacen con una generosidad poco común. Para que una pregunta reciba respuesta conviene seguir tres costumbres; las dos primeras las pide expresamente la comunidad (`https://leanprover-community.github.io/mwe.html`).
 
 **Un ejemplo mínimo que funcione.** Lo llaman *MWE*, de *minimal working example*: un fragmento de código completo, con sus `import`, que cualquiera pueda copiar a un archivo y que reproduzca el problema. «Mínimo» significa que has quitado todo lo que no hace falta para que el problema aparezca. Prepararlo resuelve la duda la mitad de las veces.
 
@@ -173,11 +173,11 @@ Este libro fija la versión v4.36.0, y el capítulo 6 explicó por qué. Pero Le
 
 ### Un proyecto sin dependencias
 
-Es el caso de `codigo/`. La versión está en un solo sitio, el archivo `lean-toolchain` (sección 6.2). Se cambia la línea por la versión nueva, por ejemplo `leanprover/lean4:v4.40.0`, y se ejecuta `lake build`. elan descarga la toolchain si no la tiene, y Lean vuelve a comprobarlo todo.
+Es el caso de `codigo/`. La versión está en un solo sitio, el archivo `lean-toolchain` (sección 6.2). Se cambia la línea por la versión nueva, por ejemplo `leanprover/lean4:v4.37.0`, y se ejecuta `lake build`. elan descarga la toolchain si no la tiene, y Lean vuelve a comprobarlo todo.
 
 ### Un proyecto con Mathlib
 
-Aquí hay dos versiones que deben ir juntas (sección 6.6), y manda Mathlib. Se elige la revisión de Mathlib, se pone en `rev` dentro de `lakefile.toml`, y se pone en `lean-toolchain` la versión de Lean que esa revisión declara en su propio `lean-toolchain`. Si se usan las etiquetas con nombre de versión, como en este libro, los dos valores coinciden: `v4.40.0` y `leanprover/lean4:v4.40.0`. Después:
+Aquí hay dos versiones que deben ir juntas (sección 6.6), y manda Mathlib. Se elige la revisión de Mathlib, se pone en `rev` dentro de `lakefile.toml`, y se pone en `lean-toolchain` la versión de Lean que esa revisión declara en su propio `lean-toolchain`. Si se usan las etiquetas con nombre de versión, como en este libro, los dos valores coinciden: `v4.37.0` y `leanprover/lean4:v4.37.0`. Después:
 
 ```bash
 lake update
@@ -185,7 +185,7 @@ lake exe cache get
 lake build
 ```
 
-`lake update` vuelve a resolver las dependencias y reescribe `lake-manifest.json`. `lake exe cache get` trae la caché de la revisión nueva; no la olvides, o `lake build` se pondrá a compilar Mathlib.
+`lake update` vuelve a resolver las dependencias y reescribe `lake-manifest.json`. Según el manual de Lake, hace además dos cosas por su cuenta. Si la revisión nueva de Mathlib declara una toolchain más reciente que la tuya, lake cambia tu `lean-toolchain` y vuelve a empezar con ella: por eso, si has puesto bien los dos valores, no notarás nada, y si has puesto en `rev` una rama en lugar de una etiqueta, te encontrarás con la versión de Lean que esa rama tenga ese día (el problema de la sección 6.6). Y, al terminar, Mathlib lanza la descarga de la caché, como al crear el proyecto. `lake exe cache get` la pide de nuevo; repetirla no cuesta nada, y sin caché `lake build` se pondría a compilar Mathlib. Antes de compilar, mira con `git diff` qué ha cambiado en `lean-toolchain` y en `lake-manifest.json`.
 
 ### Qué esperar
 
@@ -214,7 +214,7 @@ Escribe pruebas. Y cuando una no salga, pregúntate qué programa estás intenta
 - *Theorem Proving in Lean 4* es el repaso sistemático y el paso común a todos los caminos.
 - Para programar: *Functional Programming in Lean*; después, *Metaprogramming in Lean 4*.
 - Para las matemáticas: *Mathematics in Lean*; antes, si hace falta, *The Mechanics of Proof*. El *Natural Number Game*, para practicar y para recomendar.
-- Para verificar programas: *The Hitchhiker's Guide to Logical Verification* y *Software Foundations* (en Rocq).
+- Para verificar programas: *The Hitchhiker's Guide to Logical Verification* y *Software Foundations* (en Rocq, y en parte ya en Lean).
 - Para la teoría: Nederpelt y Geuvers; Sørensen y Urzyczyn; la tesis de Carneiro y *Type Checking in Lean 4* para la teoría concreta de Lean.
 - Ninguna lectura sustituye a un proyecto propio.
 - Para consultar: el manual de referencia, la documentación de Mathlib (que incluye la biblioteca estándar), Loogle, Lean en el navegador, y el propio Lean.

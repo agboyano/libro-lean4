@@ -81,7 +81,7 @@ theorem sub_self_wrong :
   cases h
 ```
 
-`x - x` con `x` sin valor da `Except.error (.unboundVar "x")`, y `0` da `Except.ok 0`. La supuesta igualdad no sobrevive a la inversión. Es el mismo fenómeno que con `e * 0`: una identidad algebraica que deja de valer cuando evaluar puede fallar. La regla general es que una simplificación puede reordenar o precalcular, pero no eliminar una subexpresión que podría dar un error.
+`x - x` con `x` sin valor da `Except.error (.unboundVar "x")`, y `0` da `Except.ok 0`. La supuesta igualdad no sobrevive a la inversión. Es el mismo fenómeno que con `e * 0`: una identidad algebraica que deja de valer cuando evaluar puede fallar. La regla general es que una simplificación puede precalcular, pero no eliminar una subexpresión que podría dar un error, ni cambiar el orden en que se evalúan dos que podrían darlo.
 
 ## Ejercicio 24.3
 

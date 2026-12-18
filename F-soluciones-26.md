@@ -76,10 +76,10 @@ example (a b : ℝ) (h : a ≤ b) : -b ≤ -a := neg_le_neg h
 
 example (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a * b := mul_nonneg ha hb
 
-example (a b : ℕ) (h : a ∣ b) (c : ℕ) : a ∣ b * c := Dvd.dvd.mul_right h c
+example (a b : ℕ) (h : a ∣ b) (c : ℕ) : a ∣ b * c := dvd_mul_of_dvd_left h c
 ```
 
-`mul_add`: el lado izquierdo es un `mul` de algo por un `add`. `neg_le_neg`: de una desigualdad, la de los opuestos. `mul_nonneg`: como `mul_pos`, con `nonneg`. El cuarto está en el espacio de nombres de la divisibilidad, y se puede escribir `h.mul_right c`.
+`mul_add`: el lado izquierdo es un `mul` de algo por un `add`. `neg_le_neg`: de una desigualdad, la de los opuestos. `mul_nonneg`: como `mul_pos`, con `nonneg`. `dvd_mul_of_dvd_left`: la conclusión (`dvd`, `mul`), y tras `of` la hipótesis, que `a` divide al factor de la izquierda. (`a ∣ b` es notación de `Dvd.dvd a b`, y por eso también vale `h.mul_right c`.)
 
 `exact?`, en `v4.36.0`, respondió con otros nombres:
 

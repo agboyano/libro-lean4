@@ -84,7 +84,7 @@ ih : 2 * sumTo k = k * (k + 1)
 ⊢ k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 1 + 1)
 ```
 
-Una identidad con productos de variables: `grind`. Es la tercera vez que demostramos esta fórmula. En el capítulo 20, con una función recursiva y siete líneas de `calc`; en el 21, con la recursión a mano y `grind`; ahora, con la táctica que corresponde a la idea.
+Una identidad con productos de variables: `grind`. Es la tercera vez que demostramos esta fórmula. En el capítulo 20, con una función recursiva y una cadena de `rw` o un `calc` de cinco pasos; en el 21, con la recursión a mano y `grind`; ahora, con la táctica que corresponde a la idea.
 
 ## Ejercicio 22.3
 
@@ -169,7 +169,7 @@ ih : append (append xs ys) zs = append xs (append ys zs)
 
 `append` decide por la forma de su *primer* argumento. En todas las apariciones de `append` de las dos metas, el primer argumento es una variable (`xs`, `ys`) o un `append` cuyo primer argumento es una variable. Ninguna se puede desplegar. Saber que el segundo argumento es `[]` o `z :: zs` no sirve de nada, porque `append` no lo mira. (El caso `nil` se podría cerrar con `append_nil` dos veces, pero es un teorema aparte; en el caso `cons` ni eso.)
 
-Con inducción sobre `ys` ocurre lo mismo: `ys` es el primer argumento de `append ys zs`, que sí se desplegaría, pero también es el segundo de `append xs ys`, que no. Solo `xs` aparece siempre en primera posición del `append` más externo de cada lado, y por eso la inducción sobre `xs` hace avanzar los dos lados a la vez.
+Con inducción sobre `ys` ocurre lo mismo: `ys` es el primer argumento de `append ys zs`, que sí se desplegaría, pero también es el segundo de `append xs ys`, que no. Solo con `xs` se puede desplegar en los dos lados (a la derecha, el `append` externo; a la izquierda, primero el interno y, con su resultado, el externo), y por eso la inducción sobre `xs` hace avanzar los dos lados a la vez.
 
 ## Ejercicio 22.5
 

@@ -309,7 +309,7 @@ El `have` hace falta: la automatización no sabe que puede llamar a `gauss n`. L
 -- 'gauss' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-Cuatro líneas en lugar de las siete del capítulo 20, al precio de tres axiomas en lugar de uno.
+Tres líneas de tácticas en lugar de cuatro, y ninguna de ellas pide buscar un lema; al precio de tres axiomas en lugar de uno.
 
 ## Ejercicio 21.7
 

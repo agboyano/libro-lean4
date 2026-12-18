@@ -145,7 +145,7 @@ h✝ : Le (n✝ + 1 + 1) n✝
 ⊢ False
 ```
 
-`cases` descarta la regla `refl`, que exigiría `n = n + 1`. Pero `step` encaja si `n` es un sucesor `n✝ + 1`, y deja una hipótesis de la misma forma que la original, con un número menor. Se podría seguir por inducción sobre `n`. Es más corto traducir a aritmética con el lema anterior:
+`cases` descarta la regla `refl`, que exigiría `n = n + 1`. Pero `step` encaja si `n` es un sucesor `n✝ + 1`, y deja `Le (n✝ + 2) n✝`: una hipótesis parecida, pero con la distancia aumentada, de modo que una inducción sobre `n` no puede usarla directamente (haría falta antes el lema `Le (m + 1) n → Le m n`). Es más corto traducir a aritmética con el lema anterior:
 
 ```lean
 theorem Le.not_succ_self (n : Nat) : ¬ Le (n + 1) n := by
@@ -187,7 +187,7 @@ theorem MyEq.trans {α : Type} {a b c : α} (h₁ : MyEq a b) (h₂ : MyEq b c) 
   exact h₁
 ```
 
-La inversión de `h₂ : MyEq b c` identifica `c` con `b`, y la meta pasa a ser `MyEq a b`. Se invierte `h₂` y no `h₁` por la misma razón que en `Le.trans`: en `MyEq b c` el índice es `c`, que es una variable libre que se puede sustituir.
+La inversión de `h₂ : MyEq b c` identifica `c` con `b`, y la meta pasa a ser `MyEq a b`. Vale invertir cualquiera de las dos: en ambas el índice es una variable. (En `Le.trans` la elección importaba porque era una inducción.)
 
 ```lean
 #check @MyAnd.rec

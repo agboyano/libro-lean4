@@ -26,7 +26,7 @@ namespace Ch26
 
 #print Even
 -- def Even.{u_2} : {α : Type u_2} → [Add α] → α → Prop :=
--- fun {α} [Add α] a => ∃ r, a = r + r
+-- fun {α} [Add α] a ↦ ∃ r, a = r + r
 
 example : Even 4 := ⟨2, rfl⟩
 

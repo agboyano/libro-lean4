@@ -82,7 +82,7 @@ example (a b : Nat) : ¬(a = 0 ∧ b = 0) → a ≠ 0 ∨ b ≠ 0 := not_and_or_
 theorem drinker {α : Type} [Inhabited α] (p : α → Prop) : ∃ x, p x → ∀ y, p y := by
   by_cases h : ∀ y, p y
   · exact ⟨default, fun _ => h⟩
-  · have ⟨x, hx⟩ := Classical.not_forall.mp h
+  · obtain ⟨x, hx⟩ := Classical.not_forall.mp h
     exact ⟨x, fun hpx => absurd hpx hx⟩
 
 #print axioms drinker

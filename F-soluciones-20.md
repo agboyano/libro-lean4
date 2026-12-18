@@ -112,7 +112,7 @@ a b c : Nat
 ⊢ a * c + a * b = c * a + b * a
 ```
 
-Para los productos sí hay que dar argumentos. `rw [Nat.mul_comm]` a secas reescribiría `a * c` como `c * a`, y un segundo `rw [Nat.mul_comm]` encontraría ese `c * a` y lo devolvería a su sitio.
+Para los productos sí hay que dar argumentos. `rw [Nat.mul_comm]` a secas reescribiría `a * c` como `c * a`, y un segundo `rw [Nat.mul_comm]` encontraría ese `c * a`, que ahora está en los dos lados, y cambiaría los dos: la meta quedaría `a * c + a * b = a * c + b * a`, tan lejos como antes.
 
 ```lean
 example (a b c : Nat) : a + (b + c) = b + (a + c) := by
@@ -148,7 +148,7 @@ h : a + b = c
 ⊢ c = b + a
 ```
 
-El lado izquierdo de `h` es `a + b`, y en la meta hay `b + a`, que es otra expresión: `rw` no sabe que la suma conmuta si no se lo dices. Dos arreglos mínimos: usar `h` al revés para cambiar la `c`, y conmutar después.
+El lado izquierdo de `h` es `a + b`, y en la meta hay `b + a`, que es otra expresión: `rw` no sabe que la suma conmuta si no se lo dices. El arreglo mínimo tiene dos pasos: usar `h` al revés para cambiar la `c`, y conmutar después.
 
 ```lean
 example (a b c : Nat) (h : a + b = c) : c = b + a := by
@@ -228,7 +228,7 @@ example (a b c : Nat) (h1 : a < b) (h2 : b = c) : a ≤ c + 1 := by
     _ ≤ c + 1 := Nat.le_succ c
 ```
 
-También valdría empezar con `a < b := h1`; la cadena probaría entonces `a < c + 1`, que no es la meta, y Lean lo rechazaría. La relación que resulta de un `calc` tiene que ser la del enunciado.
+No vale empezar con `a < b := h1`: la cadena probaría `a < c + 1`, que no es la meta, y Lean la rechaza (`'calc' expression has type a < c + 1 but is expected to have type a ≤ c + 1`). La relación que resulta de un `calc` tiene que ser la del enunciado.
 
 Sin `calc`:
 

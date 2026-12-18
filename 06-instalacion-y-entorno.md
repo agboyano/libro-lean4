@@ -537,7 +537,7 @@ Las Partes I a VI de este libro usan solo lo que trae la toolchain, sin ninguna 
 
 Mathlib no forma parte de la toolchain. Es una *dependencia* (dependency): una biblioteca externa que lake descarga para el proyecto. Para descargarla hace falta tener instalado Git, el sistema de control de versiones.
 
-Lo que describe esta sección se ejecutó al preparar el capítulo 26, cuyo código vive en un proyecto creado exactamente así (`codigo-mathlib/`). La sección 26.2 muestra la salida real de las órdenes y el tamaño de lo que descargan.
+Lo que describe esta sección se ejecutó al preparar el capítulo 26, cuyo código vive en un proyecto creado con la misma plantilla (`codigo-mathlib/`; allí con `lake init`, que es lo mismo desde una carpeta ya creada). La sección 26.2 muestra la salida real de las órdenes y el tamaño de lo que descargan.
 
 ### Crear el proyecto
 

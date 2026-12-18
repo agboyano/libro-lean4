@@ -153,7 +153,7 @@ theorem cons_inj_head {α : Type} {x y : α} {xs ys : List α}
   congrArg (headOr x) h
 ```
 
-`IsTrue` separa los dos booleanos como `AtZero` separaba el cero de los sucesores. (La biblioteca ya tiene este teorema, con el nombre `true_ne_false`; por eso el del ejercicio se llama de otro modo.)
+`IsTrue` separa los dos booleanos como `AtZero` separaba el cero de los sucesores. (El nombre `true_ne_false` ya está ocupado en la biblioteca por otro teorema, `¬True = False`, sobre proposiciones; por eso el del ejercicio se llama de otro modo. Para booleanos la biblioteca tiene `Bool.false_ne_true`.)
 
 `ne_of_apply` es el contrarrecíproco de la congruencia: `congrArg f` dice que iguales van a iguales, luego si las imágenes son distintas, los originales lo eran. Es la forma general del argumento del discriminador: en `zero_ne_one`, la «función que separa» era el predicado `AtZero`.
 

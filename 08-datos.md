@@ -996,7 +996,7 @@ Lean no supone que dos temperaturas sean iguales cuando lo son sus campos. Puede
 
 > **Nuevo concepto (`deriving`, versión mínima).** La cláusula `deriving`, al final de una declaración `structure` o `inductive`, pide a Lean que genere por su cuenta el código de las capacidades que se nombran, separadas por comas. El código generado sigue la forma del tipo.
 
-El mensaje de error sugería la otra forma de pedirlo, una orden aparte que sirve para tipos ya declarados:
+El mensaje de error sugería la otra forma de pedirlo, una orden aparte que sirve para tipos ya declarados. Por ahora, lee `deriving instance` como una sola palabra; qué es una `instance` se explica en el capítulo 11:
 
 ```lean
 deriving instance Repr, BEq for Celsius

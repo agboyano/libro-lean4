@@ -430,7 +430,7 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 | Mathlib; `codigo-mathlib/`; `lake init … math`, caché; `import Mathlib` | 26.1–26.2 | Biblioteca única, general y clásica; revisión `v4.36.0`. `ℕ`, `ℤ`, `ℚ`, `ℝ`; `↦` | escrito |
 | `Even` (Mathlib), `List.Perm`, lemas genéricos (`mul_comm`) | 26.3 | `Even a := ∃ r, a = r + r` para cualquier `[Add α]`; un lema por clase de tipos; leer saltando corchetes | escrito |
 | `ring`, `norm_num`, `linarith` | 26.4 | Identidades polinómicas / cuentas con literales / (des)igualdades lineales con hipótesis. `sq_nonneg`; `mul_le_half_sq` | escrito |
-| `use`, `by_contra`, `push Not` (antes `push_neg`, obsoleto en v4.36.0), `ext` | 26.5 | Testigo; reducción al absurdo; negaciones hacia dentro; extensionalidad. `Set α` (estructura sobre `α → Prop`), solo en un ejemplo | escrito |
+| `use`, `by_contra`, `push Not` (antes `push_neg`, obsoleto en v4.36.0), `ext` | 26.5 | Testigo; reducción al absurdo (clásica solo si la meta no es decidible); negaciones hacia dentro; extensionalidad. `Set α` (estructura sobre `α → Prop`), solo en un ejemplo | escrito |
 | `exact?`, `apply?`, `rw?`; convenciones de nombres; documentación, Loogle | 26.6 | Búsqueda de lemas; `_of_`, `_iff`, `pos`, `nonneg`, `dvd`; `hp.two_le` | escrito |
 | `Nat.Prime`, `Nat.factorial`, `Nat.minFac`, `∣`; `infinite_primes` | 26.7 | Euclides, frase a frase; `Nat.exists_infinite_primes` | escrito |
 | axiomas y `noncomputable` en Mathlib; `Real.sqrt`, `irrational_sqrt_two` | 26.8 | Todo lo que menciona `ℝ` trae los tres axiomas; los reales no se ejecutan | escrito |

@@ -171,7 +171,7 @@ hb : ∀ (y : Int), b = Expr.num y → False
     pure (x + y)
 ```
 
-No se puede seguir sin saber qué devuelve `eval env b`, y `cases` lo pregunta. Si es un error:
+No se puede seguir sin saber qué devuelve `eval env b`, y `cases` lo pregunta, sustituyendo `eval env b` por cada resultado posible en la meta. (A diferencia de `cases h : e with`, de la sección 23.8, no guarda la ecuación: aquí no hace falta.) Si es un error:
 
 ```text
 case case2.error
@@ -199,7 +199,7 @@ y : Int
     pure (x + y)
 ```
 
-El bloque se calcula a `Except.ok (0 + y)`, y `0 + y = y` sobre los enteros no es un cálculo sino un lema: `simp`, con las definiciones de `>>=` y `pure` para `Except`, lo cierra. Este es el único punto de toda la prueba en el que interviene un hecho de aritmética, y es el que justifica la regla: cero es neutro para la suma.
+El bloque se calcula a `Except.ok (0 + y)`, y `0 + y = y` sobre los enteros no es un cálculo sino un lema: `simp`, con las definiciones de `>>=` y `pure` para `Except`, lo cierra. (`bind` y `pure` son los métodos de `Monad`; `Except.bind` y `Except.pure`, las funciones con que la instancia de `Except` los implementa; `simp` necesita los cuatro para llegar a los `match`.) Este punto y su simétrico del cuarto caso (`x + 0 = x`) son los únicos de la prueba en los que interviene un hecho de aritmética, y son los que justifican la regla: cero es neutro para la suma.
 
 Los casos tercero, quinto y sexto son aquellos en los que `mkAdd` no simplifica nada, y la meta tiene los dos lados idénticos:
 
@@ -345,7 +345,7 @@ theorem mkMulBad_wrong :
 
 Con una variable sin valor, un lado es `Except.ok 0` y el otro `Except.error (.unboundVar "x")`, y la inversión de la supuesta igualdad no deja casos.
 
-Ninguna de las diez expresiones de muestra de la sección 13.8 habría detectado la regla mala si entre ellas no hubiera habido una con un error multiplicado por cero. La demostración no depende de que a alguien se le ocurra el caso: obliga a pasar por todos.
+Las diez muestras de la sección 13.8 habrían detectado esta regla, pero solo porque una de ellas, `(1 / 0) * 0`, se puso a propósito. La demostración no depende de que a alguien se le ocurra el caso: obliga a pasar por todos.
 
 ## 24.3 Corrección del compilador a la máquina de pila
 
@@ -400,7 +400,7 @@ theorem run_append (env : Env) (is₁ is₂ : List Instr) (stack : List Int) :
     | ok next => exact ih next
 ```
 
-Ejecutar `is₁ ++ is₂` es ejecutar `is₁` y, si no falla, ejecutar `is₂` sobre la pila que quede. La inducción es sobre `is₁`, donde `run` y `++` hacen recursión, y generaliza la pila porque `run` la cambia a cada paso: el acumulador de la sección 22.5. En el caso `cons`, tras desplegar `run` a los dos lados:
+Ejecutar `is₁ ++ is₂` es ejecutar `is₁` y, si no falla, ejecutar `is₂` sobre la pila que quede. La inducción es sobre `is₁`, donde `run` y `++` hacen recursión, y generaliza la pila porque `run` la cambia a cada paso: el acumulador de la sección 22.5. (`List.cons_append : (a :: as) ++ bs = a :: (as ++ bs)` es la ecuación de `++` para una lista no vacía; hace falta para que el argumento de `run` empiece por `instr ::` y `rw [run]` pueda desplegarlo.) En el caso `cons`, tras desplegar `run` a los dos lados:
 
 ```text
 case cons
@@ -566,9 +566,9 @@ e : Expr
     eval env e
 ```
 
-Si `eval` da `v`, la pila final es `[v]` y el `match` devuelve `v`. La rama `stackUnderflow` existe en el programa y no se toma nunca: el teorema lo demuestra de paso.
+Si `eval` da `v`, la pila final es `[v]` y el `match` devuelve `v`. La rama `stackUnderflow` existe en el programa y no se toma aquí nunca: `compile_correct` lo demuestra de paso, porque la pila final es siempre `[v]`. (Que `eval` mismo no devuelva nunca `stackUnderflow`, la propiedad 4 de la sección 13.8, queda sin demostrar en este capítulo; sale por inducción sobre la expresión.)
 
-Y juntando los dos resultados del capítulo, el teorema sobre el programa completo. La función `evaluate` de la sección 13.7 elegía entre dos caminos según una opción de la línea de órdenes: evaluar directamente, o simplificar, compilar y ejecutar en la máquina.
+Y juntando los dos resultados del capítulo, el teorema sobre el programa completo. La función `evaluate` de la sección 13.6, que el programa de la 13.7 usa, elegía entre dos caminos según una opción de la línea de órdenes: evaluar directamente, o simplificar, compilar y ejecutar en la máquina.
 
 ```lean
 theorem evaluate_eq (useMachine : Bool) (env : Env) (e : Expr) :
@@ -578,7 +578,7 @@ theorem evaluate_eq (useMachine : Bool) (env : Env) (e : Expr) :
   | true => simp [evaluate, evalCompiled_eq, simplify_correct]
 ```
 
-Los dos caminos dan siempre el mismo resultado. Las dos sesiones de la sección 13.7, la normal y la de `--pila`, coincidían en todas sus líneas. Ya sabemos que no podía ser de otra manera, para ninguna sesión.
+Los dos caminos dan siempre el mismo resultado. Las dos sesiones de la sección 13.7, la normal y la de `--pila`, coincidían en todas sus líneas. Ya sabemos por qué: para cualquier expresión y cualquier entorno, los dos caminos calculan lo mismo. (Lo que el teorema no cubre de una sesión real se ve en la sección 24.7.)
 
 ### La máquina, paso a paso
 
@@ -748,7 +748,7 @@ Esta sí determina el resultado: solo hay una lista ordenada que sea permutació
 
 ## 24.5 La ordenación por inserción es correcta
 
-Dos propiedades, dos funciones: cuatro teoremas. Para cada propiedad, primero un lema sobre `insert` y después el teorema sobre `insertionSort`, que es una inducción de dos líneas. Otra vez la estructura del programa.
+Dos propiedades, dos funciones: cuatro teoremas. Para cada propiedad, primero un lema sobre `insert` y después el teorema sobre `insertionSort`, que es una inducción corta. Otra vez la estructura del programa.
 
 ### Es una permutación
 
@@ -936,7 +936,7 @@ def sort (l : List Nat) : { r : List Nat // Sorted r ∧ Perm l r } :=
 #eval (sort [3, 1, 2]).val    -- [1, 2, 3]
 ```
 
-El tipo de `sort` *es* la especificación. Quien reciba `sort l` tiene la lista en `.val` y la prueba en `.property`, y no necesita conocer ningún teorema por su nombre. Y no se puede escribir una función con este tipo que no ordene: `badSort` no compilaría.
+El tipo de `sort` *es* la especificación. Quien reciba `sort l` tiene la lista en `.val` y la prueba en `.property`, y no necesita conocer ningún teorema por su nombre. Y no se puede escribir una función con este tipo que no ordene: `badSort` no compilaría (sin `sorry`).
 
 > **Definición (verificación extrínseca e intrínseca).** En la verificación *extrínseca*, el programa tiene un tipo sencillo y sus propiedades se demuestran después, como teoremas sobre él. En la *intrínseca*, las propiedades forman parte del tipo del programa, que devuelve datos acompañados de pruebas, de modo que no se puede escribir sin demostrarlas.
 
@@ -966,10 +966,10 @@ No existe ningún `SortedList` desordenado. Cada operación que construye uno de
 | el programa | sencillo, se lee y se ejecuta sin pruebas | lleva pruebas entre los datos |
 | añadir una propiedad | otro teorema, sin tocar el código | cambiar el tipo, y todos sus usos |
 | usar la garantía | hay que citar el teorema | viaja con el valor |
-| olvidarse de probar | posible | imposible: no compila |
+| olvidarse de probar | posible | imposible sin `sorry`: no compila |
 | propiedades que relacionan varias funciones | natural (`evalCompiled_eq`) | incómodo |
 
-Las pruebas dentro de un subtipo no cuestan nada al ejecutar: viven en `Prop`, y no llegan al ejecutable (sección 12.8). El coste es de escritura. La práctica habitual en Lean es la que ha seguido el capítulo: funciones con tipos sencillos, teoremas aparte, y subtipos en las fronteras donde interesa que un invariante no se pueda olvidar. Ya has usado uno: `Fin n`, un natural con la prueba de que es menor que `n`, y `a[i]`, que pedía esa prueba (sección 21.8).
+Las pruebas dentro de un subtipo no cuestan nada al ejecutar: viven en `Prop`, y no llegan al ejecutable (sección 12.8). El coste es de escritura. La práctica habitual en Lean es la que ha seguido el capítulo: funciones con tipos sencillos, teoremas aparte, y subtipos en las fronteras donde interesa que un invariante no se pueda olvidar. Ya has usado algo con la misma forma: `Fin n`, una estructura con un natural y la prueba de que es menor que `n`; y `a[i]` pedía una prueba parecida (sección 21.8).
 
 ## 24.7 Qué confía uno al final: enunciado, kernel, compilador
 
@@ -983,7 +983,7 @@ Un teorema garantiza su enunciado, y el enunciado lo escribió una persona. Las 
 - `insertionSort_correct` es tan bueno como las definiciones de `Sorted` y `Perm`. Son cortas, y hemos comprobado un par de consecuencias. No hemos demostrado que `Perm` coincida con «tener las mismas apariciones de cada elemento».
 - `badSort_sorted` es un teorema impecable sobre un programa inútil.
 
-Leer el enunciado es la parte de la verificación que no se puede delegar en la máquina. Para leerlo basta con entender las definiciones que menciona: no hace falta leer las pruebas, que para eso las comprueba el kernel. De las muchas líneas de este capítulo, las que un usuario desconfiado tiene que revisar son los enunciados de cuatro teoremas y las definiciones de `Sorted`, `Perm` y `BigStep`.
+Leer el enunciado es la parte de la verificación que no se puede delegar en la máquina. Para leerlo basta con entender las definiciones que menciona: no hace falta leer las pruebas, que para eso las comprueba el kernel. De las muchas líneas de este capítulo, las que un usuario desconfiado tiene que revisar son los enunciados de `simplify_correct`, `compile_correct`, `evaluate_eq` e `insertionSort_correct`, y las definiciones que mencionan y no son el programa que se verifica: `Expr`, `Env` y `eval` (o `BigStep` y el enunciado de `bigStep_iff_eval`), `step` y `run`, `Sorted` y `Perm`.
 
 ### Lo que queda fuera
 
@@ -998,9 +998,9 @@ Es la situación normal en un programa verificado: un núcleo de lógica pura co
 
 Supongamos que el enunciado dice lo que queremos. ¿En qué se apoya la afirmación de que es cierto?
 
-1. **El kernel.** Las tácticas, `simp`, `omega` y el elaborador pueden tener errores, y no importa: lo que producen es un término, y el kernel lo comprueba (sección 19.8). Hay que confiar en el kernel, que es pequeño, y en la teoría que implementa.
+1. **El kernel.** Las tácticas, `simp`, `omega` y el elaborador pueden tener errores sin que eso permita demostrar algo falso: lo que producen es un término, y el kernel lo comprueba (sección 19.8). (El elaborador sí interviene en otra cosa: es quien traduce el enunciado que lees al término que el kernel ve. Es una razón más para escribir enunciados sencillos.) Hay que confiar en el kernel, que es pequeño, y en la teoría que implementa.
 2. **Los axiomas.** Los que la prueba haya usado, que `#print axioms` enumera. Los vemos a continuación.
-3. **El compilador y el entorno de ejecución.** Esta es la parte que más se olvida. El teorema habla de la *definición* `insertionSort`, el término que comprueba el kernel. El programa que se ejecuta es otra cosa: el código que el compilador de Lean genera a partir de esa definición, enlazado con un entorno de ejecución escrito en C y ejecutado por un procesador. Ninguno de esos pasos está verificado. Un error en el compilador podría hacer que el ejecutable se comportara de manera distinta a la definición, y el teorema no lo impediría.
+3. **El compilador y el entorno de ejecución.** Esta es la parte que más se olvida. El teorema habla de la *definición* `insertionSort`, el término que comprueba el kernel. El programa que se ejecuta es otra cosa: el código C que el compilador de Lean genera a partir de esa definición, traducido por un compilador de C, enlazado con un entorno de ejecución (escrito en C++) y ejecutado por un procesador. Ninguno de esos pasos está verificado. Un error en el compilador podría hacer que el ejecutable se comportara de manera distinta a la definición, y el teorema no lo impediría.
 
 Los axiomas de los teoremas principales del capítulo:
 
@@ -1019,11 +1019,11 @@ Los axiomas de los teoremas principales del capítulo:
 -- 'Sorting.sort' depends on axioms: [propext, Quot.sound]
 ```
 
-Son los dos que traen `simp` y `omega`. Ninguna prueba del capítulo usa `Classical.choice`. `insert_perm`, hecha solo con constructores, no usa ninguno. El capítulo 25 explica qué afirma cada uno de los tres y qué se arriesga al aceptarlos.
+Son `propext` y `Quot.sound`, los mismos que vimos con `simp` y `omega`. No siempre llegan por donde uno espera: `Quot.sound` aparece en `compile_correct` porque `simp` reescribe bajo un `fun` (y para eso usa la extensionalidad de funciones, que depende de él), y `propext` está ya en algunas definiciones del capítulo 13, como `step`, por la manera en que Lean compila sus `match`. `#print axioms` es la única forma fiable de saberlo. Ninguna prueba del capítulo usa `Classical.choice`. `insert_perm`, hecha solo con constructores, no usa ninguno. El capítulo 25 explica qué afirma cada uno de los tres y qué se arriesga al aceptarlos.
 
-Esta lista se llama *base de confianza* (trusted computing base): lo que hay que dar por bueno para creer el resultado. No es vacía, y no lo es en ningún sistema. Lo que la verificación consigue es reducirla y, sobre todo, cambiarla de sitio. Sin teoremas, confiar en el programa es confiar en cada una de sus líneas y en que las pruebas cubrieron los casos que importan. Con ellos, es confiar en unos enunciados breves, en un kernel que comprueba muchos otros desarrollos, y en un compilador que comparten todos los programas escritos en Lean. Los errores que la demostración excluye, como una regla de simplificación que pierde un fallo o una instrucción que deja la pila mal, son los que cuesta encontrar con pruebas porque viven en casos raros. Los que no excluye, como entender mal lo que se pedía, son de otra clase, y contra ellos ayuda lo mismo que siempre: enunciados cortos, leídos por más de una persona.
+Esta lista se llama *base de confianza* (trusted computing base): lo que hay que dar por bueno para creer el resultado: kernel y axiomas para creer el teorema; además, compilador y entorno de ejecución para creer que el ejecutable se comporta como la definición. El enunciado hay que leerlo aparte. No es vacía, y no lo es en ningún sistema. Lo que la verificación consigue es reducirla y, sobre todo, cambiarla de sitio. Sin teoremas, confiar en el programa es confiar en cada una de sus líneas y en que las pruebas cubrieron los casos que importan. Con ellos, es confiar en unos enunciados breves, en un kernel que comprueba muchos otros desarrollos, y en un compilador que comparten todos los programas escritos en Lean. Los errores que la demostración excluye, como una regla de simplificación que pierde un fallo o una instrucción que deja la pila mal, son los que cuesta encontrar con pruebas porque viven en casos raros. Los que no excluye, como entender mal lo que se pedía, son de otra clase, y contra ellos ayuda lo mismo que siempre: enunciados cortos, leídos por más de una persona.
 
-> **Para profundizar.** Hay proyectos que reducen también el tercer punto. *CompCert* es un compilador de C cuya corrección está demostrada en el asistente Coq, con un teorema que tiene la forma de `compile_correct`: el código generado se comporta como el programa fuente. *seL4* es un núcleo de sistema operativo verificado hasta el código máquina. *CakeML* es un compilador de un lenguaje funcional que se compila a sí mismo con prueba. El compilador de este capítulo, con sus seis instrucciones, es un modelo a escala de esos trabajos: las ideas (una semántica para cada lenguaje, un teorema de preservación, una inducción con la hipótesis generalizada) son las mismas.
+> **Para profundizar.** Hay proyectos que reducen también el tercer punto. *CompCert* es un compilador de C cuya corrección está demostrada en el asistente Coq (hoy Rocq), con un teorema que tiene la forma de `compile_correct`: el código generado se comporta como el programa fuente. *seL4* es un núcleo de sistema operativo verificado hasta el código máquina. *CakeML* es un compilador de un lenguaje funcional que se compila a sí mismo con prueba. El compilador de este capítulo, con sus seis instrucciones, es un modelo a escala de esos trabajos: las ideas (una semántica para cada lenguaje, un teorema de preservación, una inducción con la hipótesis generalizada) son las mismas.
 
 ## Ejercicios
 
@@ -1118,7 +1118,7 @@ La inducción directa sobre `h` no es posible: comprueba qué error da y relee l
 - `insertionSort_correct`: la ordenación por inserción devuelve una lista ordenada que es permutación de la entrada. `insert_perm` va por la forma de `insert`; `insert_sorted`, por la derivación de `Sorted`.
 - En la verificación extrínseca, programa y teoremas van separados; en la intrínseca, el tipo del resultado es un subtipo que lleva la prueba (`sort`, `SortedList`).
 - Lo que queda sin verificar: el analizador `partial` y todo lo que vive en `IO`.
-- La base de confianza: el enunciado, el kernel, los axiomas usados, y el compilador con su entorno de ejecución.
+- La base de confianza: el kernel y los axiomas usados, para el teorema; el compilador con su entorno de ejecución, para el ejecutable. El enunciado hay que leerlo.
 - `fun_cases` hace el análisis por casos según las ramas de una función; `@cons …` en una alternativa nombra también los argumentos implícitos.
 
 ## Conceptos introducidos

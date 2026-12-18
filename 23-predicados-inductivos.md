@@ -116,7 +116,7 @@ example : IsEven 4 := by
   exact IsEven.zero
 ```
 
-`apply IsEven.add_two` compara la conclusión de la regla, `IsEven (?n + 2)`, con la meta `IsEven 4`, deduce que `?n` es `2`, y deja como meta la premisa:
+`apply IsEven.add_two` compara la conclusión de la regla, `IsEven (?n + 2)` (donde `?n` es el hueco del argumento `n`, como los `?m.5` de los mensajes de error), con la meta `IsEven 4`, deduce que `?n` es `2`, y deja como meta la premisa:
 
 ```text
 ⊢ IsEven 2
@@ -150,7 +150,7 @@ def isEven : Nat → Bool
 #eval isEven 4    -- true
 ```
 
-`isEven` es un programa: recibe un número y contesta. `IsEven` es una especificación: dice qué habría que exhibir para estar seguro. Compara cómo se prueba lo mismo con cada una:
+`isEven` es un programa: recibe un número y contesta. `IsEven` es una *especificación*: la descripción de lo que debe cumplirse, escrita sin decir cómo se calcula (el capítulo 24 la estudia con detalle). Dice qué habría que exhibir para estar seguro. (En el ejercicio 21.3 llamamos `IsEven` a otra definición, `n % 2 = 0`; esta es distinta.) Compara cómo se prueba lo mismo con cada una:
 
 ```lean
 example : isEven 4 = true := rfl
@@ -180,7 +180,7 @@ Un predicado inductivo no trae procedimiento de decisión. Nadie le ha dicho a L
 | de una hipótesis se obtiene | una ecuación | una derivación, sobre la que se puede hacer inducción |
 | debe terminar | sí | no hay nada que ejecutar |
 
-La última fila explica por qué el predicado no es un capricho. Una función de Lean tiene que ser total y calculable. Un predicado inductivo, no: puede describir cosas que ningún programa decide, como «la máquina llega de `s` a `t` en algún número de pasos». Y aun cuando la función existe, la definición por reglas suele ser más corta y más fácil de dar por buena. Es más difícil equivocarse al escribir dos reglas que al escribir un programa, y cuando lo que se va a demostrar es que el programa está bien, conviene que la vara de medir sea más sencilla que lo medido.
+La última fila explica por qué el predicado no es un capricho. Una función que Lean vaya a ejecutar y sobre la que queramos razonar tiene que terminar siempre y venir con su algoritmo. Un predicado inductivo, no: puede describir cosas que ningún programa decide, como «la máquina llega de `s` a `t` en algún número de pasos». Y aun cuando la función existe, la definición por reglas suele ser más corta y más fácil de dar por buena. Es más difícil equivocarse al escribir dos reglas que al escribir un programa, y cuando lo que se va a demostrar es que el programa está bien, conviene que la vara de medir sea más sencilla que lo medido.
 
 Lo ideal es tener las dos cosas y un teorema que las una. Lo demostraremos al final de la sección siguiente.
 
@@ -338,7 +338,7 @@ Es el mismo `cases` del capítulo 19. Allí lo usamos sobre `h : p ∧ q` o `h :
 
 ### La función y el predicado coinciden
 
-Ya podemos unir las dos definiciones de la sección anterior:
+Ya podemos unir las dos definiciones de la sección anterior. La prueba usa una capacidad de `rw` que no habíamos visto: acepta también una hipótesis `h : p ↔ q`, y cambia `p` por `q` igual que con una igualdad. Por dentro convierte la equivalencia en igualdad con el axioma `propext`:
 
 ```lean
 theorem isEven_iff (n : Nat) : IsEven n ↔ isEven n = true := by
@@ -388,7 +388,7 @@ Volvamos a la cabecera de `IsEven` y pidamos el resumen de la declaración:
 -- IsEven.add_two : ∀ (n : Nat), IsEven n → IsEven (n + 2)
 ```
 
-«number of parameters: 0». El natural del que habla `IsEven` no es un parámetro: está después de los dos puntos de la cabecera, y es un *índice*. La distinción apareció en la sección 16.1, con los vectores, y en la 18.2, con la igualdad. Aquí es donde se usa de verdad.
+«number of parameters: 0». El natural del que habla `IsEven` no es un parámetro: `zero` y `add_two` eligen valores distintos para él (`0` y `n + 2`), y es un *índice*. La distinción apareció en la sección 16.1, con los vectores, y en la 18.2, con la igualdad. Aquí es donde se usa de verdad.
 
 > **Definición (parámetro, índice).** En `inductive T (p : A) : I → Sort u where …`:
 >
@@ -408,7 +408,7 @@ El recursor lo refleja:
 
 Tiene la forma de los de la sección 22.2: un `motive`, un caso por constructor, y la conclusión. La diferencia es que el `motive` depende también del índice. Lo que se demuestra es una propiedad de `a`, para todo `a` que tenga una prueba de `IsEven a`, y en cada caso el índice es el del constructor: `motive 0 …`, `motive (n + 2) …`. El `motive` va a `Prop`, y no a `Sort`: de una derivación de `IsEven` solo se pueden extraer pruebas, como ocurría con `∃`.
 
-La igualdad es el ejemplo más conocido de familia con parámetro e índice. Esta es la definición de la sección 18.2, con un nombre propio:
+La igualdad es el ejemplo más conocido de familia con parámetro e índice. Este es el `MyEq` de la sección 18.2 (aquí solo para `Type`, que basta):
 
 ```lean
 inductive MyEq {α : Type} (a : α) : α → Prop where
@@ -449,13 +449,13 @@ theorem MyEq.subst {α : Type} {a b : α} (p : α → Prop) (h : MyEq a b) (ha :
   exact ha
 ```
 
-¿Cuándo debe ser algo un parámetro, y cuándo un índice? Si todos los constructores devuelven el mismo valor en esa posición, es un parámetro, y conviene declararlo así: el recursor queda más sencillo, y `induction` no pone condiciones sobre él. Si algún constructor necesita un valor distinto, es un índice. En la sección siguiente hay un caso de cada clase en una misma declaración.
+¿Cuándo debe ser algo un parámetro, y cuándo un índice? Si todos los constructores devuelven el mismo valor en esa posición, es un parámetro, y conviene declararlo así: el recursor queda más sencillo, y `induction` no pone condiciones sobre él. Si algún constructor necesita un valor distinto, es un índice. (La cuenta fiable es la línea `number of parameters` de `#print`, que muestra el tipo completo, parámetros incluidos, tras los dos puntos. Y si declaras tras los dos puntos un argumento que todos los constructores dejan fijo, Lean 4.36 lo convierte en parámetro por su cuenta.) En la sección siguiente hay un caso de cada clase en una misma declaración.
 
 ## 23.5 Relaciones: `Nat.le`; cierre reflexivo-transitivo
 
 ### `≤`, por fin
 
-En el capítulo 20 usamos `≤` sin saber cómo estaba definido. Así:
+Desde el capítulo 16 usamos `≤` sin saber cómo estaba definido. Así (`protected` solo afecta a cómo se abrevia el nombre al abrir el espacio de nombres `Nat`; ignóralo):
 
 ```lean
 #print Nat.le
@@ -552,7 +552,7 @@ theorem le_iff (m n : Nat) : Le m n ↔ m ≤ n := by
     | step _ ih => exact .step ih
 ```
 
-En la segunda, `h : m ≤ n` es una prueba de `Nat.le m n`, y la inducción es sobre ella. Los hechos sobre `≤` que usaste en los capítulos 20 y 21 (`Nat.le_trans`, `Nat.le_refl`, lo que `omega` da por sabido) son teoremas demostrados así, a partir de dos reglas.
+En la segunda, `h : m ≤ n` es una prueba de `Nat.le m n`, y la inducción es sobre ella. Los hechos sobre `≤` que usas desde el capítulo 16 (`Nat.le_trans`, `Nat.le_refl`, lo que `omega` da por sabido) son teoremas demostrados así, a partir de dos reglas.
 
 ### «En varios pasos»
 
@@ -601,7 +601,7 @@ h₂ : Star r c✝ z
 ⊢ Star r a✝ z
 ```
 
-Los nombres `a✝`, `b✝`, `c✝` son los de la regla `step`: la cadena `h₁` empieza con un paso `h` de `a✝` a `b✝` y sigue con `rest` hasta `c✝`. Fíjate en la hipótesis de inducción: es una implicación. `h₂` habla del punto donde termina la primera cadena, que es un índice y cambia de caso en caso, así que `induction` la ha generalizado sin que se lo pidiéramos. `ih h₂` une el resto de la primera cadena con la segunda, y el paso `h` se pone delante. Es la prueba de `append_assoc`, y no por casualidad: una cadena de pasos es una lista.
+Los nombres `a✝`, `b✝`, `c✝` son los de la regla `step`: la cadena `h₁` empieza con un paso `h` de `a✝` a `b✝` y sigue con `rest` hasta `c✝`. Fíjate en la hipótesis de inducción: es una implicación. `h₂` habla del punto donde termina la primera cadena, que es un índice y cambia de caso en caso, así que `induction` la ha generalizado sin que se lo pidiéramos. `ih h₂` une el resto de la primera cadena con la segunda, y el paso `h` se pone delante. Es la definición de `append` de la sección 22.4, leída como prueba, y no por casualidad: una cadena de pasos es una lista, y unir dos cadenas es concatenarlas.
 
 Un ejemplo concreto de relación de paso:
 
@@ -677,10 +677,11 @@ Con lo que sabes ahora, vuelve a mirar las declaraciones del capítulo 14:
 | `False` | ninguno | ninguno | ninguna |
 | `∃ x, p x` | `α`, `p` | ninguno | una: un testigo y una prueba |
 | `a = b` | `α`, `a` | `b` | una, `refl`, con índice `a` |
+| `a ↔ b` | `a`, `b` | ninguno | una, con dos premisas (`a → b` y `b → a`) |
 | `IsEven n` | ninguno | `n` | dos |
 | `m ≤ n` | `m` | `n` | dos |
 
-Las únicas piezas de la lógica de Lean que no están en la tabla son `→` y `∀`, que son los tipos de funciones, y `¬` y `↔`, que se definen con las demás. Todo lo demás es `inductive`. No hay una lista de conectivas incorporada al lenguaje: están definidas en la biblioteca, con el mismo mecanismo que acabas de usar para `IsEven`. Podrías haberlas escrito tú:
+Las únicas piezas de la lógica de Lean que no están en la tabla son `→` y `∀`, que son los tipos de funciones, y `¬`, que se define con `→` y `False`. Todo lo demás es `inductive`. No hay una lista de conectivas incorporada al lenguaje: están definidas en la biblioteca, con el mismo mecanismo que acabas de usar para `IsEven`. Podrías haberlas escrito tú:
 
 ```lean
 inductive MyOr (a b : Prop) : Prop where
@@ -767,7 +768,7 @@ theorem bigStep_sample : BigStep sampleEnv sample 16 :=
   .add (.num 1) (.mul (.var "x" 5 rfl) (.num 3))
 ```
 
-La regla `var` pide una prueba de `sampleEnv "x" = some 5`, que es un cálculo: `rfl`. El tipo del término es `BigStep sampleEnv sample (1 + 5 * 3)`, y Lean acepta `16` porque el número se calcula. Con tácticas hay que decir qué valores tienen las partes, porque `16` se puede descomponer como suma de muchas maneras:
+La regla `var` pide una prueba de `sampleEnv "x" = some 5`, que es un cálculo: `rfl`. El tipo del término es `BigStep sampleEnv sample (1 + 5 * 3)`, y Lean acepta `16` porque el número se calcula. Con tácticas hay que decir qué valores tienen las partes, porque `16` se puede descomponer como suma de muchas maneras (Lean no adivina `?x` y `?y` en `?x + ?y = 16`, y `apply BigStep.add` a secas falla; tampoco `constructor` encuentra regla):
 
 ```lean
 example : BigStep sampleEnv sample 16 := by
@@ -1152,7 +1153,7 @@ theorem bigStep_iff_eval (env : Env) (e : Expr) (v : Int) :
 
 **Una especificación.** Sabemos que `eval` hace lo que dicen seis reglas que caben en media página y que se pueden revisar una a una. Si mañana hay otro evaluador, se medirá contra las reglas.
 
-**Teoremas sobre la semántica, gratis.** Por ejemplo, que es determinista: una expresión no evalúa a dos valores distintos. Con las reglas habría que demostrarlo por inducción (es el ejercicio 23.8). Con el teorema, sale de que `eval` es una función:
+**Teoremas sobre la semántica, gratis.** Por ejemplo, que es determinista: una expresión no evalúa a dos valores distintos. Con las reglas habría que demostrarlo por inducción (es el ejercicio 23.8). Con el teorema, sale de que `eval` es una función (los `have` van sin tipo: `have` toma entonces el del término):
 
 ```lean
 theorem bigStep_deterministic {env : Env} {e : Expr} {v w : Int}
@@ -1200,7 +1201,7 @@ Por último, los axiomas:
 -- 'Evaluator.bigStep_iff_eval' depends on axioms: [propext]
 ```
 
-Construir derivaciones y hacer inducción sobre ellas no usa axiomas. `propext` aparece en `bigStep_iff_eval` por `simp`, como en el capítulo 21, y también en `not_isEven_one`, donde no hay ningún `simp`: lo introduce `cases` al comparar índices escritos con literales numéricos, como `1` y `n + 2`. La inversión de `not_le_one_zero`, en cambio, no depende de ninguno. Es un detalle de la implementación de la táctica, no del razonamiento. Ninguna de estas pruebas usa `Classical.choice`.
+Construir derivaciones y hacer inducción sobre ellas no usa axiomas. `propext` aparece en `bigStep_iff_eval` por `simp`, como en el capítulo 21, y también en `not_isEven_one`, donde no hay ningún `simp`: lo introduce `cases` cuando, para comparar índices como `1` y `n + 2`, tiene que quitar un sucesor a cada lado: usa un lema de la biblioteca que depende de `propext`. En `not_le_one_zero` un lado es `0` y basta ver que los constructores son distintos, así que no depende de ninguno. También lo introduce `rw` con una equivalencia, como en `isEven_iff`. Es un detalle de la implementación de la táctica, no del razonamiento. Ninguna de estas pruebas usa `Classical.choice`.
 
 ## Ejercicios
 
@@ -1285,7 +1286,7 @@ Intenta primero `induction hv` sin más y mira la hipótesis de inducción del c
 - `cases h` es la inversión: averigua de qué reglas pudo salir `h`, descarta las que no encajan con los índices y entrega las premisas de las demás. Si no encaja ninguna, cierra la meta; así se prueban las negaciones.
 - Los parámetros de una familia son fijos; los índices los elige cada constructor. `induction` necesita que los índices sean variables; `cases`, no.
 - `≤` sobre `Nat` es una relación inductiva con dos reglas, `refl` y `step`. El cierre reflexivo-transitivo `Star r` define «llegar en cero o más pasos de `r`».
-- `∧`, `∨`, `True`, `False`, `∃` y `=` son tipos inductivos en `Prop`. Sus reglas de introducción son los constructores, y la de eliminación es el recursor.
+- `∧`, `∨`, `↔`, `True`, `False`, `∃` y `=` son tipos inductivos en `Prop`. Sus reglas de introducción son los constructores, y la de eliminación es el recursor.
 - `BigStep env e v` es la semántica de paso grande de `Expr`: seis reglas, sin reglas para los errores.
 - `BigStep env e v ↔ eval env e = .ok v`. Una dirección va por inducción sobre la derivación; la otra, por inducción sobre la expresión, analizando los resultados parciales de `eval` e invirtiendo las igualdades imposibles.
 - `by_cases h : p` divide en los casos `p` y `¬p`.

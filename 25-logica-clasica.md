@@ -32,7 +32,7 @@ El código está en `codigo/Cap25.lean`, comprobado con la toolchain `leanprover
 
 Veinte capítulos atrás, el capítulo 5 empezó con una demostración que cualquier matemático daría por buena y que ningún programador sabría ejecutar: existen dos irracionales $a$ y $b$ con $a^b$ racional, porque $\sqrt{2}^{\sqrt{2}}$ «o es racional o no lo es». El capítulo terminó con una promesa sobre Lean: constructivo por defecto, lo clásico como axioma, y un registro de quién usa qué.
 
-Desde entonces hemos tropezado con esa frontera varias veces. En la sección 14.8, `excluded_middle` no se pudo escribir. En la 17.7, `¬(∀ x, p x) → ∃ x, ¬p x` se quedó sin prueba. En la 21.7 vimos que `grind` usa un axioma llamado `Classical.choice` para probar igualdades triviales, y que `simp` demuestra `¬¬p → p` sin pestañear. Y en los tres últimos capítulos, cada `#print axioms` ha devuelto una lista con nombres que no hemos explicado.
+Desde entonces hemos tropezado con esa frontera varias veces. En la sección 14.8, `excluded_middle` no se pudo escribir. En la 17.7, `¬(∀ x, p x) → ∃ x, ¬p x` se quedó sin prueba. En la 21.7 vimos que `grind` usa un axioma llamado `Classical.choice` para probar igualdades triviales, y que `simp` demuestra `¬¬p → p` sin pestañear. Y en los tres últimos capítulos, muchos `#print axioms` han devuelto una lista con nombres que no hemos explicado.
 
 Toca abrir la puerta. Este capítulo presenta los axiomas de Lean, uno por uno, y dice qué afirma cada uno, de dónde sale el tercero excluido, cómo se usa, y qué se paga. El precio no es la verdad de lo demostrado: la lógica clásica es la de la matemática corriente, y nadie duda de ella. El precio es el que anunció el capítulo 5. Una prueba clásica de «existe» no entrega el testigo, y una definición clásica no se puede ejecutar. Lean lleva la cuenta de las dos cosas, y aprender a leer esa cuenta es el objetivo práctico del capítulo.
 
@@ -121,7 +121,7 @@ Lean, sin bibliotecas añadidas, declara tres axiomas:
 
 Mathlib, la biblioteca matemática del capítulo 26, no añade ninguno más: toda la matemática formalizada en ella descansa sobre estos tres.
 
-Conviene separar los axiomas de lo que no lo es. Los tipos inductivos, sus recursores, las funciones y los universos son *reglas* de la teoría: lo que el kernel sabe hacer (sección 15.8). Un axioma es un añadido a esas reglas, una constante más. Por eso una prueba hecha solo con `inductive`, `fun`, `match` y `rfl` responde `does not depend on any axioms`.
+Conviene separar los axiomas de lo que no lo es. Los tipos inductivos, sus recursores, las funciones y los universos son *reglas* de la teoría: lo que el kernel sabe hacer (sección 15.8). Un axioma es un añadido a esas reglas, una constante más. Por eso una prueba hecha solo con constructores, `fun`, aplicaciones y `rfl` responde `does not depend on any axioms` (con la salvedad del capítulo 23: un `match` o un `cases` sobre índices numéricos puede traer `propext`).
 
 Hay una cuarta constante sin término, `sorryAx`, que es lo que deja un `sorry`. No es un axioma en el sentido de este capítulo, sino la marca de una prueba sin terminar; la sección 25.8 vuelve sobre ella.
 
@@ -131,7 +131,7 @@ Los dos primeros axiomas no tienen que ver con la lógica clásica. Tratan de la
 
 ### Extensionalidad de proposiciones
 
-`a ↔ b` dice que `a` y `b` son equivalentes: cada una implica la otra. `a = b` dice que son la misma proposición. Sin axiomas, lo segundo es mucho más fuerte que lo primero: `p ∧ q` y `q ∧ p` son equivalentes y son dos tipos distintos. `propext` borra la diferencia.
+`a ↔ b` dice que `a` y `b` son equivalentes: cada una implica la otra. `a = b` dice que son la misma proposición. Sin axiomas, lo segundo es mucho más fuerte que lo primero: `p ∧ q` y `q ∧ p` son equivalentes, pero no son iguales por definición, y sin axiomas no hay manera de demostrar que sean iguales. `propext` borra la diferencia.
 
 ```lean
 theorem and_comm_eq (p q : Prop) : (p ∧ q) = (q ∧ p) :=
@@ -215,9 +215,9 @@ Un *tipo cociente* se obtiene de un tipo `α` y una relación `r` sobre él, dec
 --   {r : α → α → Prop} → {β : Sort u_2} → (f : α → β) → (∀ (a b : α), r a b → f a = f b) → Quot r → β
 ```
 
-`Quot r` es el tipo cociente. `Quot.mk r a` es el elemento de `Quot r` que representa a `a`. `Quot.lift` define una función sobre el cociente a partir de una función `f` sobre `α`, y exige una prueba de que `f` no distingue elementos relacionados. Estas tres piezas son primitivas del kernel, con su regla de cálculo, y no son axiomas. El axioma es la cuarta, `Quot.sound`: si `r a b`, entonces `Quot.mk r a = Quot.mk r b`. Es la frase «los relacionados son iguales», que es lo que hace que el cociente sea un cociente.
+`Quot r` es el tipo cociente. `Quot.mk r a` es el elemento de `Quot r` que representa a `a` (su *clase*). `Quot.lift` define una función sobre el cociente a partir de una función `f` sobre `α`, y exige una prueba de que `f` no distingue elementos relacionados. Estas tres piezas, y una cuarta que no usaremos (`Quot.ind`, el principio de inducción), son primitivas del kernel, con su regla de cálculo, y no son axiomas. El axioma es `Quot.sound`: si `r a b`, entonces `Quot.mk r a = Quot.mk r b`. Es la frase «los relacionados son iguales», que es lo que hace que el cociente sea un cociente.
 
-No usaremos cocientes en este libro. Aparecen aquí porque `Quot.sound` es la respuesta a «¿de qué depende `funext`?», y porque Mathlib los usa en todas partes: un multiconjunto, por ejemplo, es una lista salvo permutación, el cociente de `List α` por la relación `Perm` del capítulo 24.
+No usaremos cocientes en este libro. Aparecen aquí porque `Quot.sound` es la respuesta a «¿de qué depende `funext`?», y porque Mathlib los usa en todas partes: un multiconjunto, por ejemplo, es una lista salvo permutación, el cociente de `List α` por una relación como la `Perm` del capítulo 24.
 
 > **Para profundizar.** La prueba de `funext` a partir de los cocientes es breve y sorprendente. Se toma la relación «`f` y `g` coinciden en todos los puntos» sobre el tipo de las funciones y se forma el cociente. Si `f` y `g` coinciden en todo punto, `Quot.sound` dice que sus clases son iguales. Por otra parte, «aplicar a `x`» es una operación que respeta la relación, así que con `Quot.lift` se define sobre las clases; con ella se reconstruye, a partir de una clase, una función. Aplicada a las clases de `f` y de `g`, que son iguales, da el mismo resultado; y ese resultado es, por la regla de cálculo de `Quot.lift` y un paso η, `f` en un caso y `g` en el otro.
 
@@ -225,7 +225,7 @@ No usaremos cocientes en este libro. Aparecen aquí porque `Quot.sound` es la re
 
 La sección 21.7 afirmó que `propext` y `Quot.sound` «no alteran el carácter constructivo de una prueba», y dejó la justificación para aquí. Son tres observaciones.
 
-**No dan el tercero excluido.** De `propext` y `Quot.sound` solos no se deduce `p ∨ ¬p`. Esto es un hecho sobre la teoría y no un teorema que se pueda escribir dentro de Lean; se demuestra construyendo modelos. Lo que sí puedes comprobar es que en todo el libro, hasta este capítulo, ninguna prueba con solo esos dos axiomas ha establecido un principio clásico.
+**No dan el tercero excluido.** De `propext` y `Quot.sound` solos no se deduce `p ∨ ¬p`. Esto es un hecho sobre la teoría y no un teorema que se pueda escribir dentro de Lean; se demuestra desde fuera de ella, construyendo *modelos*: interpretaciones de la teoría en las que valen todas sus reglas y falla el tercero excluido. Lo que sí puedes comprobar es que en todo el libro, hasta este capítulo, ninguna prueba con solo esos dos axiomas ha establecido un principio clásico.
 
 **No fabrican datos.** Los dos concluyen una igualdad, que es una proposición. Ninguno entrega un testigo, ni elige una rama de una disyunción, ni decide nada. Lo que dicen es que ciertas cosas que ningún programa puede distinguir (dos proposiciones equivalentes, dos funciones con los mismos resultados) no las distingue tampoco la igualdad. Un intuicionista puede aceptarlos sin renunciar a nada de lo que el capítulo 5 puso en juego: la propiedad de la disyunción y la del testigo siguen valiendo.
 
@@ -283,7 +283,7 @@ Pruebas.lean:4:2: error(nested.lean.propRecLargeElim): Tactic `cases` failed wit
 Tactic `induction` failed: recursor `Exists.casesOn` can only eliminate into `Prop`
 ```
 
-(El mensaje sigue con el `motive` y una lista de sugerencias, como en la sección 17.5.) Con el axioma, sí:
+(El mensaje sigue con el `motive` y una lista de los casos que el `match` sabe resolver, como en la sección 17.5.) Con el axioma, sí:
 
 ```lean
 noncomputable def root : Nat := Classical.choose exists_root
@@ -306,7 +306,7 @@ Es así como `Classical.em` está demostrado en la biblioteca. La prueba complet
 
 Sea `p` una proposición cualquiera. Queremos `p ∨ ¬p`.
 
-1. **Dos predicados que dependen de `p`.** Sobre las proposiciones `x`, se definen `U x := (x = True ∨ p)` y `V x := (x = False ∨ p)`. Los dos se cumplen para algún `x`: `U True` y `V False` valen por `rfl`. Hay, pues, pruebas de `∃ x, U x` y de `∃ x, V x`.
+1. **Dos predicados que dependen de `p`.** Sobre las proposiciones `x`, se definen `U x := (x = True ∨ p)` y `V x := (x = False ∨ p)`. Los dos se cumplen para algún `x`: `U True` y `V False` valen por su primer disyunto, con `rfl`. Hay, pues, pruebas de `∃ x, U x` y de `∃ x, V x`.
 
 2. **Elegir.** Con `Classical.choose` se obtienen `u` y `v`, con `U u` y `V v`. Es decir: `u = True ∨ p`, y `v = False ∨ p`. Son dos disyunciones, y estamos demostrando una proposición, así que podemos analizarlas por casos. Si alguna de las dos da `p`, hemos terminado: `p ∨ ¬p` por la izquierda. Queda el caso `u = True` y `v = False`, en el que `u ≠ v`.
 
@@ -323,7 +323,7 @@ El truco está en el paso 3. La elección no sabe nada de `p`. Pero es una funci
 -- 'Classical.em' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-Esta es la explicación de una lista que has visto muchas veces. Los tres axiomas aparecen siempre juntos tras un argumento clásico porque el tercero excluido los necesita a los tres: `Classical.choice` para elegir, y `propext` y `Quot.sound` (por `funext`) para la extensionalidad. De los tres, el que señala que la prueba es clásica es `Classical.choice`.
+Esta es la explicación de una lista que has visto muchas veces. Los tres axiomas aparecen juntos tras cualquier uso del tercero excluido porque este los necesita a los tres (`root_spec`, que elige y no usa `Classical.em`, listaba solo `Classical.choice`): `Classical.choice` para elegir, y `propext` y `Quot.sound` (por `funext`) para la extensionalidad. De los tres, el que señala que la prueba es clásica es `Classical.choice`.
 
 ## 25.5 Demostrar por contradicción: `Classical.byContradiction`, `by_cases`
 
@@ -374,7 +374,7 @@ theorem imp_or (p q : Prop) : (p → q) → ¬p ∨ q := by
 
 La implicación clásica, «`p → q` es `¬p ∨ q`». La disyunción obliga a elegir un lado, y qué lado sea depende de si `p` vale: no hay manera de elegirlo sin saberlo.
 
-> **Definición (`by_cases`, caso general).** `by_cases h : p` divide la meta en dos, una con `h : p` y otra con `h : ¬p`. Si hay una instancia de `Decidable p`, la usa, y el paso es constructivo. Si no la hay, recurre a `Classical.em p`, y la prueba pasa a depender de los tres axiomas.
+> **Definición (`by_cases`, caso general).** `by_cases h : p` divide la meta en dos, una con `h : p` y otra con `h : ¬p`. Si hay una instancia de `Decidable p`, la usa, y el paso es constructivo. Si no la hay, usa la instancia clásica `Classical.propDecidable p` (sección 25.6), construida con `Classical.em`, y la prueba pasa a depender de los tres axiomas.
 
 ### La deuda del capítulo 17
 
@@ -396,7 +396,7 @@ theorem not_forall_exists {α : Type} (p : α → Prop) (h : ¬ ∀ x, p x) : �
 
 Dos reducciones al absurdo, una dentro de otra. Se supone que no existe ningún `x` que falle (`hne`). Para contradecirlo basta demostrar `∀ x, p x`, que `h` niega. Dado un `x`, se supone que `p x` falla (`hnp`): entonces `x` sería un contraejemplo, y `hne` dice que no los hay.
 
-Mira lo que la prueba *no* hace: en ningún momento exhibe un `x`. Demuestra que la inexistencia de contraejemplos es contradictoria, y de ahí pasa a que existe uno. Es la demostración «que sabe que algo existe y no puede decir qué» de la sección 17.7. En la biblioteca es `Classical.not_forall`.
+Mira lo que la prueba *no* hace: en ningún momento exhibe un `x`. Demuestra que la inexistencia de contraejemplos es contradictoria, y de ahí pasa a que existe uno. Es la demostración «que sabe que algo existe y no puede decir qué» de la sección 17.7. En la biblioteca está como `Classical.not_forall`, que es una equivalencia con los argumentos implícitos, `(¬∀ x, p x) ↔ ∃ x, ¬p x`; el sentido que hemos demostrado es `Classical.not_forall.mp`.
 
 ## 25.6 `Decidable` frente a `Classical.em`: computar o solo saber
 
@@ -413,7 +413,7 @@ theorem zero_or_not_cl (n : Nat) : n = 0 ∨ n ≠ 0 := Classical.em (n = 0)
 -- 'Ch25.zero_or_not_cl' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-El mismo enunciado, dos pruebas. La primera contiene un procedimiento: para saber si `n = 0`, compara. Es un programa, y al evaluarlo dice de qué lado está la disyunción. La segunda invoca un principio general que no mira a `n`: vale por la misma razón por la que valdría para la conjetura de Goldbach.
+El mismo enunciado, dos pruebas. La primera contiene un procedimiento: para saber si `n = 0`, compara. Contiene un procedimiento (`Nat.decEq`) que, para un `n` concreto, calcula de qué lado está la disyunción. La segunda invoca un principio general que no mira a `n`: vale por la misma razón por la que valdría para la conjetura de Goldbach.
 
 > **Intuición.** `Decidable p` es *poder averiguar* si `p`. `Classical.em p` es *saber que* `p` o `¬p`, sin poder averiguar cuál. Lo primero implica lo segundo. Lo segundo vale para toda proposición; lo primero, solo para las que tienen un algoritmo.
 
@@ -470,7 +470,7 @@ def indicatorDec (p : Prop) [Decidable p] : Nat := if p then 1 else 0
 
 ## 25.7 `noncomputable`
 
-La orden `open Classical in` delante de una declaración hace visibles en ella los nombres del espacio `Classical`, y con ellos activa `Classical.propDecidable` como instancia de último recurso. (`open … in` es la forma de `open` que vale para una sola declaración.) Con eso el `if` de antes pasa la comprobación de tipos, y falla un paso después:
+La orden `open Classical in` delante de una declaración hace visibles en ella los nombres del espacio `Classical`, y con ellos activa `Classical.propDecidable`: algunas instancias de la biblioteca solo participan en la búsqueda cuando su espacio de nombres está abierto, y esta, además, tiene prioridad baja, de modo que Lean la usa solo si no encuentra otra. (`open … in` es la forma de `open` que vale para una sola declaración.) Con eso el `if` de antes pasa la comprobación de tipos, y falla un paso después:
 
 ```lean
 open Classical in
@@ -582,7 +582,7 @@ theorem uses_hole : True ∨ ¬True := hole True
 -- 'Ch25.uses_hole' depends on axioms: [sorryAx]
 ```
 
-`uses_hole` no contiene ningún `sorry` en su texto, y su enunciado es verdadero. Pero se apoya en `hole`, que no está demostrado. El aviso `declaration uses 'sorry'` solo aparece al compilar `hole`; `#print axioms` lo encuentra desde cualquier teorema que dependa de él.
+`uses_hole` no contiene ningún `sorry` en su texto, y su enunciado es verdadero. Pero se apoya en `hole`, que no está demostrado. El aviso ``declaration uses `sorry` `` solo aparece al compilar `hole`; `#print axioms` lo encuentra desde cualquier teorema que dependa de él.
 
 **Un nombre que no conoces.** Un axioma declarado por alguien con `axiom`, como `myEm` o `bad` en la sección 25.2. Hay que ir a leerlo: todo lo demostrado vale lo que valga ese enunciado.
 
@@ -595,7 +595,7 @@ theorem pow_native : 2 ^ 10 = 1024 := by native_decide
 -- 'Ch25.pow_native' depends on axioms: [pow_native._native.native_decide.ax_1_1]
 ```
 
-`native_decide` hace lo que `decide`, pero evaluando con el compilador en lugar de con el kernel. Es mucho más rápido, y deja como axioma la afirmación «el programa compilado respondió `true`». Aceptarlo es añadir el compilador a la base de confianza de la sección 24.7. No lo usaremos.
+`native_decide` hace lo que `decide`, pero evaluando con el compilador en lugar de con el kernel. Es mucho más rápido, y deja como axioma la afirmación «el programa compilado respondió `true`». Aceptarlo es hacer que la verdad del teorema dependa también del compilador, que en la sección 24.7 solo contaba para el programa ejecutado. No lo usaremos.
 
 ### Lo que añade cada táctica
 
@@ -620,7 +620,7 @@ theorem lt_succ_grind (a b : Nat) (h : a < b) : a + 1 ≤ b := by grind
 |---|---|
 | términos, `rfl`, `exact`, `intro`, `apply`, `constructor`, `induction` | ninguno |
 | `decide` | ninguno |
-| `cases` | ninguno, o `propext` con índices numéricos (capítulo 23) |
+| `cases`, `match` sobre pruebas | ninguno, o `propext` con índices numéricos (capítulo 23) |
 | `rw` | los del lema con el que se reescribe |
 | `simp` | `propext` casi siempre; los tres si usa un lema clásico |
 | `omega` | `propext`, `Quot.sound` |
@@ -729,7 +729,7 @@ theorem exists_big : ∃ n : Nat, 1000 < n := ⟨1001, by decide⟩
 
 define con `Classical.choose` un número `big`, demuestra `1000 < big` y `0 < big`, y comprueba que no puedes evaluarlo. Después define una versión computable, `bigComputable`, cuyo tipo sea un subtipo que lleve la misma garantía, y evalúala. ¿Qué información tenía el teorema `exists_big` que `Classical.choose` no aprovecha?
 
-**Ejercicio 25.7 (★★).** Sin ejecutar nada, predice la respuesta de `#print axioms` para cada uno de estos teoremas. Después compruébalo, y escribe una prueba de `t_grind` que no dependa de ningún axioma.
+**Ejercicio 25.7 (★★).** Sin ejecutar nada, predice la respuesta de `#print axioms` para cada uno de estos teoremas. Después compruébalo, y escribe una prueba del enunciado de `t_grind`, con el nombre `t_hand`, que no dependa de ningún axioma (busca el lema con las convenciones de la sección 20.6).
 
 ```lean
 theorem t_simp (xs : List Nat) : (xs ++ []).length = xs.length := by simp
@@ -756,7 +756,7 @@ Pista: `Classical.choice` necesita una prueba de `Nonempty (Decidable p)`. Una p
 - `Classical.choice : Nonempty α → α` saca un elemento de una prueba de existencia, saltando la restricción de eliminación. `Classical.choose` y `Classical.choose_spec` hacen lo mismo con un `∃`.
 - Teorema de Diaconescu: de la elección y la extensionalidad se deduce `p ∨ ¬p`. Así se demuestra `Classical.em`, y por eso los tres axiomas aparecen juntos.
 - `Classical.byContradiction : (¬p → False) → p` es la reducción al absurdo. Demostrar `¬p` suponiendo `p` no lo es: es la definición de la negación.
-- `by_cases h : p` usa la instancia de `Decidable p` si la hay, y `Classical.em` si no. La misma prueba puede ser constructiva o clásica según el enunciado.
+- `by_cases h : p` usa la instancia de `Decidable p` si la hay, y la clásica (`Classical.propDecidable`, hecha con `Classical.em`) si no. La misma prueba puede ser constructiva o clásica según el enunciado.
 - `Decidable p` es poder averiguar; `Classical.em p`, solo saber. Un `if` necesita lo primero.
 - `Classical.propDecidable` hace decidible toda proposición, sin procedimiento. Una definición que dependa de ella, o de `Classical.choice`, para producir un dato debe ser `noncomputable`: no se compila, no se evalúa, y `decide` se detiene en ella.
 - Un axioma usado dentro de una prueba no impide ejecutar: las pruebas se borran.

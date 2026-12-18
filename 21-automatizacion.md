@@ -37,7 +37,7 @@ En el capítulo 20 demostraste el cuadrado de una suma en cinco pasos de `calc`.
 example : 2 < 3 := by decide
 ```
 
-No se ha visto cómo está definido `<`, y sin eso no hay término que escribir. Sin embargo, Lean lleva desde el capítulo 7 contestando a preguntas como esta cada vez que ejecuta un `if`. Algo dentro de Lean *sabe* que `2 < 3`. La táctica `decide` convierte ese saber en una prueba.
+No se ha visto cómo está definido `<`: en la sección 17.2 hubo que tomar prestado un lema, `Nat.lt_add_one`, para un caso así. Sin embargo, Lean lleva desde el capítulo 7 contestando a preguntas como esta cada vez que ejecuta un `if`. Algo dentro de Lean *sabe* que `2 < 3`. La táctica `decide` convierte ese saber en una prueba.
 
 Otras tres, sobre enunciados que ya conoces:
 
@@ -95,7 +95,7 @@ La táctica vale también para otras relaciones reflexivas. En el núcleo, adem�
 example (A : Prop) : A ↔ A := by rfl
 ```
 
-**Qué resuelve:** igualdades (y equivalencias) que se cumplen calculando. **Cuándo falla:** cuando hace falta un razonamiento, por pequeño que sea; y también con funciones definidas por recursión bien fundada, que el kernel no despliega (era el caso de `bits 5 = 3` en la sección 18.3). **Qué hay dentro:** `Eq.refl`, y nada más.
+**Qué resuelve:** igualdades (y equivalencias) que se cumplen calculando. **Cuándo falla:** cuando hace falta un razonamiento, por pequeño que sea; y también con funciones definidas por recursión bien fundada, que Lean, por decisión de diseño, no despliega al comparar (era el caso de `bits 5 = 3` en la sección 18.3). **Qué hay dentro:** `Eq.refl`, y nada más.
 
 ## 21.2 `Decidable`
 
@@ -141,7 +141,7 @@ Una instancia de `Decidable p` tiene dos campos. El primero, `decide`, es un `Bo
 
 > **Definición (`Decidable`).** Una instancia de `Decidable p` es un booleano acompañado de una prueba: si el booleano es `true`, una prueba de `p`; si es `false`, una prueba de `¬p`. Una proposición es *decidible* cuando tiene una instancia.
 
-Compara con el capítulo 5. Allí, una proposición decidible era aquella para la que un programa total determina cuál se cumple, ella o su negación, «y da la prueba»; el ejemplo era `decide_even`. Esto es aquello, escrito en Lean: el programa es el que calcula la instancia, y `Decidable p` es su tipo de retorno. Fíjate en que `Decidable p` vive en `Type`, no en `Prop`: es un dato, y distintas instancias pueden ser programas distintos. Lo que contiene es más que una prueba de `p ∨ ¬p`, de la que no se podría sacar un `Bool` (es la restricción de eliminación de la sección 17.5): es la respuesta ya calculada.
+Compara con el capítulo 5. Allí, una proposición decidible era aquella para la que un programa total determina cuál se cumple, ella o su negación, y entrega la prueba; el ejemplo era `decide_even`. Esto es aquello, escrito en Lean: el programa es el que calcula la instancia, y `Decidable p` es su tipo de retorno. Fíjate en que `Decidable p` vive en `Type`, no en `Prop`: es un dato, y distintas instancias pueden ser programas distintos. Lo que contiene es más que una prueba de `p ∨ ¬p`, de la que no se podría sacar un `Bool` (es la restricción de eliminación de la sección 15.6, completada en la 17.5): es la respuesta ya calculada.
 
 La biblioteca ofrece dos funciones para construir instancias sin tocar los campos:
 
@@ -178,7 +178,7 @@ Para los naturales hay procedimientos escritos a mano en la biblioteca, que comp
 #check Nat.decLt    -- Nat.decLt (n m : Nat) : Decidable (n < m)
 ```
 
-Para las conectivas hay instancias con premisas, como las de la sección 11.3: si se sabe decidir `p` y se sabe decidir `q`, se sabe decidir `p ∧ q`.
+Para las conectivas hay instancias con premisas, como las de la sección 11.5: si se sabe decidir `p` y se sabe decidir `q`, se sabe decidir `p ∧ q`.
 
 ```lean
 #check @instDecidableAnd
@@ -237,7 +237,7 @@ El término es `of_decide_eq_true` aplicado a una prueba de `decide (2 < 3) = tr
 example : 2 < 3 := of_decide_eq_true rfl
 ```
 
-Es el término que aparecía en la sección 19.8 dentro de lo que generaba `exists`; el de `contradiction` usaba a su pariente `of_decide_eq_false`.
+Su pariente `of_decide_eq_false` ya había aparecido en la sección 19.8, dentro del término que generaba `contradiction`.
 
 > **Nuevo concepto (prueba por reflexión).** Demostrar `p` evaluando un programa que decide `p` y cuya corrección está demostrada de una vez por todas. La prueba no contiene los pasos del razonamiento: contiene `rfl`, y el kernel repite el cálculo al comprobarla.
 
@@ -306,7 +306,7 @@ Pruebas.lean:1:37: error: failed to synthesize
 
 Sin cota, un «para todo» sobre los naturales tiene infinitos casos. No hay procedimiento general que los recorra, y por tanto no hay instancia. La proposición es cierta y fácil de demostrar; lo que no se puede es decidirla *por evaluación*.
 
-**El kernel no puede hacer el cálculo.** Recuerda `bits`, de la sección 18.3:
+**Lean no despliega la definición.** Recuerda `bits`, de la sección 18.3:
 
 ```lean
 def bits (n : Nat) : Nat :=
@@ -327,9 +327,9 @@ After unfolding the instances `instDecidableEqNat` and `Nat.decEq`, reduction go
   (bits 5).beq 3
 ```
 
-La instancia existe, pero para evaluarla hay que calcular `bits 5`, y `bits` está definida por recursión bien fundada, que el kernel no despliega. Es el mismo obstáculo que tenía `rfl`, y por la misma razón: `decide` es un `rfl` por dentro. Volveremos a este ejemplo al final del capítulo.
+La instancia existe, pero para evaluarla hay que calcular `bits 5`, y `bits` está definida por recursión bien fundada, que Lean no despliega al reducir. Es el mismo obstáculo que tenía `rfl`, y por la misma razón: `decide` es un `rfl` por dentro. Volveremos a este ejemplo al final del capítulo.
 
-Hay una quinta limitación, sin mensaje: el tiempo. `decide` hace el cálculo dentro del kernel, que no es un intérprete rápido. Veinte casos no son nada; un millón, sí.
+Hay una quinta limitación: el tamaño. `decide` no ejecuta código compilado, reduce términos, y eso es lento y tiene un tope de profundidad. Veinte casos no son nada; con cien, el ejemplo anterior ya falla con `maximum recursion depth has been reached` (en v4.36.0).
 
 **Qué resuelve:** proposiciones cerradas con instancia de `Decidable`. **Qué hay dentro:** `of_decide_eq_true rfl`.
 
@@ -468,7 +468,7 @@ El segundo: para un `==` cualquiera, la clase `LawfulBEq` certifica que coincide
 example (a b : Nat) (h : (a == b) = true) : a = b := eq_of_beq h
 ```
 
-`Nat` tiene esa instancia. El `Coupon` de la sección 18.7, cuyo `==` contestaba siempre `true`, no la tiene ni puede tenerla:
+`Nat` tiene esa instancia. Un `Coupon` como el de la sección 18.7, cuyo `==` contestaba siempre `true`, no la tiene ni puede tenerla:
 
 ```lean
 structure Coupon where
@@ -811,7 +811,7 @@ where
  c := ↑(xs ++ ys).length
 ```
 
-Otra vez cajas cerradas: `(xs ++ ys).length` es para `omega` un número `c` cualquiera. No sabe de listas. Pero alguien sí:
+Otra vez cajas cerradas (términos *opacos* para `omega`: no mira dentro): `(xs ++ ys).length` es para `omega` un número `c` cualquiera. No sabe de listas. Pero alguien sí:
 
 ```lean
 example (xs ys : List Nat) : (xs ++ ys).length = ys.length + xs.length := by
@@ -910,9 +910,9 @@ h_1 : ¬b = a * a + 1
 
 La sección 19.9 presentó `#print axioms` para seguir el rastro de `sorry`, y la 20.7 mostró que reescribir con un lema de la biblioteca hereda sus axiomas. Toca hacer la pregunta a las tácticas de este capítulo.
 
-> **Definición (axioma).** Un axioma es una constante que Lean acepta sin término que la defina: un enunciado que se da por bueno. `#print axioms t` lista los axiomas de los que depende `t`, directa o indirectamente.
+> **Definición (axioma).** Un axioma es un nombre con un tipo que Lean acepta sin término que lo defina: un enunciado que se da por bueno. `#print axioms t` lista los axiomas de los que depende `t`, directa o indirectamente.
 
-Además de `sorryAx`, que no cuenta porque señala una prueba sin terminar, Lean tiene tres axiomas. Sus nombres son `propext`, `Quot.sound` y `Classical.choice`. El capítulo 25 explica qué dice cada uno; por ahora basta una frase. `propext` dice que dos proposiciones equivalentes son iguales. `Quot.sound` es una propiedad de los tipos cociente. `Classical.choice` es el que trae la lógica clásica: de él se deduce el tercero excluido para cualquier proposición.
+Además de `sorryAx`, que no cuenta porque señala una prueba sin terminar, Lean tiene tres axiomas. Sus nombres son `propext`, `Quot.sound` y `Classical.choice`. El capítulo 25 explica qué dice cada uno; por ahora basta una frase. `propext` dice que dos proposiciones equivalentes son iguales. `Quot.sound` es una propiedad de los tipos cociente. `Classical.choice` es el que trae la lógica clásica: de él, con ayuda de los otros dos, se deduce el tercero excluido para cualquier proposición.
 
 Los dos primeros no alteran el carácter constructivo de una prueba en el sentido del capítulo 5. El tercero, sí.
 
@@ -1158,7 +1158,7 @@ El trabajo se reparte así: tú encuentras la idea (que el resto es menor que el
 
 ### Por qué `=` y no `==` en la condición
 
-Queda un cabo suelto del capítulo 11. Si la condición se escribe con `==`:
+Queda un cabo suelto de la sección 9.4, que advirtió de que con `==` la función se rechaza y no pudo explicar por qué. Si la condición se escribe con `==`:
 
 ```lean
 def gcdBeq (a b : Nat) : Nat :=
@@ -1176,7 +1176,7 @@ h✝ : ¬(b == 0) = true
 ⊢ a % b < b
 ```
 
-La meta es la misma; la hipótesis, no. Ahora dice que un cálculo booleano no ha dado `true`. Es equivalente a `¬b = 0`, pero hay que traducirlo (con `simp at`, como en la sección 21.4) antes de que nada pueda usarlo. Con `=`, la hipótesis llega ya como proposición. Es la regla práctica de la sección 21.3: en una condición sobre la que luego habrá que razonar, `=`.
+La meta es la misma; la hipótesis, no. Ahora dice que un cálculo booleano no ha dado `true`. Es equivalente a `¬b = 0`, pero `omega` no lo entiende: habría que traducirlo antes, como hizo `simp at h` en la sección 21.4, y aquí la hipótesis ni siquiera tiene nombre. Con `=`, la hipótesis llega ya como proposición. Es la regla práctica de la sección 21.3: en una condición sobre la que luego habrá que razonar, `=`.
 
 ### `bits 5 = 3`, por fin
 
@@ -1187,7 +1187,7 @@ example : bits 5 = 3 := by
   simp [bits]
 ```
 
-`simp [bits]` no evalúa la función: reescribe con su ecuación, `bits n = if n = 0 then 0 else 1 + bits (n / 2)`, una y otra vez, simplificando cada `if` y cada cuenta sobre la marcha. Es un cálculo hecho con pruebas de igualdad en lugar de con pasos del kernel. Más lento, pero no depende de cómo esté definida la función.
+`simp [bits]` no evalúa la función: reescribe con su ecuación, `bits n = if n = 0 then 0 else 1 + bits (n / 2)`, una y otra vez, simplificando cada `if` y cada cuenta sobre la marcha. Es un cálculo hecho con pruebas de igualdad en lugar de desplegando la definición. Más lento, pero no depende de cómo esté definida la función.
 
 ## 21.9 Cuál usar: tabla de decisión
 
@@ -1203,13 +1203,13 @@ example : bits 5 = 3 := by
 
 Tres consejos para acompañar la tabla.
 
-**De lo específico a lo general.** `rfl` y `decide` son instantáneas y predecibles; `omega` es un procedimiento de decisión con una clase clara; `simp` depende de un conjunto de lemas que cambia; `grind` es una búsqueda. Cuanto más abajo en la lista, más poder y menos control: más tiempo de compilación, mensajes más difíciles y más riesgo de que la prueba se rompa con una versión nueva.
+**De lo específico a lo general.** `rfl` y `decide` son predecibles, y rápidas en casos pequeños; `omega` es un procedimiento de decisión con una clase clara; `simp` depende de un conjunto de lemas que cambia; `grind` es una búsqueda. Cuanto más avanzada la enumeración, más poder y menos control: más tiempo de compilación, mensajes más difíciles y más riesgo de que la prueba se rompa con una versión nueva.
 
 **La automatización no sustituye a la estructura.** Una prueba de veinte líneas no se cambia por un `grind`. Se organiza con `have` y `calc`, como en el capítulo 20, y la automatización cierra cada paso. El esqueleto lo pones tú, y es lo que el lector necesita; la contabilidad la pone la máquina. Si una táctica automática falla en una meta grande, no insistas: parte la meta.
 
 **Mira los axiomas cuando importe.** Para un programa verificado, casi nunca importa. Para una afirmación sobre constructividad, siempre.
 
-Lo que ninguna de estas tácticas hace es inducción. Todas razonan sobre una meta con un número fijo de pasos; `∀ n, 0 + n = n` necesita un argumento que recorra los naturales. En el capítulo 20 lo hacíamos con una función recursiva. El capítulo 22 le da su táctica.
+Lo que ninguna de estas tácticas hace es inducción. Todas razonan sobre una meta con un número fijo de pasos; `∀ n, 2 * sumTo n = n * (n + 1)` (ejercicio 21.6) necesita un argumento que recorra los naturales, y ninguna lo encuentra sola. En el capítulo 20 lo hacíamos con una función recursiva. El capítulo 22 le da su táctica.
 
 ## Ejercicios
 

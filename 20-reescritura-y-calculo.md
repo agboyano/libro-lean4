@@ -16,7 +16,7 @@ Al terminar este capítulo sabrás:
 Del registro de conceptos, este capítulo usa:
 
 - del [capítulo 10](10-polimorfismo.md): las funciones de `List` (`++`, `length`, `reverse`, `map`);
-- del [capítulo 16](16-funciones-dependientes.md): `rfl` con variables (16.5), los argumentos implícitos y `@` (16.6), y `≤` como relación de la que solo se leen lemas: `Nat.le_refl`, `Nat.le_succ`, `Nat.le_trans`;
+- del [capítulo 16](16-funciones-dependientes.md): `rfl` con variables (16.5), los argumentos implícitos y `@` (16.6), y `≤` como relación de la que solo se leen lemas: `Nat.le_succ`, `Nat.le_trans`;
 - del [capítulo 17](17-pares-dependientes.md): `<` sobre `Nat`, en las mismas condiciones (17.2);
 - del [capítulo 18](18-igualdad.md): la igualdad y su sustitución, `motive`, la igualdad definicional y el paso δ (18.3), `▸` (18.4), `Eq.symm`, `Eq.trans` y `congrArg` (18.5), las pruebas recursivas como `zero_add` (18.6) y `calc` en modo término (18.8);
 - del [capítulo 19](19-tacticas-basicas.md): el estado de prueba y las tácticas básicas, en particular `exact`, `apply`, `constructor` y el foco `·`; `#print` sobre teoremas hechos con tácticas (19.8) y `#print axioms` (19.9).
@@ -41,7 +41,7 @@ example (a b c : Nat) : a + b + c = a + c + b :=
     _ = a + c + b := (Nat.add_assoc a c b).symm
 ```
 
-(`Nat.add_comm` es la conmutatividad que demostraste en el capítulo 18, con el nombre que tiene en el núcleo; `Nat.add_assoc` es la asociatividad, `n + m + k = n + (m + k)`. La sección 20.1 los presenta con calma.) Cada línea obliga a tres decisiones: qué lema usar, con qué argumentos, y dónde aplicarlo (el `congrArg (a + ·)` del segundo paso dice «dentro del segundo sumando»). Las dos últimas son contabilidad. Con lápiz y papel no las tomas: ves `b + c` en la expresión, sabes que la suma conmuta, y escribes `c + b` en su lugar.
+(`Nat.add_comm` es la conmutatividad que demostraste en el capítulo 18, con el nombre que tiene en el núcleo; `Nat.add_assoc` es la asociatividad, `n + m + k = n + (m + k)`, donde `n + m + k` significa `(n + m) + k`: en Lean la suma asocia por la izquierda. La sección 20.1 los presenta con calma.) Cada línea obliga a tres decisiones: qué lema usar, con qué argumentos, y dónde aplicarlo (el `congrArg (a + ·)` del segundo paso dice «dentro del segundo sumando»). Las dos últimas son contabilidad. Con lápiz y papel no las tomas: ves `b + c` en la expresión, sabes que la suma conmuta, y escribes `c + b` en su lugar.
 
 Eso mismo hace la táctica de este capítulo:
 
@@ -50,7 +50,7 @@ example (a b : Nat) (h : a = b) : a * a + 1 = b * b + 1 := by
   rw [h]
 ```
 
-`rw [h]` busca `a` en la meta y lo cambia por `b`. El predicado lo calcula ella. Como todas las tácticas, no añade nada a la lógica: produce un término, que es justo el `congrArg` que habrías escrito a mano. Lo veremos al final de la primera sección.
+`rw [h]` busca `a` en la meta y lo cambia por `b`. El predicado lo calcula ella. Como todas las tácticas, no añade nada a la lógica: produce un término, hecho con el mismo `congrArg` que habrías usado a mano. Lo veremos al final de la primera sección.
 
 ## 20.1 `rw`: reescribir la meta y las hipótesis
 
@@ -155,7 +155,7 @@ Lo que va entre corchetes no tiene por qué ser una hipótesis. Vale cualquier p
 #check Nat.add_assoc    -- Nat.add_assoc (n m k : Nat) : n + m + k = n + (m + k)
 ```
 
-Recuerda que `n + m + k` significa `(n + m) + k`: la suma asocia por la izquierda. `Nat.add_assoc` dice que los paréntesis se pueden mover a la derecha.
+Como se dijo en la motivación, `n + m + k` significa `(n + m) + k`: la suma asocia por la izquierda. `Nat.add_assoc` dice que los paréntesis se pueden mover a la derecha.
 
 Estos lemas son igualdades *para todo* `n`, `m`, `k`. `rw` los trata como reglas con huecos: busca en la meta una expresión con la forma del lado izquierdo, y de ella deduce qué valen `n`, `m` y `k`. Es la misma unificación que hacía `apply` en la sección 19.6. El cálculo de la motivación queda así:
 
@@ -191,7 +191,7 @@ example (f : Nat → Nat) (hf : ∀ x, f x = x + 1) : f (f 0) = 2 := by
   rw [hf, hf]
 ```
 
-El primer `rw [hf]` encaja `f x` con la aplicación de fuera, con `x := f 0`, y deja `f 0 + 1 = 2`. El segundo encaja con `f 0` y deja `0 + 1 + 1 = 2`, que `rfl` cierra calculando.
+El primer `rw [hf]` encaja `f x` con la aplicación de fuera, con `x := f 0`, y deja `f 0 + 1 = 2`. El segundo encaja con `f 0` y deja `0 + 1 + 1 = 2`, que el `rfl` final cierra: son números concretos.
 
 ### Qué hace `rw` por debajo
 
@@ -304,7 +304,7 @@ h : a = b
 ⊢ b + 0 = b
 ```
 
-La reescritura ha ido bien, y la meta que queda, `b + 0 = b`, es de las que `rfl` prueba calculando (sección 16.5). Pero el `rfl` que `rw` intenta al terminar es una versión barata: comprueba que los dos lados son la misma expresión casi sin calcular, para no perder tiempo en cada reescritura. Cuando lo que falta es un cálculo, hay que pedirlo:
+La reescritura ha ido bien, y la meta que queda, `b + 0 = b`, es de las que `rfl` prueba calculando (sección 16.5). Pero el `rfl` que `rw` intenta al terminar es una versión barata: comprueba que los dos lados son la misma expresión casi sin calcular, para no perder tiempo en cada reescritura. Sí hace cuentas entre números escritos con cifras: `3 + 1` y `4`, `2 * 2` y `4`, e incluso `n + 2` y `n + 1 + 1`. Lo que no hace es desplegar definiciones, y `b + 0 = b` necesita desplegar la de la suma. (Comportamiento observado en v4.36.0.) Cuando lo que falta es un cálculo, hay que pedirlo:
 
 ```lean
 example (a b : Nat) (h : a = b) : a + 0 = b := by
@@ -335,7 +335,7 @@ in the application
   v.toList
 ```
 
-(El mensaje sigue con una explicación general y el estado.) `rw` ha encontrado `0 + n`: no está a la vista, pero es un argumento implícito de `v.toList`, que por entero es `@Vec.toList α (0 + n) v`. Al abstraerlo como `_a`, la función que resulta no tiene sentido: `v.toList` pediría un `Vec α _a`, y el tipo de `v` sigue siendo `Vec α (0 + n)`. Cambiar el índice sin cambiar a la vez el tipo de `v` deja una expresión mal tipada, y `rw` solo sabe hacer lo primero. Es el problema de la sección 18.4 visto desde la táctica. Cuando aparezca, la salida suele ser otra herramienta (`subst`, en la sección 20.5, o `simp`, en el capítulo 21), no insistir con `rw`.
+(El mensaje sigue con una explicación general y el estado.) `rw` ha encontrado `0 + n`: no está a la vista, pero es un argumento implícito de `v.toList`, que por entero es `@Vec.toList α (0 + n) v`. Al abstraerlo como `_a`, la función que resulta no tiene sentido: `v.toList` pediría un `Vec α _a`, y el tipo de `v` sigue siendo `Vec α (0 + n)`. Cambiar el índice sin cambiar a la vez el tipo de `v` deja una expresión mal tipada, y `rw` solo sabe hacer lo primero. Es la situación de `Vec.cast` (sección 18.4) y de la deuda del vector (sección 18.6): para cambiar el índice hay que convertir también el dato, y `rw` no lo hace. Cuando aparezca, la salida suele ser otra herramienta (`subst`, en la sección 20.5, o `simp`, en el capítulo 21), no insistir con `rw`.
 
 ## 20.3 `calc`
 
@@ -509,7 +509,7 @@ example (n : Nat) : double n = 2 * n := by
 
 `double n` y `n + n` son la misma cosa tras un paso δ. Para Lean, las metas `double n = 2 * n` y `n + n = 2 * n` son la misma proposición; para `rw`, que busca formas, no. Tras el `show`, la meta está escrita de la segunda manera, y `Nat.two_mul : 2 * n = n + n` reescribe el lado derecho y cierra.
 
-> **Definición (`show`).** `show P` comprueba que la meta es definicionalmente igual a `P` y la sustituye por `P`. No genera ningún paso de prueba: por la regla de conversión (sección 16.5), una prueba de `P` ya es una prueba de la meta original.
+> **Definición (`show`).** `show P` comprueba que la meta es definicionalmente igual a `P` y la sustituye por `P`. No añade ningún razonamiento a la prueba (en el término solo deja una marca `id`, como la de la sección 20.1): por la regla de conversión (sección 16.5), una prueba de `P` ya es una prueba de la meta original.
 
 ### Pruebas recursivas con `rw`
 
@@ -556,7 +556,7 @@ n : Nat
 ⊢ n + n = 2 * n
 ```
 
-`unfold double` da el paso δ en todas las apariciones de `double`. Con `at h` actúa sobre una hipótesis:
+`unfold double` da el paso δ en todas las apariciones de `double`. Con una función recursiva, `unfold` despliega todas sus apariciones, también las que tienen una variable como argumento, y deja un `match` en la meta; ahí conviene `rw [f]`, como veremos enseguida. Con `at h` actúa sobre una hipótesis:
 
 ```lean
 example (n : Nat) (h : double n = 6) : n + n = 6 := by
@@ -645,7 +645,7 @@ Un lema se nombra describiendo su enunciado, de izquierda a derecha, con estas r
 - va en el espacio de nombres del tipo del que habla: `Nat.`, `List.`;
 - cada operación tiene una palabra: `add` (`+`), `mul` (`*`), `sub` (`-`), `succ`, `zero`, `one`, `two`, `le` (`≤`), `lt` (`<`), `append` (`++`), `cons` (`::`), `nil` (`[]`), y las funciones conservan su nombre (`length`, `reverse`, `map`);
 - las propiedades clásicas tienen abreviatura: `comm` (conmutativa), `assoc` (asociativa);
-- cuando el enunciado tiene hipótesis, el nombre dice la conclusión, luego `of`, y luego las hipótesis.
+- cuando el nombre menciona las hipótesis, van al final, tras `of`: `Nat.le_of_lt`. Muchos lemas no las mencionan (`Nat.add_le_add_right`).
 
 Algunos ejemplos de aritmética. Lee cada nombre junto a su enunciado:
 
@@ -736,7 +736,7 @@ $$\begin{aligned}
 &= aa + 2(ab) + bb && 2x = x + x
 \end{aligned}$$
 
-Cinco pasos y cuatro lemas: `Nat.mul_add`, `Nat.add_mul`, `Nat.add_assoc`, `Nat.mul_comm` y `Nat.two_mul`. Los nombres salen de la sección anterior.
+Cinco pasos y cinco lemas: `Nat.mul_add`, `Nat.add_mul`, `Nat.add_assoc`, `Nat.mul_comm` y `Nat.two_mul`. Los nombres salen de la sección anterior.
 
 ### Primera versión: una cadena de `rw`
 
@@ -788,7 +788,7 @@ theorem square_add (a b : Nat) :
     _ = a * a + 2 * (a * b) + b * b := by rw [Nat.two_mul]
 ```
 
-Es el cálculo en papel, línea por línea. Las expresiones intermedias están escritas, y cada justificación es un `rw` de uno o dos lemas, que solo tiene que salvar la distancia entre una línea y la siguiente. El paso de la asociatividad sigue usando el truco de reasociar los dos lados, pero ahora está encerrado en un paso cuyo enunciado dice qué se consigue.
+Es el cálculo en papel, línea por línea. Las expresiones intermedias están escritas, y cada justificación es un `rw` con un solo lema, repetido a lo sumo tres veces, que solo tiene que salvar la distancia entre una línea y la siguiente. El paso de la asociatividad sigue usando el truco de reasociar los dos lados, pero ahora está encerrado en un paso cuyo enunciado dice qué se consigue.
 
 Esta es la división del trabajo que recomendamos: `calc` para la estructura, que es lo que un lector humano necesita, y `rw` para los pasos pequeños, que es donde la contabilidad no interesa a nadie. Y `have` cuando un hecho intermedio no forma parte de la cadena.
 

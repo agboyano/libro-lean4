@@ -109,3 +109,42 @@ No se han añadido, a propósito: nombres de Lean (`deriving`, `sorry`, `Prop`),
 - `A-glosario.md`: 21 entradas nuevas, 11 filas en el índice inverso, ordenación.
 
 Propuestas no aplicadas: media frase en 8.6; guardar las capturas de 19–24; revisar la longitud del capítulo 4.
+
+## 11. Revisión capítulo a capítulo (18–27), 18-12-2026
+
+Cada capítulo de 18 a 27 lo leyó un revisor independiente (uno por capítulo, sin acceso a las notas del autor), contra `REGISTRO.md` y ejecutando Lean. Los informes completos están en `revision/revision-capNN.md`.
+
+| Capítulo | Grave | Media | Leve | Código |
+|---|---|---|---|---|
+| 18 | 0 | 2 | 7 | compila; salidas reales |
+| 19 | 0 | 3 | 9 | compila; salidas reales |
+| 20 | 0 | 2 | 13 | compila; salidas, errores y estados reales |
+| 21 | 0 | 4 | 9 | compila; salidas reales |
+| 22 | 0 | 3 | 15 | compila; todos los estados regenerados y coincidentes |
+| 23 | 0 | 4 | 10 | compila; salidas reales |
+| 24 | 0 | 5 | 9 | compila; 36 estados coincidentes |
+| 25 | 0 | 2 | 16 | compila; ocho errores reproducidos |
+| 26 | 1 | 8 | 10 | compila; una salida de `#print` no era la real |
+| 27 | 1 | 6 | 12 | sin código; 62 de 78 afirmaciones externas verificadas |
+
+Los dos graves:
+
+- **26.7:** «La prueba es clásica, por el `by_contra`» era falso. Sobre una meta decidible `by_contra` no usa `Classical.choice`; los tres axiomas de `infinite_primes` vienen de `Nat.minFac_prime`. Corregido en 26.5, 26.7, el resumen y el registro.
+- **27.4:** se decía que no había traducción de *Software Foundations* a Lean con respaldo de los autores. Existe *Software Foundations in Lean*, del grupo de los autores, con dos volúmenes completos (comprobado en su repositorio el 18-12-2026). Párrafo reescrito.
+
+**Aplicado:** todos los hallazgos graves y medios, y los leves con corrección inequívoca (referencias de sección erróneas, erratas de recuento, textos de avisos, glosas de términos sin presentar). Cambios de código: `obtain` en lugar de `have ⟨…⟩` en la solución 25.5; `dvd_mul_of_dvd_left` en la solución 26.4; la salida de `#print Even` con `↦`. Después: `lake build` correcto en los dos proyectos (136 y 18258 trabajos), ningún bloque `lean` de 18–26 sin encontrar, ningún enlace roto.
+
+**No aplicado, queda a criterio del autor** (detalle en cada informe):
+
+- 18: demostrar `2 ≠ 3` sin `nomatch` para que no dependa de `propext` (T5).
+- 19: «modo de tácticas» se quitó del resumen en vez de introducirlo en 19.1 (E2).
+- 20: `unfold square double` con dos nombres en la solución 20.8 (E2); mensaje de error recortado en 20.2 (C3).
+- 21: el `Coupon` del capítulo no es literalmente el de 18.7 (C1; solo se cambió la frase); mensajes con la sugerencia final omitida sin aviso.
+- 22: números de línea de los mensajes de error que no cuadran con el bloque impreso (C3; ocurre también en otros capítulos).
+- 23: E1 se resolvió explicando `rw` con `↔`, no evitándolo; la fila 20.1 del registro no se ha tocado.
+- 24: la propiedad 4 de 13.8 (`eval` nunca da `stackUnderflow`) sigue sin demostrar; ahora el texto lo dice. Podría ser un ejercicio.
+- 25: los ejercicios 25.1 y 25.2 repiten enunciados ya resueltos en el texto (C1); `intros` en `Cap25.lean` (E7); `Nat.lt_succ_of_le` sin presentar en la solución 25.7 (E3; se añadió una pista al enunciado).
+- 26: `Dvd.dvd` y vocabulario algebraico («anillo», «cuerpo») glosados solo de pasada; las cabeceras de los `.lean` recomiendan `lake env lean`.
+- 27: lo que se dice de Nederpelt y Geuvers (D13) se ha suavizado, pero nadie ha abierto el libro; el canal de anuncios de Zulip no se pudo comprobar.
+
+Los capítulos 1–17 no han pasado esta revisión.

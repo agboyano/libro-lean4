@@ -60,7 +60,7 @@ example (a b : ℝ) (h : a ≤ b) : -b ≤ -a := neg_le_neg h
 
 example (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a * b := mul_nonneg ha hb
 
-example (a b : ℕ) (h : a ∣ b) (c : ℕ) : a ∣ b * c := Dvd.dvd.mul_right h c
+example (a b : ℕ) (h : a ∣ b) (c : ℕ) : a ∣ b * c := dvd_mul_of_dvd_left h c
 
 -- --- Ejercicio 26.5 ---
 

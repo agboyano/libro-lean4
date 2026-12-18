@@ -16,8 +16,8 @@ Del registro de conceptos, este capítulo usa:
 
 - del [capítulo 2](02-deduccion-natural.md): los juicios $\Gamma \vdash A$ y la lectura de una derivación de abajo arriba;
 - del [capítulo 6](06-instalacion-y-entorno.md): el Infoview (6.3);
-- del [capítulo 7](07-expresiones-y-funciones.md): el punto centrado `·` (7.5) y `sorry` (7.9);
-- del [capítulo 14](14-conectivas-en-lean.md): las conectivas y sus términos, los ocho ejemplos de `namespace CH`, `distribute`, `disjunctive_syllogism`, `not_not_excluded_middle`, y el `absurd` del núcleo;
+- del [capítulo 7](07-expresiones-y-funciones.md): el carácter `·` y cómo se teclea (7.5; aquí tendrá otro uso) y `sorry` (7.9);
+- del [capítulo 14](14-conectivas-en-lean.md): las conectivas y sus términos, los ejemplos con nombre de `namespace CH`, `distribute`, `disjunctive_syllogism`, `not_not_excluded_middle`, y el `absurd` del núcleo;
 - del [capítulo 15](15-universos.md): la irrelevancia de pruebas (15.4), el kernel y el elaborador (15.8);
 - del [capítulo 16](16-funciones-dependientes.md): `∀`, predicados, `add_zero_all`, `all_imp`;
 - del [capítulo 17](17-pares-dependientes.md): `∃`, `square_49`, `ex_and`, `ex_not`, `not_ex_iff`, y la restricción de eliminación (17.5);
@@ -71,7 +71,7 @@ A B : Prop
 
 Es un *estado de prueba*. Se lee como los juicios $\Gamma \vdash A$ del capítulo 2, y el símbolo `⊢` es el mismo. Encima están las *hipótesis*: las variables y las pruebas de las que se dispone, cada una con su nombre y su tipo. Debajo, tras el `⊢`, la *meta* (goal): la proposición de la que falta dar una prueba.
 
-> **Definición (Estado de prueba, meta, táctica).** Un *estado de prueba* es una lista de *metas*. Cada meta consta de un contexto de hipótesis y de una proposición por demostrar, y representa un hueco en el término que se está construyendo: un lugar donde falta un término de ese tipo, que puede usar esas hipótesis. Una *táctica* (tactic) es una orden que rellena parcialmente el hueco de una meta y la sustituye por cero o más metas nuevas, que son los huecos que quedan. La prueba termina cuando no queda ninguna meta.
+> **Definición (Estado de prueba, meta, táctica).** Un *estado de prueba* es una lista de *metas*. Cada meta consta de un contexto de hipótesis y de una proposición por demostrar (en general, un tipo del que falta un habitante; aquí serán casi siempre proposiciones), y representa un hueco en el término que se está construyendo: un lugar donde falta un término de ese tipo, que puede usar esas hipótesis. Una *táctica* (tactic) es una orden que rellena parcialmente el hueco de una meta y la sustituye por cero o más metas nuevas, que son los huecos que quedan. La prueba termina cuando no queda ninguna meta.
 
 Ahora baja el cursor línea a línea.
 
@@ -142,7 +142,7 @@ p : A ∧ B
 ⊢ A
 ```
 
-«Unsolved goals» es el error más frecuente de este capítulo, y el más útil: el mensaje es el estado de prueba en el punto donde te quedaste. En este ejemplo, además, no hay puntos de foco: `exact p.2` ha actuado sobre la primera meta, que es lo que hace toda táctica por omisión. Los puntos no son obligatorios, pero los usaremos siempre que haya más de una meta. Hacen visible la estructura de la prueba, y Lean protesta si la parte focalizada no cierra su meta, de modo que el error aparece donde está el problema y no veinte líneas más abajo.
+«Unsolved goals» es el error más frecuente de este capítulo, y el más útil: el mensaje es el estado de prueba en el punto donde te quedaste. En este ejemplo, además, no hay puntos de foco: `exact p.2` ha actuado sobre la primera meta, que es lo que hace casi toda táctica por omisión. Los puntos no son obligatorios, pero los usaremos siempre que haya más de una meta. Hacen visible la estructura de la prueba, y Lean protesta si la parte focalizada no cierra su meta, de modo que el error aparece donde está el problema y no veinte líneas más abajo.
 
 > **Advertencia (el sangrado cuenta).** Las tácticas de un mismo bloque deben empezar en la misma columna, y las que siguen a un `·`, alineadas con la primera de ese punto. Si una táctica empieza en la primera columna, Lean da la prueba por terminada en la línea anterior y toma esa línea por una orden nueva: el error es un «unsolved goals» en la cabecera seguido de un `unexpected identifier; expected command`.
 
@@ -396,7 +396,7 @@ example : True := by
 
 ### Elegir un lado
 
-Una disyunción tiene dos constructores, y `constructor` no sabría cuál escoger (tomaría el primero). Hay que decirlo:
+Una disyunción tiene dos constructores, y `constructor` no sabría cuál escoger (tomaría el primero, `Or.inl`, y en esta versión avisa de que el otro también servía). Hay que decirlo:
 
 ```lean
 example (A B : Prop) (a : A) : A ∨ B := by
@@ -552,7 +552,7 @@ example (A B C : Prop) (h : (A ∧ B) ∨ C) : B ∨ C := by
     exact c
 ```
 
-El patrón `⟨_, b⟩ | c` dice: `h` es una disyunción; si viene por la izquierda, es un par cuya segunda componente llamaré `b` (la primera no me interesa); si viene por la derecha, la llamaré `c`. Quedan dos metas, con `b : B` en una y `c : C` en la otra.
+El patrón `⟨_, b⟩ | c` dice: `h` es una disyunción; si viene por la izquierda, es un par cuya segunda componente llamaré `b` (la primera no me interesa); si viene por la derecha, la llamaré `c`. Quedan dos metas, con `b : B` en una y `c : C` en la otra. Los paréntesis agrupan: para una hipótesis `(A ∨ B) ∨ C` el patrón es `(a | b) | c`; sin ellos, `a | b | c` se lee como `a | (b | c)`.
 
 Por último, el patrón puede ir directamente en el `intro`, como en `fun ⟨a, b⟩ => …` (sección 14.10):
 
@@ -645,7 +645,7 @@ theorem absurd {A : Prop} : False → A := by
 end CH
 ```
 
-`contradiction` cierra cualquier meta si entre las hipótesis hay algo imposible de forma evidente: una prueba de `False`, o una proposición junto con su negación. Es *ex falso quodlibet*. Como `False` no tiene constructores, un `cases` sobre él también cierra la meta: abre cero alternativas.
+`contradiction` cierra cualquier meta si entre las hipótesis hay algo imposible de forma evidente; entre otras cosas, una prueba de `False`, o una proposición junto con su negación. Es *ex falso quodlibet*. Como `False` no tiene constructores, un `cases` sobre él también cierra la meta: abre cero alternativas.
 
 ```lean
 example {A : Prop} : False → A := by
@@ -728,7 +728,7 @@ Otra vez `False`, pero el contexto ha cambiado: ahora hay un `a : A`. Segundo `a
 | `fun a => ☐` con meta `¬A` | `intro a` |
 | `notA ☐` con meta `False` | `apply notA` |
 | `False.elim ☐` | `exfalso` |
-| `absurd a notA`, `nomatch h` | `contradiction` |
+| `False.elim (notA a)`, `False.elim h` (o equivalentes; véase 19.8) | `contradiction` |
 
 ## 19.6 `∀` y `∃` con tácticas
 
@@ -854,7 +854,7 @@ En `ex_not`, el segundo `intro` introduce la hipótesis de la negación, `hall :
 > ⊢ Nat
 > ```
 >
-> Es el mensaje del capítulo 17, que ya nombraba las tácticas `cases` e `induction`; ahora sabes por qué. El estado que lo acompaña muestra el problema: la meta es `Nat`, un tipo de datos.
+> Es el mensaje del capítulo 17, que ya nombraba dos tácticas: `cases`, que ahora conoces, e `induction`, que es del capítulo 22. El estado que lo acompaña muestra el problema: la meta es `Nat`, un tipo de datos.
 
 | Término | Táctica |
 |---|---|
@@ -865,7 +865,7 @@ En `ex_not`, el segundo `intro` introduce la hipótesis de la negación, `hall :
 
 ## 19.7 Los ocho ejemplos, con tácticas
 
-Los ocho ejemplos que recorren el libro desde el capítulo 1 han ido apareciendo por el camino. Reunidos, con los dos que faltaban:
+Los ejemplos con nombre que recorren el libro desde el capítulo 1 (ocho, si `curry` y `uncurry` cuentan como uno) han ido apareciendo por el camino. Reunidos, con los dos que faltaban:
 
 ```lean
 namespace CH
@@ -919,7 +919,7 @@ a : A
 ⊢ False
 ```
 
-Hay que probar `False` con una sola hipótesis, `a : A`, que no contradice nada. Tampoco hay movimiento. Las tácticas no añaden poder lógico: buscan un término, y la sección 14.8 mostró que ese término no existe. Lo que añaden es que el callejón sin salida se ve en la pantalla.
+Hay que probar `False` con una sola hipótesis, `a : A`, que no contradice nada. Tampoco hay movimiento. Las tácticas no añaden poder lógico: buscan un término, y la sección 14.8 explicó por qué, sin axiomas, no lo hay: con las once reglas está demostrado (sección 2.7); para el resto de Lean, afirmado sin demostración. Lo que añaden es que el callejón sin salida se ve en la pantalla.
 
 ## 19.8 Qué construye una táctica: `show_term`, `#print`
 
@@ -961,7 +961,7 @@ theorem CH.not_not_excluded_middle : ∀ {A : Prop}, ¬¬(A ∨ ¬A) :=
 fun {A} k => k (Or.inr fun a => k (Or.inl a))
 ```
 
-El segundo es, letra por letra, el término de la motivación. Las siete tácticas lo han escrito de fuera hacia dentro: `intro k` puso `fun k =>`, `apply k` puso `k (…)`, `right` puso `Or.inr`, y así hasta el `a` final.
+El segundo es, salvo paréntesis y el `{A}` inicial, el término de la motivación. Las siete tácticas lo han escrito de fuera hacia dentro: `intro k` puso `fun k =>`, `apply k` puso `k (…)`, `right` puso `Or.inr`, y así hasta el `a` final.
 
 ```lean
 #print CH.curry_iff
@@ -1019,9 +1019,9 @@ Aquí está la razón de fondo por la que el diseño es seguro, y conviene decir
 
 No, porque ninguna táctica tiene autoridad para decidir que algo está demostrado. Su única salida es un término, y ese término lo vuelve a comprobar el kernel (sección 15.8), que no sabe nada de tácticas: recibe un nombre, un tipo y un término, y verifica que el término tiene el tipo. Una táctica defectuosa puede fallar cuando no debería, tardar demasiado o producir un término que el kernel rechace, y entonces verás un error. No puede conseguir que el kernel acepte un término que no tiene el tipo del enunciado.
 
-> **Proposición (De qué depende la corrección de un teorema).** La validez de un teorema de Lean depende del kernel, de los axiomas que su término use y de que el enunciado diga lo que crees. No depende de ninguna táctica, del elaborador ni del Infoview: todo eso es ayuda para *encontrar* el término.
+> **Proposición (De qué depende la corrección de un teorema).** La validez de un teorema de Lean depende del kernel, de los axiomas que su término use y de que el enunciado diga lo que crees. No depende de ninguna táctica ni del Infoview, y del elaborador solo en un punto: es él quien traduce el enunciado que escribiste al tipo que el kernel ve. Para la prueba, todo eso es ayuda para *encontrar* el término.
 
-Es una afirmación sobre el diseño, y es el sentido en que se dice que el kernel es la «base de confianza» del sistema. Si alguien te entrega un teorema, no necesitas fiarte de cómo lo demostró.
+Es una afirmación sobre el diseño, y es el sentido en que se dice que el kernel es el centro de la «base de confianza» del sistema (el capítulo 24 dirá qué más entra en ella). Si alguien te entrega un teorema, no necesitas fiarte de cómo lo demostró.
 
 ## 19.9 Mezclar términos y tácticas; `sorry` y `sorryAx`
 
@@ -1060,7 +1060,7 @@ theorem pending {A B : Prop} (a : A) (f : A → B) : B ∧ A := by
   · exact a
 ```
 
-Lean acepta el teorema y avisa, como siempre: `declaration uses sorry`. La rama pendiente tenía este estado, y era fácil (`apply f`, `exact a`):
+Lean acepta el teorema y avisa, como siempre: ``declaration uses `sorry` ``. La rama pendiente tenía este estado, y era fácil (`apply f`, `exact a`):
 
 ```text
 case left
@@ -1077,7 +1077,7 @@ f : A → B
 -- sorryAx : (α : Sort u_1) → Bool → α
 ```
 
-`sorryAx α` fabrica un habitante de cualquier tipo `α`. Es, sin disimulo, la trampa del capítulo 4: una función que devuelve lo que se le pida. Si se pudiera usar sin dejar rastro, Lean sería tan inconsistente como Python. El rastro es doble. Uno es el aviso al compilar. El otro queda registrado en el teorema, y se consulta con una orden que el capítulo 14 prometió:
+`sorryAx α b` fabrica un habitante de cualquier tipo `α` (el `Bool` es un detalle interno: distingue los `sorry` escritos a mano de los que pone Lean tras un error). Es, sin disimulo, la trampa del capítulo 4: una función que devuelve lo que se le pida. Si se pudiera usar sin dejar rastro, Lean sería tan inconsistente como Python. El rastro es doble. Uno es el aviso al compilar. El otro queda registrado en el teorema, y se consulta con una orden que el capítulo 14 anunció para el 21 y de la que adelantamos aquí lo imprescindible:
 
 ```lean
 #print axioms pending
@@ -1089,7 +1089,7 @@ f : A → B
 
 `#print axioms` lista los axiomas de los que depende un teorema, contando los que usen los teoremas en que se apoya. Si en la lista aparece `sorryAx`, en algún lugar de la cadena hay un hueco, y el teorema no está demostrado. El [capítulo 21](21-automatizacion.md) vuelve sobre esta orden, porque algunas tácticas automáticas usan axiomas legítimos sin avisar, y el [capítulo 25](25-logica-clasica.md) la estudia a fondo.
 
-> **Advertencia (un teorema con `sorry` contamina a los que lo usan).** El aviso `declaration uses sorry` aparece solo en la declaración que contiene el `sorry`. Un teorema que *use* a `pending` compila sin ningún aviso, y sin embargo no está demostrado. `#print axioms` es la manera de saberlo.
+> **Advertencia (un teorema con `sorry` contamina a los que lo usan).** El aviso ``declaration uses `sorry` `` aparece solo en la declaración que contiene el `sorry`. Un teorema que *use* a `pending` compila sin ningún aviso, y sin embargo no está demostrado. `#print axioms` es la manera de saberlo.
 
 ## Ejercicios
 
@@ -1212,7 +1212,7 @@ theorem em_from_peirce (peirce : ∀ P Q : Prop, ((P → Q) → P) → P) (A : P
 
 ## Resumen
 
-- `by` abre el modo de tácticas: en lugar del término, se da un guion de órdenes que lo construyen. Lean mantiene el estado de prueba, una lista de metas, cada una con sus hipótesis y la proposición que falta por probar (`⊢`). La prueba acaba cuando no quedan metas.
+- Tras `by`, en lugar del término, se da un guion de órdenes que lo construyen. Lean mantiene el estado de prueba, una lista de metas, cada una con sus hipótesis y la proposición que falta por probar (`⊢`). La prueba acaba cuando no quedan metas.
 - Cada táctica corresponde a una pieza de término: `intro` es `fun`; `exact e` es el término `e`; `apply f` es `f ☐`; `constructor` es el constructor del tipo de la meta; `left` y `right` son `Or.inl` y `Or.inr`; `cases`, `obtain` y `rcases` son `match`; `exfalso` es `False.elim`; `exists w` es `⟨w, ☐⟩`.
 - `apply` razona hacia atrás: cambia la meta por las premisas de lo que se aplica. Con un `∀`, deduce los argumentos unificando.
 - `·` focaliza una meta; `case nombre =>` la elige por su etiqueta; `t1 <;> t2` aplica `t2` a todas las metas que deja `t1`.
@@ -1225,12 +1225,12 @@ theorem em_from_peirce (peirce : ∀ P Q : Prop, ((P → Q) → P) → P) (A : P
 
 ## Conceptos introducidos
 
-- Táctica, guion, `by`, modo de tácticas; estado de prueba, meta (goal), hipótesis, `⊢`; `No goals`; error `unsolved goals`; sangrado de un bloque de tácticas (sección 19.1)
+- Táctica, guion, `by`; estado de prueba, meta (goal), hipótesis, `⊢`; `No goals`; error `unsolved goals`; sangrado de un bloque de tácticas (sección 19.1)
 - `intro` (uno o varios nombres, `_`); `exact`; `apply`, razonamiento hacia atrás, «unificar»; `assumption`; `modus_ponens` y `compose` con tácticas (sección 19.2)
 - `constructor`; `·` como foco; `case nombre =>`; `<;>`; etiquetas de las metas (`left`, `right`, `mp`, `mpr`); `trivial` (táctica); `curry_iff` con tácticas (sección 19.3)
 - `left`, `right`; `cases … with | constructor args => …`; `cases` sin `with` y nombres inaccesibles (`h✝`); `obtain patrón := h`; `rcases h with patrón`; patrones `⟨a, b⟩`, `a | b`, anidados; `intro ⟨a, b⟩`; `or_swap` y `distribute` con tácticas (sección 19.4)
 - Negación con `intro` y `apply`; `exfalso`; `contradiction`; `cases` sobre `False`; `contrapositive`, `absurd`, `disjunctive_syllogism`, `not_not_excluded_middle` con tácticas (sección 19.5)
 - `∀` con `intro` y `apply` (instanciación por unificación); `exists`; `obtain ⟨w, hw⟩ := h` sobre `∃`; `add_zero_all`, `all_imp`, `square_49`, `ex_and`, `ex_not`, `not_ex_iff` con tácticas; la restricción de eliminación también rige con tácticas (sección 19.6)
 - Los ocho ejemplos con tácticas; `curry`, `uncurry`; el intento fallido de `excluded_middle` visto en el estado (sección 19.7)
-- `show_term`; `#print` sobre teoremas hechos con tácticas; metaprograma; `Or.casesOn` en el término de `cases`; el kernel como juez, base de confianza (sección 19.8)
+- `show_term`; `#print` sobre teoremas hechos con tácticas; metaprograma; `Or.casesOn` en el término de `cases`; el kernel como juez (sección 19.8)
 - Términos dentro de tácticas y `by` dentro de términos; `;` entre tácticas; `sorry` como táctica; `sorryAx`; axioma (recordado); `#print axioms` (versión mínima: lista de axiomas de los que depende un teorema) (sección 19.9)
