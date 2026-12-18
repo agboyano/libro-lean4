@@ -66,7 +66,7 @@ Queda una diferencia menor entre 6.6 y el proyecto real: el `lakefile.toml` que 
 - Un `#` por archivo; sin HTML.
 - `fun x => …` en todo el libro; `↦` solo en el capítulo 26 y como salida de Lean. Ningún `λ` en código.
 - Identificadores: ninguno con tildes ni eñes.
-- Recuadros: «Definición», «Nuevo concepto», «Advertencia», «Intuición», «Para profundizar», «Teorema», «Ejemplo», «Corolario» y una «Vista previa» (4.8). **Inconsistencia leve:** los capítulos 1–17 usan sobre todo «Nuevo concepto» y los 18–27 sobre todo «Definición» para lo mismo. Propuesta: unificar en una pasada editorial; no afecta al contenido.
+- Recuadros: «Definición» (98), «Nuevo concepto» (45), «Advertencia», «Intuición», «Para profundizar», «Teorema», «Ejemplo», «Corolario» y una «Vista previa» (4.8). «Definición» y «Nuevo concepto» conviven en todo el libro (60 y 34 en los capítulos 1–17; 38 y 11 en los 18–27), como permite el encargo; no hay inconsistencia entre partes.
 
 ## 7. Estructura y longitud
 
@@ -91,7 +91,7 @@ Longitud (palabras fuera de bloques; el recuento incluye las fórmulas, así que
 
 ## 8. Glosario
 
-Guion: cada término que un capítulo presenta en cursiva con su inglés entre paréntesis, o en un recuadro de definición, se busca en `A-glosario.md`. Faltaban 22 términos de vocabulario; **añadidos**: analizador léxico, analizador sintáctico, análisis descendente recursivo, anotación de tipo, cadena de relaciones, caché, código de salida, gramática, identificador, Infoview, interpolación de cadenas, inyección, literal, manifiesto, parametricidad, permutación, plantilla, sentencia, token, toolchain, unit. El glosario tiene ahora 218 entradas, ordenadas alfabéticamente por programa.
+Guion: cada término que un capítulo presenta en cursiva con su inglés entre paréntesis, o en un recuadro de definición, se busca en `A-glosario.md`. Faltaban 21 términos de vocabulario; **añadidos**: analizador léxico, analizador sintáctico, análisis descendente recursivo, anotación de tipo, cadena de relaciones, caché, código de salida, gramática, identificador, Infoview, interpolación de cadenas, inyección, literal, manifiesto, parametricidad, permutación, plantilla, sentencia, token, toolchain, unit. El glosario tiene ahora 218 entradas, ordenadas alfabéticamente por programa.
 
 No se han añadido, a propósito: nombres de Lean (`deriving`, `sorry`, `Prop`), que están en los apéndices C y D, y variantes gramaticales de términos que ya están («currificar», «polimórfica», «impredicativo»).
 
@@ -106,6 +106,6 @@ No se han añadido, a propósito: nombres de Lean (`deriving`, `sorry`, `Prop`),
 
 - `06-instalacion-y-entorno.md`: cuatro frases de 6.6.
 - `F-soluciones-13.md`: una línea de un bloque.
-- `A-glosario.md`: 22 entradas nuevas, 11 filas en el índice inverso, ordenación.
+- `A-glosario.md`: 21 entradas nuevas, 11 filas en el índice inverso, ordenación.
 
-Propuestas no aplicadas: media frase en 8.6; unificar «Nuevo concepto»/«Definición»; guardar las capturas de 19–24; revisar la longitud del capítulo 4.
+Propuestas no aplicadas: media frase en 8.6; guardar las capturas de 19–24; revisar la longitud del capítulo 4.
