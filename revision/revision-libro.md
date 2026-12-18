@@ -147,4 +147,49 @@ Los dos graves:
 - 26: `Dvd.dvd` y vocabulario algebraico («anillo», «cuerpo») glosados solo de pasada; las cabeceras de los `.lean` recomiendan `lake env lean`.
 - 27: lo que se dice de Nederpelt y Geuvers (D13) se ha suavizado, pero nadie ha abierto el libro; el canal de anuncios de Zulip no se pudo comprobar.
 
-Los capítulos 1–17 no han pasado esta revisión.
+Los capítulos 1–17 se revisan en la sección 12.
+
+## 12. Revisión capítulo a capítulo (1–17), 18-12-2026
+
+Mismo método que en la sección 11, en tandas de cinco capítulos (1–5, 6–10, 11–15, 16–17). Los informes completos están en `revision/revision-capNN.md`.
+
+| Capítulo | Grave | Media | Leve | Código |
+|---|---|---|---|---|
+| 1 | 1 | 4 | 13 | Python y TypeScript pasan los verificadores; el TypeScript del texto fallaba sin `export {};` |
+| 2 | 0 | 1 | 10 | sin código; todas las derivaciones correctas |
+| 3 | 0 | 2 | 6 | verificadores limpios; todas las reducciones correctas |
+| 4 | 0 | 1 | 12 | verificadores limpios; mensajes reales |
+| 5 | 0 | 1 | 11 | verificadores limpios; `node cap05.ts` no ejecuta el archivo |
+| 6 | 0 | 2 | 9 | salidas de `lake` reales; elan solo contra su código fuente |
+| 7 | 0 | 1 | 7 | compila; un número de línea de un error no era el real |
+| 8 | 0 | 2 | 6 | compila; salidas y errores reales |
+| 9 | 0 | 3 | 4 | compila; salidas y errores reales |
+| 10 | 0 | 1 | 8 | compila; salidas reales |
+| 11 | 0 | 2 | 2 | compila; salidas y errores reales |
+| 12 | 0 | 3 | 4 | compila; sesiones de `pedidos` reproducidas |
+| 13 | 0 | 2 | 6 | compila; sesión reproducida; 90 150 árboles probados sin contraejemplo |
+| 14 | 0 | 1 | 6 | compila; ningún teorema depende de axiomas |
+| 15 | 0 | 2 | 6 | compila; salidas y errores reales |
+| 16 | 0 | 2 | 6 | compila; ningún teorema depende de axiomas |
+| 17 | 0 | 4 | 9 | compila; ninguna solución depende de axiomas |
+
+El único grave:
+
+- **1.1:** los ejemplos de TypeScript no pasaban `tsc` tal como se pedía escribirlos, porque `length` choca con un nombre global del DOM (`TS2300`). El texto pide ahora `export {};` al principio del archivo, como ya hacían los archivos de `codigo/`.
+
+Medios que cambian lo que el lector aprende (todos corregidos): `elan default` no descarga la toolchain en elan 4.x (6.1); las definiciones de `where` no son locales, llevan el nombre de la función como prefijo (7.4); la recursión de cola mutua sí gasta pila, y `partial` exige un habitante del tipo de la función (9.3, 9.5); `a[i]!` no funciona con tipos propios sin `Inhabited` (10.5); `lineCostShort` no abreviaba `lineCost`, cambiaba el orden de los pasos (12.3); la vuelta `parse ∘ render` también exige nombres de variable que sean identificadores, y el resumen prometía demostrar las cinco propiedades de 13.8; el ejercicio 16.9.2 repetía el 15.6 (sustituido por `true_enc_iff`); la solución 17.8 prometía una demostración que el capítulo 25 no contiene.
+
+**Aplicado:** todos los graves y medios, y los leves con corrección inequívoca. Cambios de código: comentario de `cap05.ts` (compilar antes de ejecutar), `Cap06_Ejercicios.lean` (dónde copiar las líneas del ejercicio 6.6), comentario de `cap09.py` (texto de `ZeroDivisionError` en Python 3.14), `Cap12.lean` (nuevo `#eval lineCostShort "paella" "2"`), `Cap16_Ejercicios.lean` y `Cap16_Soluciones.lean` (ejercicio 16.9.2). Registro: filas de 12.7, 13.8, 14.8, 11.3 y 15.3.
+
+**No aplicado, queda a criterio del autor** (detalle en cada informe):
+
+- 1: cómo ejecutar los archivos `.ts` no se explica en el capítulo 1; «comprobado con Python 3.13» no se puede reproducir en la máquina de revisión (3.14), y los comentarios citan Node 22 (aquí, Node 26; los mensajes coinciden).
+- 4: 13 025 palabras; unas 1 000 prescindibles. El revisor no recomienda partir el capítulo.
+- 6: vocabulario de Git («clonar», «rama», «etiqueta») sin glosar en 6.6.
+- 7: `min`, `Char.isDigit`, `toUpper` solo aparecen en código; `Nat.sub` solo en el ejercicio 7.4; absolutos que el capítulo 12 matiza («no existe `return`», «el `else` es obligatorio»).
+- 8: «Lean exige todos los campos» no cuenta con los valores por omisión, que el libro no presenta.
+- 10: `String.append` y `Nat.add` en las comprobaciones de los ejercicios sin presentar.
+- 13: `(1 2)` dice «falta un paréntesis de cierre» aunque el paréntesis está; arreglarlo cambia el mensaje en el código, el proyecto, la sesión grabada y el texto. La propiedad 4 sigue sin demostrar en ningún capítulo; la idempotencia de `simplify` (verdadera) no se retoma.
+- 14: enunciados algo imprecisos de los ejercicios 14.1, 14.4 y 14.8; tres citas no literales.
+- 15: mencionar que Coq/Rocq sí tiene universos acumulativos; varias citas no literales.
+- 17: `Vec.head`, `Vec.zip` y otras dependen de `propext` por el `match` sobre índices; el capítulo no afirma nada sobre axiomas, y los capítulos 23 y 25 lo explican.

@@ -172,9 +172,12 @@ theorem dne_of_peirce : (∀ A B : Prop, ((A → B) → A) → A) → ∀ A : Pr
 
 def FalseEnc : Prop := ∀ C : Prop, C
 
-def AndEnc (A B : Prop) : Prop := ∀ C : Prop, (A → B → C) → C
+theorem false_enc_def : FalseEnc = ((C : Prop) → C) :=
+  sorry
 
-theorem false_enc_iff : FalseEnc ↔ False :=
+def TrueEnc : Prop := ∀ C : Prop, C → C
+
+theorem true_enc_iff : TrueEnc ↔ True :=
   sorry
 
 def LeibnizEq {α : Type} (a b : α) : Prop := ∀ p : α → Prop, p a → p b

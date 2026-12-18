@@ -283,13 +283,16 @@ theorem dne_of_peirce : (∀ A B : Prop, ((A → B) → A) → A) → ∀ A : Pr
 ```lean
 def FalseEnc : Prop := ∀ C : Prop, C
 
-def AndEnc (A B : Prop) : Prop := ∀ C : Prop, (A → B → C) → C
+theorem false_enc_def : FalseEnc = ((C : Prop) → C) :=
+  rfl
 
-theorem false_enc_iff : FalseEnc ↔ False :=
-  ⟨fun h => h False, fun h _ => False.elim h⟩
+def TrueEnc : Prop := ∀ C : Prop, C → C
+
+theorem true_enc_iff : TrueEnc ↔ True :=
+  ⟨fun _ => True.intro, fun _ _ c => c⟩
 ```
 
-«Todo se cumple» equivale a lo falso. De izquierda a derecha, se instancia `h` en la proposición `False`. De derecha a izquierda, de lo falso se sigue cualquier `C`.
+`∀ C : Prop, C` y `(C : Prop) → C` son dos maneras de escribir el mismo tipo, así que `rfl` basta, y la prueba de `false_enc_iff` del ejercicio 15.6 vale sin cambiar nada. «Toda proposición se sigue de sí misma» equivale a lo verdadero. De izquierda a derecha no hace falta mirar la hipótesis: `True.intro` es una prueba de `True`. De derecha a izquierda, para cada `C` la prueba es la identidad.
 
 ```lean
 def LeibnizEq {α : Type} (a b : α) : Prop := ∀ p : α → Prop, p a → p b

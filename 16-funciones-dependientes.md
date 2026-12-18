@@ -90,7 +90,7 @@ inductive Vec (α : Type) : Nat → Type where
 
 Compárala con `MyList` (sección 10.2), que era `inductive MyList (α : Type) where` con los constructores `nil` y `cons (head : α) (tail : MyList α)`. Hay dos diferencias.
 
-La primera está en la cabecera. Detrás de los parámetros hay dos puntos y un tipo, `Nat → Type`. Con eso se declara que `Vec α` no es un tipo, sino una familia: hay que darle además un natural. Ya habías leído una cabecera así en la respuesta de `#print Or`.
+La primera está en la cabecera. Detrás de los parámetros hay dos puntos y un tipo, `Nat → Type`. Con eso se declara que `Vec α` no es un tipo, sino una familia: hay que darle además un natural. La respuesta de `#print Or` también tenía algo detrás de los dos puntos, `Prop → Prop → Prop`, pero `#print` escribe ahí todos los argumentos, y la línea `number of parameters: 2` avisa de que en `Or` los dos son parámetros. Si pides `#print Vec`, verás `inductive Vec : Type → Nat → Type` y `number of parameters: 1`: el `Nat` es el índice.
 
 La segunda está en los constructores. Como `Vec α` es una familia, cada constructor tiene que decir a qué miembro de la familia pertenece lo que construye, y lo dice después de sus propios dos puntos. `nil` construye un `Vec α 0`. `cons` recibe un elemento y un vector de longitud `n`, y construye un `Vec α (n + 1)`. El `{n : Nat}` es un argumento implícito de `cons`: Lean lo deducirá del tipo de `tail`. La sección 16.6 vuelve sobre él.
 
@@ -101,7 +101,7 @@ La segunda está en los constructores. Como `Vec α` es una familia, cada constr
 #check @Vec.cons    -- @Vec.cons : {α : Type} → {n : Nat} → α → Vec α n → Vec α (n + 1)
 ```
 
-> **Nuevo concepto (Familia inductiva, parámetros e índices).** Una declaración `inductive T (parámetros) : I → Type where …` define una *familia inductiva* (inductive family): todos los tipos `T … i` a la vez. Lo que va antes de los dos puntos de la cabecera son los *parámetros*: son los mismos en toda la declaración, y por eso cada constructor de `Vec α` habla de vectores de `α`. Lo que va después es el *índice*: cada constructor elige el suyo, y así `nil` solo construye vectores de longitud `0`, y `cons`, de longitud `n + 1`. La distinción se estudia a fondo en el [capítulo 23](23-predicados-inductivos.md); aquí basta con esta.
+> **Nuevo concepto (Familia inductiva, parámetros e índices).** Una declaración `inductive T (parámetros) : I → Type where …` define una *familia inductiva* (inductive family): todos los tipos `T … i` a la vez. Lo que va antes de los dos puntos de la cabecera son los *parámetros*: son los mismos en toda la declaración, y por eso cada constructor de `Vec α` habla de vectores de `α`. Lo que va después, en la declaración que escribimos, es el *índice*: cada constructor elige el suyo, y así `nil` solo construye vectores de longitud `0`, y `cons`, de longitud `n + 1`. La distinción se estudia a fondo en el [capítulo 23](23-predicados-inductivos.md); aquí basta con esta.
 
 Construyamos un vector y preguntemos por su tipo:
 
@@ -312,7 +312,7 @@ example : (∀ n : Nat, n + 0 = n) = ((n : Nat) → n + 0 = n) := rfl
 
 > **Nuevo concepto (`∀`).** `∀ x : α, p x` es otra manera de escribir el tipo función dependiente `(x : α) → p x`. Se lee «para todo `x` de tipo `α`, `p x`», y el símbolo se teclea `\forall`. No es una conectiva definida en la biblioteca, como `∧`, ni una construcción aparte del lenguaje: es notación para la flecha con nombre. Una prueba de `∀ x : α, p x` es una función.
 
-Es el `∀` que has leído desde la sección 14.1 en las respuestas de `#print`. Lean elige cómo mostrar un tipo función según el universo en que vive: con `∀` si es una proposición, y con flecha si es un tipo de datos. Puedes escribir cualquiera de las dos formas en cualquiera de los dos casos, aunque la costumbre es reservar `∀` para las proposiciones.
+Es el `∀` que has leído desde la sección 14.1 en las respuestas de `#print`. Lean elige cómo mostrar un tipo función según el universo en que vive. Cuando el resultado es una proposición, muestra con `∀` las flechas cuyo argumento es un dato o lleva nombre, y deja `→` para la implicación entre proposiciones. Cuando el resultado es un dato, usa `(x : α) →` si el nombre se usa y `α →` si no. Puedes escribir cualquiera de las dos formas en cualquiera de los dos casos, aunque la costumbre es reservar `∀` para las proposiciones.
 
 Como el tipo es una función dependiente, sus dos reglas ya las conoces:
 
@@ -469,7 +469,7 @@ Son `all_imp` y `all_and`, con `Sort u_1` donde nosotros pusimos `Type`. Las res
 
 ### Lo que `rfl` puede con una variable
 
-Los enunciados de este capítulo necesitan proposiciones atómicas, y la única que conocemos es la igualdad, en la versión mínima de la sección 15.4: `rfl` demuestra `a = b` cuando Lean comprueba, calculando, que los dos lados son la misma expresión. La igualdad se estudia en el capítulo 18. Aquí solo falta ver qué pasa cuando en los lados hay variables: el cálculo llega hasta donde las definiciones lo permiten sin conocer su valor. A veces basta:
+Los enunciados de este capítulo necesitan proposiciones atómicas, y la única que sabemos demostrar es la igualdad, en la versión mínima de la sección 15.4: `rfl` demuestra `a = b` cuando Lean comprueba, calculando, que los dos lados son la misma expresión. La igualdad se estudia en el capítulo 18. Aquí solo falta ver qué pasa cuando en los lados hay variables: el cálculo llega hasta donde las definiciones lo permiten sin conocer su valor. A veces basta:
 
 ```lean
 example : ∀ n : Nat, n + 0 = n := fun _ => rfl
@@ -585,7 +585,7 @@ La sección 10.1 definió el argumento implícito como uno que «sigue siendo un
 example : ({n : Nat} → Vec Nat n) = ((n : Nat) → Vec Nat n) := rfl
 ```
 
-Lean solo puede deducir un argumento si otra parte de la firma lo menciona: por eso los argumentos implícitos son siempre de los que llevan nombre.
+Lean solo puede deducir un argumento implícito si otra parte de la firma lo menciona. Un implícito que nada menciona se acepta, pero no hay manera de usar la función sin escribirlo con `@` o `(n := …)`. Por eso, en la práctica, los implícitos son de los que llevan nombre.
 
 ### Deducir un valor
 
@@ -671,7 +671,7 @@ example (n : Nat) : n ≤ n + 2 :=
 
 `Nat.le_refl` y `Nat.le_succ` tienen el número explícito, porque no hay hipótesis de la que deducirlo. `Nat.le_trans` tiene los tres implícitos: quedan determinados por las dos pruebas que recibe. Compara su uso con el de `trans x y x h hyx` en la sección 16.4, donde escribimos a mano tres valores que estaban ya en los tipos de `h` y `hyx`. (`n.succ` es `Nat.succ n`, o sea, `n + 1`.) Los teoremas de la biblioteca son funciones, y se usan aplicándolos.
 
-La costumbre es la que anunció la sección 14.1: un argumento es implícito cuando lo determinan los argumentos explícitos que vienen después, y explícito en otro caso. Las propiedades de una relación, tal como las guarda la biblioteca, siguen ese criterio:
+La sección 14.1 anunció la costumbre de forma aproximada. Precisada, es esta: un argumento es implícito cuando lo determinan los argumentos explícitos que vienen después, y explícito en otro caso, aunque la conclusión lo determine (como en `Nat.le_refl`). `Vec.fill` se salta la costumbre a propósito, para enseñar la deducción a partir del tipo esperado. Las propiedades de una relación, tal como las guarda la biblioteca, siguen ese criterio:
 
 ```lean
 #print Equivalence
@@ -697,6 +697,8 @@ Los corchetes del capítulo 11 son la tercera marca posible sobre la misma flech
 > -- protected def List.Subset.{u} : {α : Type u} → List α → List α → Prop :=
 > -- fun {α} l₁ l₂ => ∀ ⦃a : α⦄, a ∈ l₁ → a ∈ l₂
 > ```
+>
+> (`protected` solo afecta a cómo se abrevia el nombre al abrir el espacio de nombres; no importa aquí.)
 >
 > `List.Subset l₁ l₂` es una relación entre listas: «todo `a` que está en `l₁` (eso significa `a ∈ l₁`) está en `l₂`». Los corchetes dobles marcan un *implícito estricto* (strict implicit). Un implícito corriente se rellena en cuanto se menciona la función; uno estricto espera a que llegue el primer argumento explícito:
 >
@@ -919,8 +921,8 @@ def Vec.append {α : Type} {n m : Nat} : Vec α n → Vec α m → Vec α (m + n
 
 **Ejercicio 16.9 (★★★).** Cuantificar sobre proposiciones y sobre predicados.
 
-1. Demuestra los dos recíprocos que faltan en la sección 16.7.
-2. `FalseEnc` y `AndEnc` son las definiciones del ejercicio 15.6, escritas con `∀`. Demuestra `false_enc_iff`.
+1. Demuestra el recíproco de `em_of_dne` y la conversión de la ley de Peirce en la doble negación, las dos con el principio cuantificado dentro del enunciado.
+2. `FalseEnc` es la definición del ejercicio 15.6, escrita con `∀`. Demuestra con `rfl` que es literalmente el tipo `(C : Prop) → C` de entonces (`false_enc_def`). `TrueEnc` codifica del mismo modo lo verdadero: demuestra `true_enc_iff`.
 3. Leibniz propuso definir la igualdad así: dos cosas son iguales si toda propiedad que tiene una la tiene la otra. `LeibnizEq a b` lo dice con un `∀` sobre predicados. Demuestra que es reflexiva, transitiva y simétrica. Lo último tiene truco, porque la definición solo habla de pasar propiedades de `a` a `b`. Pista: instancia la hipótesis en el predicado `fun x => p x → p a`.
 
 ```lean
@@ -932,9 +934,12 @@ theorem dne_of_peirce : (∀ A B : Prop, ((A → B) → A) → A) → ∀ A : Pr
 
 def FalseEnc : Prop := ∀ C : Prop, C
 
-def AndEnc (A B : Prop) : Prop := ∀ C : Prop, (A → B → C) → C
+theorem false_enc_def : FalseEnc = ((C : Prop) → C) :=
+  sorry
 
-theorem false_enc_iff : FalseEnc ↔ False :=
+def TrueEnc : Prop := ∀ C : Prop, C → C
+
+theorem true_enc_iff : TrueEnc ↔ True :=
   sorry
 
 def LeibnizEq {α : Type} (a b : α) : Prop := ∀ p : α → Prop, p a → p b

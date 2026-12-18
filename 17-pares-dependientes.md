@@ -279,7 +279,7 @@ La biblioteca tiene esta estructura, generalizada a cualquier tipo:
 
 > **Definición (Subtipo).** Si `p` es un predicado sobre `α`, el *subtipo* (subtype) `{ x : α // p x }` es el tipo de los pares formados por un `x : α` y una prueba de `p x`. Se lee «los `x` de `α` tales que `p x`». Es notación para `Subtype (fun x => p x)`; sus proyecciones se llaman `val` y `property`.
 
-La notación recuerda a la de los conjuntos, $\{x \in \alpha \mid p(x)\}$, con dos barras en lugar de una. El universo `Sort (max 1 u)` de la cabecera dice que el subtipo vive en el universo de `α`, y nunca en `Prop`.
+La notación recuerda a la de los conjuntos, $\{x \in \alpha \mid p(x)\}$, con dos barras en lugar de una. El universo `Sort (max 1 u)` de la cabecera dice que el subtipo vive en el universo de `α` cuando `α` es un tipo de datos, y en `Type` cuando `α` es una proposición: nunca en `Prop`. (Por eso no se escribe con `Sigma`, que pide que la familia dé tipos de `Type`; para cualquier `Sort` hay una variante, `PSigma`, que se escribe `(x : α) ×' β x` y no usaremos.)
 
 ```lean
 def half : { n : Nat // n + n = 6 } := ⟨3, rfl⟩
@@ -291,7 +291,7 @@ def half : { n : Nat // n + n = 6 } := ⟨3, rfl⟩
 example : { n : Nat // n + n = 6 } = Subtype (fun n => n + n = 6) := rfl
 ```
 
-`half.val` es el número. `half.property` es la prueba, y su tipo habla de `half.val`: es la regla ($\Sigma\text{-Elim}_2$), con una proposición en el lugar de $B$. También sirven `.1` y `.2`. El segundo `#eval` enseña el valor entero, y Lean muestra solo el `3`: en el programa compilado no hay nada más que enseñar.
+`half.val` es el número. `half.property` es la prueba, y su tipo habla de `half.val`: es la regla ($\Sigma\text{-Elim}_2$), con una proposición en el lugar de $B$. También sirven `.1` y `.2`. El segundo `#eval` muestra solo el `3`: la biblioteca enseña un subtipo mostrando su dato, porque la prueba no tiene nada que enseñar (compáralo con el `{ value := 5, ok := _ }` de `certified`, en la sección 15.6). Al compilar, además, la prueba desaparece.
 
 ### Un tipo refinado: los positivos
 
@@ -395,7 +395,7 @@ def abc : Vec Char 3 := .cons 'a' (.cons 'b' (.cons 'c' .nil))
 end Dep
 ```
 
-La firma dice: «dame un vector de longitud `n` y un índice menor que `n`; te devuelvo un elemento». No devuelve un `Option`, como `a[i]?`, ni puede detener el programa, como `a[i]!` (sección 10.5).
+La firma dice: «dame un vector de longitud `n` y un índice menor que `n`; te devuelvo un elemento». No devuelve un `Option`, como `a[i]?`, ni entra en pánico y sigue con un valor de relleno, como `a[i]!` (sección 10.5).
 
 En la segunda alternativa, el vector es `cons _ v`, con `v` de alguna longitud `m`, y el índice es `k + 1` con una prueba `h` de `k + 1 < m + 1`. Para la llamada recursiva hace falta un `Fin m`, o sea, el número `k` y una prueba de `k < m`. El teorema `Nat.lt_of_succ_lt_succ`, aplicado a `h`, la da. La prueba viaja por la recursión, transformándose, igual que viajan los datos.
 
@@ -639,7 +639,7 @@ of sort `Type` in the application
 
 «Existe un tipo tal que…», «existe una proposición tal que…» son enunciados tan corrientes como cualquier otro, y pueden aparecer dentro de un `∧` o de un `∀`.
 
-**La irrelevancia y el borrado.** De una proposición importa si tiene prueba, no cuál (sección 15.4). Para un existencial eso significa que importa *que haya* testigo, no cuál sea. Es lo que se quiere de un enunciado: «49 es un cuadrado perfecto» es el mismo hecho se demuestre con el 7 o de otra manera. Y al compilar no queda nada: ni la prueba ni el testigo. Hay además un motivo que viene del capítulo 5. Aquella demostración de que existen dos irracionales $a$ y $b$ con $a^b$ racional establecía que algo existe sin ser capaz de señalarlo. Cuando el capítulo 25 añada a Lean la lógica clásica, habrá pruebas de `∃` así. Un tipo de `Type` no podría alojarlas, porque de sus habitantes se espera poder calcular con ellos.
+**La irrelevancia y el borrado.** De una proposición importa si tiene prueba, no cuál (sección 15.4). Para un existencial eso significa que importa *que haya* testigo, no cuál sea. Es lo que se quiere de un enunciado: «49 es un cuadrado perfecto» es el mismo hecho se demuestre con el 7 o de otra manera. Y al compilar no queda nada: ni la prueba ni el testigo. Hay además un motivo que viene del capítulo 5. Aquella demostración de que existen dos irracionales $a$ y $b$ con $a^b$ racional establecía que algo existe sin ser capaz de señalarlo. Cuando el capítulo 25 añada a Lean la lógica clásica, habrá pruebas de `∃` así. Un tipo de `Type` solo podría alojarlas a costa de tener habitantes con los que no se puede calcular (el capítulo 25 lo hará, y les pondrá una etiqueta).
 
 La intuición de la sección 15.5 terminaba con una letra pequeña: todo esto exige que de una prueba no se pueda extraer información. Para `∃`, esa información es el testigo.
 
@@ -787,7 +787,7 @@ Tactic `induction` failed: recursor `Boxed.casesOn` can only eliminate into `Pro
 
 > **Definición (Eliminación de singleton).** Un tipo inductivo de `Prop` puede eliminarse hacia cualquier universo, es decir, un `match` sobre una de sus pruebas puede producir datos, cuando cumple dos condiciones: tiene a lo sumo un constructor, y todos los argumentos de ese constructor son pruebas. En los demás casos solo puede eliminarse hacia `Prop`. La excepción se llama *eliminación de singleton* (singleton elimination), o de subsingleton.
 
-(La regla que aplica Lean es algo más amplia: admite también argumentos que sean datos si ya figuran en el tipo que el constructor construye. No nos hará falta.)
+(La regla que aplica Lean es algo más amplia: admite también argumentos que sean datos si ya figuran en el tipo que el constructor construye. No nos hará falta. La regla se comprueba una vez, al declarar el tipo: `∃ _ : A, B` no se elimina hacia `Type` aunque `A` sea una proposición.)
 
 | Proposición | Constructores | ¿Guarda algún dato? | ¿Su `match` puede producir datos? |
 |---|---|---|---|
@@ -802,7 +802,7 @@ Tactic `induction` failed: recursor `Boxed.casesOn` can only eliminate into `Pro
 
 La igualdad está en la tabla por adelantado. El [capítulo 18](18-igualdad.md) mostrará que `a = b` es un tipo inductivo con un único constructor, que no guarda nada, y que por eso una prueba de `n = m` puede usarse para convertir un `Vec α n` en un `Vec α m`. `Nonempty` es de la segunda mitad de esta sección.
 
-¿Por qué es inofensiva la excepción? El argumento contra `witness` necesitaba dos pruebas que la irrelevancia declara iguales y de las que el `match` sacara resultados distintos. Eso exige que la prueba esconda algo entre lo que elegir: cuál de dos constructores se usó, en `Or`; qué dato se guardó, en `∃` y en `Boxed`. Un tipo que cumple las dos condiciones no esconde nada: tiene una sola forma posible, y su constructor solo guarda pruebas. El `match` no aprende nada al mirar. Estas proposiciones ya tenían, por construcción, un habitante a lo sumo; de ahí el nombre, porque un *singleton* es un conjunto con un solo elemento.
+¿Por qué es inofensiva la excepción? El argumento contra `witness` necesitaba dos pruebas que la irrelevancia declara iguales y de las que el `match` sacara resultados distintos. Eso exige que la prueba esconda algo entre lo que elegir: cuál de dos constructores se usó, en `Or`; qué dato se guardó, en `∃` y en `Boxed`. Un tipo que cumple las dos condiciones no esconde nada: tiene una sola forma posible, y su constructor solo guarda pruebas. El `match` no aprende nada al mirar. Estas proposiciones tendrían un habitante a lo sumo aunque no existiera la regla de irrelevancia, solo por la forma de su declaración; de ahí el nombre, porque un *singleton* es un conjunto con un solo elemento.
 
 ¿Y para qué sirve? Ya la has usado. En `Pos.pred`, la alternativa imposible devolvía `absurd h (Nat.lt_irrefl 0)` donde hacía falta un `Nat`: un dato obtenido de una prueba de `False`. Sin la excepción, las pruebas que acompañan a los datos no servirían para descartar casos en los programas. Con `And`, una función puede recibir una precondición doble y desmontarla antes de calcular. Y la igualdad permitirá cambiar el tipo de un dato.
 
@@ -866,7 +866,7 @@ Tactic `induction` failed: recursor `Nonempty.casesOn` can only eliminate into `
 > -- @Classical.choice : {α : Sort u_1} → Nonempty α → α
 > ```
 >
-> No contradice lo anterior. `Classical.choice` no está *definida*, porque no se puede: es un *axioma*, una constante que Lean acepta sin término que la respalde (sección 15.8). Es el axioma de elección, y con él llega a Lean la lógica clásica. No tiene código ni regla de cálculo: lo que se define con él no se puede ejecutar, y por eso no choca con la irrelevancia. `Classical.ofNonempty` es la misma función con el argumento entre corchetes. El [capítulo 25](25-logica-clasica.md) lo estudia; hasta entonces no lo usaremos.
+> No contradice lo anterior. `Classical.choice` no está *definida*, porque no se puede: es un *axioma*, una constante que Lean acepta sin término que la respalde (sección 15.8). Es el axioma de elección, y con él llega a Lean la lógica clásica. No tiene regla de cálculo: nada permite deducir que `Classical.choice ⟨0⟩` sea `0`, y por eso no choca con la irrelevancia. Tampoco tiene código: lo que se define con él no se puede ejecutar. `Classical.ofNonempty` es la misma función con el argumento entre corchetes. El [capítulo 25](25-logica-clasica.md) lo estudia; hasta entonces no lo usaremos.
 
 ## 17.7 ∀ y ∃ juntos: ejemplos como términos
 
@@ -914,7 +914,7 @@ $$\lnot \forall x.\ P(x) \ \to\ \exists x.\ \lnot P(x)$$
 
 «Si no todos cumplen $P$, hay uno que no lo cumple». En lógica clásica es una ley de uso diario. Intenta escribir el término y verás el problema: tienes una función que refuta `∀ x, p x`, y debes entregar un par cuya primera componente es un `x` concreto. Nada en la hipótesis lo señala. Saber que una afirmación general falla no es tener el contraejemplo.
 
-Es la situación del capítulo 5: una demostración que sabe que algo existe y no puede decir qué. Este enunciado **no es demostrable constructivamente**. No lo probaremos aquí; es un principio clásico de la familia de la eliminación de la doble negación, y el ejercicio 17.7 lo deriva de ella, tomándola como hipótesis al estilo de la sección 14.8. En la biblioteca se llama `Classical.not_forall`, y descansa sobre los axiomas que presenta el capítulo 25.
+Es la situación del capítulo 5: una demostración que sabe que algo existe y no puede decir qué. Este enunciado **no es demostrable constructivamente**. No lo probaremos aquí; es un principio clásico de la familia de la eliminación de la doble negación, y el ejercicio 17.7 lo deriva de ella, tomándola como hipótesis al estilo de la sección 14.8. En la biblioteca está, como equivalencia, con el nombre `Classical.not_forall`, y descansa sobre los axiomas que presenta el capítulo 25.
 
 Los tres sentidos constructivos sí están en el núcleo, sin axiomas:
 
@@ -944,7 +944,7 @@ Su ejemplo es `square_49`. La fila tiene un matiz que la sección 4.2 no podía 
 
 ## Ejercicios
 
-Las plantillas están en `codigo/Cap17_Ejercicios.lean`, y las soluciones, en [F-soluciones-17.md](F-soluciones-17.md) y en `codigo/Cap17_Soluciones.lean`. Las plantillas repiten las definiciones del capítulo que hacen falta (`Vec`, `Vec.toList`, `Vec.get`, `Pos`, y la relación `Twice` de la sección 16.4), dentro de `namespace Dep` las que usan vectores. Sustituye cada `sorry` por un término, con `rfl` como única prueba de una igualdad y sin los teoremas `not_exists`, `Exists.imp` y similares de la biblioteca.
+Las plantillas están en `codigo/Cap17_Ejercicios.lean`, y las soluciones, en [F-soluciones-17.md](F-soluciones-17.md) y en `codigo/Cap17_Soluciones.lean`. Las plantillas repiten las definiciones del capítulo que hacen falta (`Vec`, `Vec.toList`, `Vec.get`, `Pos`, `toProd`, `ofProd` y la relación `Twice` de la sección 16.4), dentro de `namespace Dep` las que usan vectores. Sustituye cada `sorry` por un término, con `rfl` como única prueba de una igualdad y sin los teoremas `not_exists`, `Exists.imp` y similares de la biblioteca.
 
 **Ejercicio 17.1 (★).** Lectura de tipos. Predice la respuesta de Lean a cada línea. ¿Cuáles son proposiciones? ¿Cuál es un `Prod` disfrazado? ¿Cuáles suben a `Type 1`, y cuál no sube aunque recorre todos los tipos?
 
@@ -962,7 +962,7 @@ Las plantillas están en `codigo/Cap17_Ejercicios.lean`, y las soluciones, en [F
 **Ejercicio 17.2 (★).** Pares dependientes.
 
 1. Define `Vec.ofList`, que convierte una lista en un vector empaquetado con su longitud, y `packedToList`, que hace el camino contrario.
-2. Demuestra que `toProd` y `ofProd` (sección 17.1) se deshacen una a otra. Las dos pruebas son `fun _ => rfl`: ¿qué cálculo está haciendo Lean?
+2. Demuestra que `toProd` y `ofProd` (sección 17.1) se deshacen una a otra. Las dos pruebas son `fun _ => rfl`. ¿Por qué te sorprende la primera? (La regla que la explica llega en el capítulo 18.)
 
 ```lean
 def Vec.ofList {α : Type} : List α → (n : Nat) × Vec α n :=
@@ -1059,7 +1059,7 @@ end
 
 **Ejercicio 17.6 (★★).** Eliminación.
 
-1. De estas cinco definiciones, Lean acepta cuatro. Di cuál se rechaza y por qué las otras no chocan con la restricción.
+1. De estas cinco definiciones, Lean acepta `e1`, `e2`, `e4` y `e5`, y rechaza `e3`. Explica por qué se rechaza y por qué las otras no chocan con la restricción.
 2. Para la rechazada, escribe dos expresiones que serían iguales por la irrelevancia de pruebas y cuyos resultados serían distintos, y comprueba con `rfl` que son iguales.
 3. Aplica la regla de la eliminación de singleton a `Two`, `Both` y `Tagged`: predice para cuál de los tres se puede escribir una función con un `match` que devuelva un `Nat` o un `Bool`, y compruébalo.
 
