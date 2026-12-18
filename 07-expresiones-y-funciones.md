@@ -325,7 +325,7 @@ Dar a una función menos argumentos de los que admite se llama *aplicación parc
 > **Advertencia (una función no se puede mostrar).** Si olvidas un argumento, no obtienes un error de tipos, porque la aplicación parcial es legal. Lo que obtienes, al evaluar, es esto. Para `#eval add 3`:
 >
 > ```text
-> Pruebas.lean:1:0: error: could not synthesize a `Repr` or `ToString` instance for type
+> Pruebas.lean:2:0: error: could not synthesize a `Repr` or `ToString` instance for type
 >   Nat → Nat
 > ```
 >
@@ -393,7 +393,7 @@ where
 #eval hypotenuseSquared 3 4    -- 25
 ```
 
-Tras `where` van una o más definiciones, escritas como las de `def` pero sin la palabra `def`. Solo existen para la definición a la que acompañan. `let` va antes de la expresión que lo usa y `where`, después.
+Tras `where` van una o más definiciones, escritas como las de `def` pero sin la palabra `def`. Pertenecen a la definición a la que acompañan: fuera de ella su nombre lleva el de esta como prefijo (`hypotenuseSquared.square`), y por eso no chocan con otras definiciones que se llamen igual. `let` va antes de la expresión que lo usa y `where`, después.
 
 ### `if … then … else`
 
@@ -608,7 +608,7 @@ No hay error ni excepción: una función pura no puede lanzarlas. Como veremos e
 #check (2 : Float)  -- 2 : Float
 ```
 
-La notación `(e : T)` es una *adscripción de tipo* (type ascription): le dice a Lean que la expresión `e` debe tener el tipo `T`. No convierte nada. Solo informa de lo que se espera.
+La notación `(e : T)` es una *adscripción de tipo* (type ascription): le dice a Lean que la expresión `e` debe tener el tipo `T`. No es una operación de conversión: informa de lo que se espera.
 
 > **Nuevo concepto (Literal numérico polimórfico, versión mínima).** Un literal como `2` no pertenece a un tipo fijo. Toma el tipo numérico que el contexto espere: `Nat`, `Int`, `Float` u otro. Solo cuando el contexto no dice nada, Lean elige `Nat`. El mecanismo que lo hace posible se explica en el capítulo 11.
 
@@ -621,7 +621,7 @@ Esto explica el `7 / 2` del capítulo 6: nada indicaba un tipo, así que los dos
 #check -3                -- -3 : Int
 ```
 
-En la primera línea basta con adscribir un operando: la resta opera entre dos valores del mismo tipo, así que el `5` es también un `Int`. En la segunda, la adscripción alcanza a los dos literales. En la tercera, `2.5` solo puede ser un `Float`, y arrastra al `2`. La cuarta muestra una cortesía de Lean: como en `Nat` no hay opuestos, un literal con signo menos se toma como `Int` si nada indica otra cosa.
+En la primera línea basta con adscribir un operando: la resta opera entre dos valores del mismo tipo, así que el `5` es también un `Int`. En la segunda, la adscripción alcanza a los dos literales. En la tercera, `2.5` no puede ser un `Nat` y, a falta de otra indicación, es un `Float`, que arrastra al `2`. La cuarta muestra una cortesía de Lean: como en `Nat` no hay opuestos, un literal con signo menos se toma como `Int` si nada indica otra cosa.
 
 La división de enteros redondea de manera que el resto nunca sea negativo:
 
@@ -645,7 +645,7 @@ def count : Nat := 7
 #eval Int.natAbs (-3)        -- 3
 ```
 
-`Nat.toFloat` convierte un natural en un `Float`. La única conversión que Lean hace sin una función es la de `Nat` a `Int`, que no pierde información: basta la adscripción `(count : Int)`. En sentido contrario hay que elegir qué hacer con los negativos: `Int.toNat` los convierte en `0` e `Int.natAbs` da el valor absoluto.
+`Nat.toFloat` convierte un natural en un `Float`. La única conversión que Lean inserta por su cuenta es la de `Nat` a `Int`, que no pierde información: basta la adscripción `(count : Int)`, porque al pedir un `Int` donde hay un `Nat` Lean añade la conversión él mismo (con `(count : Float)` no lo hace, y da un error de tipos). En sentido contrario hay que elegir qué hacer con los negativos: `Int.toNat` los convierte en `0` e `Int.natAbs` da el valor absoluto.
 
 > **Advertencia (los literales se adaptan; las variables no).** `2 + 2.5` funciona porque `2` es un literal y puede ser un `Float`. Pero `count` ya es un `Nat` y no puede ser otra cosa. `#eval count + 2.5` falla con este mensaje:
 >
@@ -1059,7 +1059,7 @@ def daysInFebruary (year : Nat) : Nat := sorry
 -- #eval daysInFebruary 2026    -- 28
 ```
 
-**Ejercicio 7.8 (★★★).** Escribe `formatPrice`, que recibe un precio en céntimos y lo devuelve como texto en euros, con coma decimal y dos cifras para los céntimos. Usa `let` o `where` para los cálculos intermedios. Después escribe `withDiscount`, que aplica un descuento dado en tanto por ciento a un precio en céntimos, redondeando hacia abajo. ¿Por qué es mejor guardar el precio como un `Nat` de céntimos que como un `Float` de euros?
+**Ejercicio 7.8 (★★★).** Escribe `formatPrice`, que recibe un precio en céntimos y lo devuelve como texto en euros, con coma decimal y dos cifras para los céntimos. Usa `let` o `where` para los cálculos intermedios. Después escribe `withDiscount`, que aplica un descuento dado en tanto por ciento a un precio en céntimos, redondeando hacia abajo el precio final (no el importe del descuento). ¿Por qué es mejor guardar el precio como un `Nat` de céntimos que como un `Float` de euros?
 
 ```lean
 def formatPrice (cents : Nat) : String := sorry

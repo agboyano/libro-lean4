@@ -21,7 +21,7 @@ Soluciones de los ejercicios de [Expresiones, funciones y tipos básicos](07-exp
 
 Comentarios:
 
-- En las tres primeras, los literales toman el tipo que pide el contexto. En la segunda, `#check` muestra `2 + 3 : Int` y no repite la adscripción: los dos literales son ya enteros. En la tercera, `3.0` solo puede ser un `Float` y arrastra al `2`.
+- En las tres primeras, los literales toman el tipo que pide el contexto. En la segunda, `#check` muestra `2 + 3 : Int` y no repite la adscripción: los dos literales son ya enteros. En la tercera, `3.0` no puede ser un `Nat`: es un `Float`, y arrastra al `2`.
 - `2 < 3` es una proposición y `2 == 3`, un booleano. Recuerda que `#check` no evalúa: no dice si son ciertos.
 - `10 - 4 - 3` es `(10 - 4) - 3`: la resta asocia a la izquierda, como siempre.
 - `4 - 10 + 10` es `(4 - 10) + 10`. En `Nat`, `4 - 10` es `0`, así que el total es `10`. En `Int`, la misma expresión da `4`.

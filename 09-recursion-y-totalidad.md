@@ -90,7 +90,7 @@ En la sección 7.2 quedó dicho que una definición solo puede usar nombres defi
 
 Cada llamada recibe, pues, un valor con un constructor menos que la anterior. Y un valor de un tipo inductivo es finito: como vimos en la sección 8.5, se ha construido en un número finito de pasos a partir de un caso base. Quitando constructores de uno en uno se llega por fuerza al final.
 
-> **Definición (Recursión estructural).** Una función es *recursiva estructural* (structurally recursive) si cada llamada recursiva recibe, en el lugar de uno de sus argumentos, una parte de ese argumento obtenida con un patrón. Lean acepta toda definición recursiva estructural sin pedir ninguna justificación.
+> **Definición (Recursión estructural).** Una función es *recursiva estructural* (structurally recursive) si cada llamada recursiva recibe, en el lugar de uno de sus argumentos (el mismo en todas las llamadas), una parte de ese argumento obtenida con un patrón. Lean acepta toda definición recursiva estructural sin pedir ninguna justificación.
 
 La comprobación es puramente sintáctica. Lean no «entiende» qué calcula `factorial`, ni ejecuta nada: mira de dónde sale el argumento de cada llamada recursiva.
 
@@ -327,7 +327,7 @@ Esta vez la expresión no crece: en la segunda alternativa de `go`, la llamada r
 
 > **Definición (Recursión de cola).** Una llamada recursiva está *en posición de cola* si su resultado es directamente el resultado de la función, sin ninguna operación pendiente. Una función es *recursiva de cola* (tail recursive) si todas sus llamadas recursivas están en posición de cola.
 
-Una llamada en posición de cola no necesita guardar nada para la vuelta, y Lean la ejecuta como un salto: una función recursiva de cola no gasta pila, por muchas vueltas que dé. La diferencia se nota con números grandes:
+Una llamada en posición de cola no necesita guardar nada para la vuelta, y, cuando la función se llama a sí misma, Lean la ejecuta como un salto: una función recursiva de cola no gasta pila, por muchas vueltas que dé. (No ocurre lo mismo entre funciones mutuamente recursivas: `isEven` e `isOdd` sí gastan pila.) La diferencia se nota con números grandes:
 
 ```lean
 #eval sumTo 100000         -- 5000050000
@@ -429,7 +429,7 @@ Esta es la forma que toman las tres en Lean:
 
 > **Definición (Totalidad en Lean).** Toda función que Lean acepta con `def` es total. Lo garantizan tres comprobaciones del lenguaje: toda recursión debe *terminar*, y Lean no acepta la definición hasta haberlo comprobado; todo `match` debe ser *exhaustivo*; y no existen las excepciones, los valores nulos ni las conversiones forzadas con que otros lenguajes dejan salir de una función sin entregar un valor del tipo prometido.
 
-Las únicas salvedades van marcadas en el código: `sorry`, que deja un aviso, y la palabra `partial`, que veremos en la sección 9.5.
+Las salvedades van marcadas en el código con una palabra: `sorry`, que deja un aviso; `partial`, que veremos en la sección 9.5; y alguna otra que este libro no usa en sus programas, como `unsafe`.
 
 La tercera consiste más en ausencias que en reglas, y la hemos ido viendo en los capítulos 7 y 8. Esta sección trata de las otras dos, con una pregunta: ¿qué pasaría si Lean no las hiciera?
 
@@ -700,7 +700,7 @@ h✝ : ¬b = 0
 
 Lee las tres últimas líneas: dados dos naturales `a` y `b`, y sabiendo que `b` no es `0`, hay que demostrar que `a % b` es menor que `b`. El enunciado es verdadero, y es justo el que hace falta. Lo que ocurre es que el procedimiento automático de Lean entiende de sumas, restas y de multiplicar o dividir por un número concreto, como el 2 de `bits`, pero no del resto entre dos variables. La medida es buena, y lo que falta es la demostración.
 
-El mensaje sugiere el remedio en su tercera línea: una cláusula `decreasing_by`, en la que uno mismo escribe la demostración que Lean no ha encontrado. Para eso hay que saber demostrar, y este libro no ha empezado todavía a hacerlo. `gcdMod` queda como una deuda, que el [capítulo 21](21-automatizacion.md) saldará con una línea. Mientras tanto, el máximo común divisor de la biblioteca está disponible, y es este algoritmo:
+El mensaje sugiere el remedio, en la tercera de sus recomendaciones: una cláusula `decreasing_by`, en la que uno mismo escribe la demostración que Lean no ha encontrado. Para eso hay que saber demostrar, y este libro no ha empezado todavía a hacerlo. `gcdMod` queda como una deuda, que el [capítulo 21](21-automatizacion.md) saldará con una línea. Mientras tanto, el máximo común divisor de la biblioteca está disponible, y es este algoritmo:
 
 ```lean
 #eval Nat.gcd 12 18    -- 6
@@ -766,7 +766,7 @@ La sección 9.3 mostró que una función que no termina hace inconsistente el le
 
 Compara con lo que `#print` mostraba en el capítulo 7 para una definición corriente: allí aparecía el cuerpo. Aquí no. La palabra `opaque` significa que, para todo lo que no sea ejecutar, Lean ha registrado solo esto: «existe una función llamada `collatzSteps`, de tipo `Nat → Nat`». El código está guardado para el compilador, y `#eval` lo usa. La parte de Lean que comprueba tipos y demostraciones no lo ve.
 
-El precio es ese. De `collatzSteps` no se podrá demostrar nada: ni que `collatzSteps 27` vale 111, ni siquiera que `collatzSteps 1` vale 0, aunque `#eval` lo calcule sin dificultad. Para la lógica de Lean es una función desconocida.
+El precio es ese. De `collatzSteps` no se podrá demostrar nada razonando sobre su definición: ni que `collatzSteps 27` vale 111, ni siquiera que `collatzSteps 1` vale 0, aunque `#eval` lo calcule sin dificultad. Para la lógica de Lean es una función desconocida.
 
 Y por eso es inofensiva. Veamos los dos ejemplos peligrosos de la sección 9.3 con `partial` delante. El primero se acepta:
 
@@ -786,7 +786,7 @@ Pruebas.lean:3:0: error: failed to compile 'partial' definition `anything`, coul
 is nonempty.
 ```
 
-(El mensaje continúa con una lista de lo que Lean ha intentado.) Para registrar «existe una función de este tipo» sin mirar el cuerpo, Lean necesita saber por otra vía que el tipo tiene algún habitante. `Nat → Nat` los tiene. `Nat → Impossible` no tiene ninguno, y `partial` no puede usarse para fabricárselo.
+(El mensaje continúa con una lista de lo que Lean ha intentado.) Para registrar «existe una función de este tipo» sin mirar el cuerpo, Lean necesita saber por otra vía que el tipo de la función tiene algún habitante, y tiene que encontrarlo él solo. `Nat → Nat` los tiene. `Nat → Impossible` no tiene ninguno, y `partial` no puede usarse para fabricárselo.
 
 En resumen, `partial` permite escribir programas que quizá no terminen, y no permite demostrar con ellos nada falso, porque no permite demostrar con ellos nada.
 
@@ -1033,7 +1033,7 @@ def chain : Nat → Tree
 - Toda función aceptada con `def` es total: termina, cubre todos los casos y entrega un valor de su tipo. Si Lean aceptara una función que no termina o un `match` incompleto, el tipo vacío tendría habitantes y todo tipo los tendría: es la inconsistencia de Python y TypeScript que mostró el capítulo 4.
 - `7 / 0` es `0` porque la división es una función total de tipo `Nat → Nat → Nat` y algún valor tiene que dar.
 - Si la recursión no es estructural, hace falta una medida: un natural que decrece en cada llamada. `termination_by` la indica, y Lean tiene que demostrar que decrece, usando las condiciones de los `if` que rodean la llamada. A veces no lo consigue aunque sea cierto (`gcdMod`); el remedio, `decreasing_by`, llega en el capítulo 21.
-- `partial def` renuncia a la comprobación. La función se puede ejecutar, pero la lógica de Lean no ve su cuerpo y no se puede demostrar nada sobre ella. Solo se admite si el tipo del resultado tiene habitantes.
+- `partial def` renuncia a la comprobación. La función se puede ejecutar, pero la lógica de Lean no ve su cuerpo y no se puede demostrar nada sobre ella. Solo se admite si Lean encuentra por su cuenta un habitante del tipo de la función.
 - Lectura lógica: una función total es un argumento sin huecos; la recursión estructural tiene la forma de la inducción, y la llamada recursiva hace de hipótesis de inducción.
 
 ## Conceptos introducidos

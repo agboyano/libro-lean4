@@ -93,7 +93,7 @@ error: Missing cases:
 (Nat.succ (Nat.succ _))
 ```
 
-No hay arreglo sin decidir qué dirección corresponde a los demás números: hace falta un comodín, o una operación como `n % 4` antes del `match`.
+No hay arreglo sin decidir qué dirección corresponde a los demás números: hace falta un comodín. No basta con calcular `n % 4` antes del `match`: Lean no sabe que ese resto es menor que 4, y sigue pidiendo el caso que falta.
 
 ## Ejercicio 8.4
 

@@ -16,7 +16,7 @@ Este capítulo abre la Parte II y casi no depende de la Parte I. Usa:
 
 - el manejo básico de una terminal (cambiar de carpeta, ejecutar una orden, ver un archivo);
 - la idea de *toolchain* y la versión fijada del libro, tal como las presenta el [prefacio](00-prefacio.md);
-- del [capítulo 3](03-calculo-lambda.md), solo la forma de un juicio de tipado, «la expresión $e$ tiene tipo $\tau$», que se escribe $e : \tau$. Aparece en un único comentario de la sección 6.5.
+- del [capítulo 3](03-calculo-lambda.md), solo la forma de un juicio de tipado, «la expresión $e$ tiene tipo $\tau$», que se escribe $e : \tau$. Solo se usa en una observación de la sección 6.5.
 
 No hace falta saber nada de Lean.
 
@@ -64,7 +64,7 @@ Las órdenes siguientes son las que da la documentación oficial de elan, en [gi
 curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
 ```
 
-En Windows, en una terminal (Símbolo del sistema o PowerShell):
+En Windows, en el Símbolo del sistema (`cmd`); en PowerShell solo funcionan a partir de la versión 7.4.1, que no es la que trae Windows:
 
 ```bash
 curl -O --location https://elan.lean-lang.org/elan-init.ps1
@@ -98,13 +98,13 @@ Pide a elan que la toolchain por defecto sea la del libro:
 elan default leanprover/lean4:v4.36.0
 ```
 
-La primera vez, elan descarga la toolchain, cosa que puede llevar unos minutos, y termina con esta línea:
+elan anota la elección y responde enseguida con esta línea:
 
 ```text
 info: default toolchain set to 'leanprover/lean4:v4.36.0'
 ```
 
-Ahora ya existen las órdenes `lean` y `lake`. Compruébalo:
+Ahora ya existen las órdenes `lean` y `lake`. La primera vez que uses una de ellas, elan descarga la toolchain, cosa que puede llevar unos minutos y muestra antes varias líneas de progreso. Compruébalo:
 
 ```bash
 lean --version
@@ -141,7 +141,7 @@ leanprover/lean4:v4.36.0
 
 La regla que sigue elan es sencilla. Si la carpeta actual, o alguna de las carpetas que la contienen, tiene un archivo `lean-toolchain`, se usa la toolchain que diga ese archivo. Si no lo hay, se usa la toolchain por defecto. Y si la toolchain pedida no está instalada, elan la descarga en ese momento.
 
-Esta es la respuesta a la pregunta de la motivación. El archivo `lean-toolchain` viaja con el proyecto: se guarda en el mismo repositorio que el código. Quien descargue el proyecto dentro de dos años y escriba `lake build` obtendrá, sin hacer nada especial, la toolchain 4.36.0, aunque su versión por defecto sea otra. La versión deja de ser una propiedad de la máquina y pasa a ser una propiedad del proyecto.
+Esta es la respuesta a la pregunta de la motivación. El archivo `lean-toolchain` viaja con el proyecto: se guarda junto al código. Quien descargue el proyecto dentro de dos años y escriba `lake build` obtendrá, sin hacer nada especial, la toolchain 4.36.0, aunque su versión por defecto sea otra. La versión deja de ser una propiedad de la máquina y pasa a ser una propiedad del proyecto.
 
 Podrás verlo en acción en la sección 6.4. Dentro de un proyecto, `elan show` ya no dice `(default)`, sino que indica qué archivo ha decidido la versión:
 
@@ -186,7 +186,7 @@ El Infoview se abre solo al abrir un archivo de Lean. Se puede ocultar y volver 
 
 Lo que necesitas saber de él por ahora:
 
-- **Lean procesa el archivo de arriba abajo**, y vuelve a procesarlo desde el punto del cambio cada vez que lo modificas. Mientras trabaja, una barra naranja marca en el margen la parte del archivo que aún no ha terminado.
+- **Lean procesa el archivo de arriba abajo**, y vuelve a procesarlo desde el punto del cambio cada vez que lo modificas. Mientras trabaja, una barra naranja, a la derecha del editor, junto a la barra de desplazamiento, marca la parte del archivo que aún no ha terminado.
 - **Los mensajes aparecen subrayados en el código.** Un subrayado ondulado rojo es un error; uno naranja, un aviso; uno azul, información. Las órdenes `#eval` y `#check` de la sección 6.5 producen mensajes de información, así que aparecen subrayadas en azul.
 - **El Infoview sigue al cursor.** Al poner el cursor en una línea que tiene un mensaje, este aparece en la sección de mensajes del Infoview. Otra sección reúne todos los mensajes del archivo. También puedes dejar el ratón quieto sobre un subrayado para ver el mensaje en una ventana emergente.
 - **Los cambios en otro archivo no se propagan solos.** Si el archivo que estás viendo importa otro y modificas ese otro, Lean no recompila automáticamente. Hay que pedirlo con la orden de reiniciar el archivo (`Ctrl+Shift+X`, o `Cmd+Shift+X`).
@@ -205,7 +205,7 @@ Sitúate en la carpeta donde guardes tus proyectos y ejecuta:
 lake new MiProyecto
 ```
 
-La orden no escribe nada en pantalla. Crea una carpeta `MiProyecto` con un proyecto completo dentro. Entra en ella y mira qué versión ha quedado fijada:
+La orden no escribe nada en pantalla. (Si no tienes instalado Git, el sistema de control de versiones, lake avisa de que no ha podido crear el repositorio, `warning: failed to initialize git repository`. El proyecto se crea igual y sirve para todo este capítulo.) Crea una carpeta `MiProyecto` con un proyecto completo dentro. Entra en ella y mira qué versión ha quedado fijada:
 
 ```bash
 cd MiProyecto
@@ -302,7 +302,7 @@ def main : IO Unit :=
 
 La primera línea importa la biblioteca, y con ella la definición de `hello`. El resto define `main`.
 
-> **Nuevo concepto (`main`, por ahora una caja negra).** `main` es el punto de entrada del ejecutable: lo que se ejecuta al lanzar el programa, como la función `main` de C o de Java. Su definición tiene una forma que aún no podemos explicar. La anotación `: IO Unit` es el tipo de `main`, y dice, a grandes rasgos, que `main` es una acción que puede tener efectos sobre el mundo exterior, como escribir en la pantalla, y que no produce ningún resultado útil. `IO.println` escribe una línea de texto. Hasta el [capítulo 12](12-efectos.md), donde se explica qué es `IO` y por qué aparece en el tipo, no modificaremos `main`: nos basta saber que es lo que se ejecuta.
+> **Nuevo concepto (`main`, por ahora una caja negra).** `main` es el punto de entrada del ejecutable: lo que se ejecuta al lanzar el programa. Su definición tiene una forma que aún no podemos explicar. La anotación `: IO Unit` es el tipo de `main`, y dice, a grandes rasgos, que `main` es una acción que puede tener efectos sobre el mundo exterior, como escribir en la pantalla, y que no produce ningún resultado útil. `IO.println` escribe una línea de texto. Hasta el [capítulo 12](12-efectos.md), donde se explica qué es `IO` y por qué aparece en el tipo, no modificaremos `main`: nos basta saber que es lo que se ejecuta.
 
 Lo único que queda por descifrar es `s!"Hello, {hello}!"`. Es una cadena con huecos: el texto entre llaves se sustituye por el valor de `hello`. Es lo mismo que `f"Hello, {hello}!"` en Python o que `` `Hello, ${hello}!` `` en TypeScript. Como `hello` vale `"world"`, el programa debería escribir `Hello, world!`.
 
@@ -551,7 +551,7 @@ Esta vez el `+leanprover/lean4:v4.36.0` no es opcional. La toolchain con la que 
 
 lake crea los archivos del proyecto y, a continuación, descarga Mathlib y las bibliotecas de las que depende Mathlib. Las guarda en la carpeta `.lake/packages` del proyecto. Es una descarga grande: con la caché, varios gigas.
 
-La caché se trae con esta orden:
+La caché se trae, cuando hace falta pedirla, con esta orden:
 
 ```bash
 lake exe cache get
@@ -706,7 +706,7 @@ Los ejercicios de este capítulo son de manejo del entorno. Hazlos todos con el 
 - En VS Code, la extensión Lean 4 comprueba el archivo mientras escribes y muestra las respuestas de Lean en el Infoview. Conviene abrir siempre la carpeta del proyecto.
 - `#eval e` calcula y muestra el valor de `e`. `#check e` muestra su tipo, con la forma `e : tipo`, sin calcularlo. La respuesta de `#check` es un juicio de tipado.
 - Un mensaje de error empieza por archivo, línea y columna. Lean no se detiene en el primer error: sigue con la orden siguiente.
-- Un proyecto con Mathlib se crea con `lake +leanprover/lean4:v4.36.0 new MiProyecto math` seguido de `lake exe cache get`. Su versión queda fijada en dos sitios: `lean-toolchain` (Lean) y `rev = "v4.36.0"` en `lakefile.toml` (Mathlib).
+- Un proyecto con Mathlib se crea con `lake +leanprover/lean4:v4.36.0 new MiProyecto math`, que en esta versión descarga también la caché; `lake exe cache get` la trae a mano cuando haga falta. Su versión queda fijada en dos sitios: `lean-toolchain` (Lean) y `rev = "v4.36.0"` en `lakefile.toml` (Mathlib).
 - La orden con `+leanprover-community/mathlib4:lean-toolchain` toma la versión que tenga Mathlib ese día, y por eso no sirve para reproducir este libro.
 
 ## Conceptos introducidos

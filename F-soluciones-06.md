@@ -43,6 +43,8 @@ lake build
 lake exe saludo
 ```
 
+Tras las líneas de construcción, la última orden escribe:
+
 ```text
 Hello, world!
 ```
@@ -149,7 +151,7 @@ Pruebas.lean:4:0: error: unexpected end of input; expected ')', ',' or ':'
 
 1. **Línea 1, columna 16**, donde está el `4`. `++` concatena dos cadenas, así que a su derecha Lean espera un `String`. El mensaje lo dice casi con esas palabras: el numeral `4` no puede usarse donde el tipo esperado es `String`. Lean no convierte números en cadenas por su cuenta. Corrección: poner el 4 entre comillas.
 2. **Línea 2, columna 13**, donde empieza `lenght`. Es una errata: las letras `h` y `t` están intercambiadas. El mensaje explica que no existe nada llamado `String.lenght`. De paso enseña algo: al escribir `"Lean".length`, Lean busca una función llamada `String.length`, porque `"Lean"` es un `String`. Corrección: `length`.
-3. **Línea 4, columna 0**. El archivo solo tiene tres líneas: la posición señalada es el final del archivo. Falta el paréntesis de cierre, y Lean siguió leyendo en su busca hasta quedarse sin texto (`unexpected end of input`). Como en el ejemplo del capítulo, el error de sintaxis se detecta más allá del sitio donde hay que arreglarlo. Corrección: cerrar el paréntesis.
+3. **Línea 4, columna 0**. El archivo solo tiene tres líneas: la posición señalada es el final del archivo. (Si tu archivo no termina con un salto de línea, verás `3:12`, que es el mismo sitio.) Falta el paréntesis de cierre, y Lean siguió leyendo en su busca hasta quedarse sin texto (`unexpected end of input`). Como en el ejemplo del capítulo, el error de sintaxis se detecta más allá del sitio donde hay que arreglarlo. Corrección: cerrar el paréntesis.
 
 Las tres líneas corregidas:
 

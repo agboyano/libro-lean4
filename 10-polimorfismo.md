@@ -129,7 +129,7 @@ def compose {α β γ : Type} (f : α → β) (g : β → γ) : α → γ :=
 
 En `twice (· ++ "!") "hola"`, Lean deduce que `α` es `String`. En la llamada a `compose` deduce tres tipos: `α` es `String`, `β` es `Nat` y `γ` es `Nat`.
 
-> **Advertencia (una variable de tipo sin declarar).** Si usas un nombre de tipo que no existe, Lean 4.36.0 no protesta: lo toma por una variable de tipo y la añade él mismo como argumento implícito. Así, `def typo (n : Nta) : Nta := n` se acepta, y es una función genérica sobre un tipo cualquiera llamado `Nta`; el error por haber escrito mal `Nat` aparecerá más tarde y en otro sitio. Este libro declara siempre las variables de tipo, y te recomendamos lo mismo.
+> **Advertencia (una variable de tipo sin declarar).** Si en la cabecera de una definición usas un nombre de tipo que no existe, Lean 4.36.0 no protesta: lo toma por una variable de tipo y la añade él mismo como argumento implícito. Así, `def typo (n : Nta) : Nta := n` se acepta, y es una función genérica sobre un tipo cualquiera llamado `Nta`; el error por haber escrito mal `Nat` aparecerá más tarde y en otro sitio. Este libro declara siempre las variables de tipo, y te recomendamos lo mismo.
 
 ### Comparación con Python y TypeScript
 
@@ -444,7 +444,7 @@ def words : List String := ["sol", "luna", "mar"]
 -- [(1, "uno"), (2, "dos")] : List (Nat × String)
 ```
 
-`::` asocia a la derecha: `1 :: 2 :: []` es `1 :: (2 :: [])`. `[2, 3, 5, 7]` es azúcar para `2 :: 3 :: 5 :: 7 :: []`, o sea, para cuatro `cons` y un `nil`. La lista es una lista enlazada inmutable, como `MyList`: añadir un elemento por delante es inmediato y no modifica la lista original; llegar al elemento *n*-ésimo cuesta *n* pasos.
+`::` asocia a la derecha: `1 :: 2 :: []` es `1 :: (2 :: [])`. `[2, 3, 5, 7]` es otra manera de escribir `2 :: 3 :: 5 :: 7 :: []`, o sea, para cuatro `cons` y un `nil`. La lista es una lista enlazada inmutable, como `MyList`: añadir un elemento por delante es inmediato y no modifica la lista original; llegar al elemento *n*-ésimo cuesta *n* pasos.
 
 Las tres notaciones sirven también como patrones:
 
@@ -487,7 +487,7 @@ Casi todo lo que escribimos a mano para `MyList` en el capítulo 9 está ya hech
 
 El operador `++`, que conocías para las cadenas, concatena listas. `List.zip` empareja los elementos de dos listas hasta que se acaba la más corta. `List.range n` es la lista de los naturales menores que `n`. Y `l[i]?` es el elemento que ocupa la posición `i`, contando desde cero, envuelto en un `Option` porque la posición puede no existir.
 
-Todas se llaman con la notación de punto, porque sus nombres completos empiezan por `List.`: `primes.length` es `List.length primes`. Son funciones genéricas con el tipo de los elementos como argumento implícito:
+Las que reciben la lista como primer argumento se llaman con la notación de punto, porque sus nombres completos empiezan por `List.`: `primes.length` es `List.length primes`. Son funciones genéricas con el tipo de los elementos como argumento implícito:
 
 ```lean
 #check @List.length     -- @List.length : {α : Type u_1} → List α → Nat
@@ -624,7 +624,7 @@ Existe también `List.foldr`, que pliega desde la derecha. Con una operación qu
 #eval words.foldr (fun w acc => s!"({w} {acc})") "·"    -- "(sol (luna (mar ·)))"
 ```
 
-`foldr` sigue la forma de la propia lista, con `f` en el lugar de cada `::` y el valor inicial en el lugar de `[]`. No es recursiva de cola. Cuando el orden no importa, como en una suma, se usa `foldl`.
+`foldr` sigue la forma de la propia lista, con `f` en el lugar de cada `::` y el valor inicial en el lugar de `[]`. Tal como está definida no es recursiva de cola (al ejecutar, la biblioteca la sustituye por una versión que sí lo es; una `foldr` escrita a mano no tiene esa ayuda). Cuando el orden no importa, como en una suma, se usa `foldl`.
 
 ### Encadenar
 
@@ -743,7 +743,7 @@ const ghost: number = scores[7];
 console.log(ghost); // undefined
 ```
 
-Python lanza una excepción. TypeScript hace algo peor: `tsc --strict` acepta que `scores[7]` sea un `number`, y al ejecutar es `undefined`. Era una de las «pruebas de lo falso» del catálogo de la sección 4.6. Lean no tiene excepciones ni puede mentir sobre el tipo, y ofrece tres formas de acceso que se distinguen por lo que hacen con el índice malo.
+Python lanza una excepción. TypeScript hace algo peor: `tsc --strict` acepta que `scores[7]` sea un `number`, y al ejecutar es `undefined`. Era una de las «pruebas de lo falso» del catálogo de la sección 4.6. Lean no lanza aquí una excepción ni puede mentir sobre el tipo, y ofrece tres formas de acceso que se distinguen por lo que hacen con el índice malo.
 
 **`a[i]?` cambia el tipo.** El resultado es un `Option`, igual que con las listas:
 
@@ -761,9 +761,9 @@ Es la forma segura, y la que conviene por omisión.
 #eval scores[2]!    -- 4
 ```
 
-Si el índice no existe, el programa escribe un mensaje de error y sigue adelante con un valor de relleno. `#eval scores[7]!` muestra `Error: index out of bounds`, una traza de un centenar de líneas y, al final, el resultado: `0`. A esto se le llama un *pánico* (panic). No es una excepción, porque no se puede capturar ni interrumpe el cálculo, y para la lógica de Lean `scores[7]!` es sencillamente `0`. El signo de admiración es la otra convención de nombres de la biblioteca: una función que acaba en `!` puede entrar en pánico.
+Si el índice no existe, el programa escribe un mensaje de error y sigue adelante con un valor de relleno. `#eval scores[7]!` muestra `Error: index out of bounds`, una traza de un centenar de líneas y, al final, el resultado: `0`. A esto se le llama un *pánico* (panic). No es una excepción, porque no se puede capturar ni, salvo que se configure de otro modo, interrumpe el cálculo, y para la lógica de Lean `scores[7]!` es sencillamente `0`. El signo de admiración es la otra convención de nombres de la biblioteca: una función que acaba en `!` puede entrar en pánico.
 
-> **Advertencia (`a[i]!` necesita un valor de relleno).** Para devolver algo cuando el índice no existe, `a[i]!` necesita conocer algún valor del tipo de los elementos. Con `Nat`, `String` y los demás tipos concretos de este capítulo, Lean lo encuentra solo. En una función genérica no puede, y `def firstOf {α : Type} (a : Array α) : α := a[0]!` se rechaza con el mensaje `failed to synthesize instance of type class Inhabited α`. `Inhabited` es la capacidad de un tipo de aportar un valor por omisión; funciona con el mismo mecanismo que `BEq`, y la explica el capítulo 11. Hasta entonces, usa `a[i]!` solo con tipos concretos.
+> **Advertencia (`a[i]!` necesita un valor de relleno).** Para devolver algo cuando el índice no existe, `a[i]!` necesita conocer algún valor del tipo de los elementos. Con `Nat`, `String` y otros tipos de la biblioteca, Lean lo encuentra solo (no con los tipos que hemos declarado nosotros, como `MyList Nat`). En una función genérica no puede, y `def firstOf {α : Type} (a : Array α) : α := a[0]!` se rechaza con el mensaje `failed to synthesize instance of type class Inhabited α`. `Inhabited` es la capacidad de un tipo de aportar un valor por omisión; funciona con el mismo mecanismo que `BEq`, y la explica el capítulo 11. Hasta entonces, usa `a[i]!` solo con tipos concretos.
 
 **`a[i]` pide una demostración.** La forma sin signo devuelve el elemento, sin `Option` y sin comprobación al ejecutar. A cambio, Lean exige estar seguro, antes de ejecutar nada, de que el índice es válido:
 
@@ -957,7 +957,7 @@ end CurryHoward
 -- @CurryHoward.swap : {α β : Type} → α × β → β × α
 ```
 
-(El espacio de nombres evita choques con la biblioteca, que tiene sus propias versiones.) El cuerpo de `swap` es, letra por letra, la segunda línea del teorema de la sección 4.8: `fun p => ⟨p.2, p.1⟩`, el término $\lambda p.\, \langle \pi_2\, p, \pi_1\, p \rangle$ del capítulo 3. Allí era una demostración y aquí es un programa que Lean ejecuta. `orSwap` es la conmutatividad de la disyunción; `modusPonens`, la regla de ese nombre, que es la aplicación de una función; y `curry`, una mitad de la equivalencia entre $A \land B \to C$ y $A \to B \to C$. Con `compose`, de la sección 10.1, que es la transitividad de la implicación, son cinco de los ocho ejemplos con nombre de la Parte I.
+(El espacio de nombres mantiene juntas estas definiciones y las distingue de las versiones que la biblioteca tiene con otros prefijos.) El cuerpo de `swap` es, letra por letra, la segunda línea del teorema de la sección 4.8: `fun p => ⟨p.2, p.1⟩`, el término $\lambda p.\, \langle \pi_2\, p, \pi_1\, p \rangle$ del capítulo 3. Allí era una demostración y aquí es un programa que Lean ejecuta. `orSwap` es la conmutatividad de la disyunción; `modusPonens`, la regla de ese nombre, que es la aplicación de una función; y `curry`, una mitad de la equivalencia entre $A \land B \to C$ y $A \to B \to C$. Con `compose`, de la sección 10.1, que es la transitividad de la implicación, son cinco de los ocho ejemplos con nombre de la Parte I.
 
 ### Qué añaden las llaves
 

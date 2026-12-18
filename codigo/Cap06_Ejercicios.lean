@@ -22,8 +22,9 @@
 #check "3.14".length
 
 -- Ejercicio 6.6
--- Las tres líneas dan error; por eso están comentadas. Descoméntalas de una
--- en una.
+-- Las tres líneas dan error; por eso están comentadas. Cópialas a
+-- `Pruebas.lean`, como pide el enunciado: las posiciones de la solución se
+-- refieren a ese archivo.
 --
 -- #eval "Lean" ++ 4
 -- #eval "Lean".lenght

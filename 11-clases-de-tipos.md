@@ -534,7 +534,7 @@ La última clase de la lista tiene un método sin argumentos, como `OfNat`:
 
 `Inhabited α` tiene un solo campo, `default : α`: un valor cualquiera del tipo, elegido de una vez por todas. El nombre de la clase es el del capítulo 1: una instancia de `Inhabited α` es un habitante de `α`, guardado donde Lean pueda encontrarlo.
 
-Sirve para lo que el capítulo 10 dejó pendiente. El acceso `a[i]!` necesita un valor de relleno para cuando el índice no existe, y lo saca de aquí. Por eso funcionaba con los tipos concretos y fallaba en una función genérica, con el mensaje `failed to synthesize instance of type class Inhabited α`: era el corchete olvidado.
+Sirve para lo que el capítulo 10 dejó pendiente. El acceso `a[i]!` necesita un valor de relleno para cuando el índice no existe, y lo saca de aquí. Por eso funcionaba con `Nat` o `String` y fallaba en una función genérica, con el mensaje `failed to synthesize instance of type class Inhabited α`: era el corchete olvidado.
 
 ```lean
 instance : Inhabited Money where

@@ -70,3 +70,4 @@ try:
 except ZeroDivisionError as error:
     print(f"ZeroDivisionError: {error}")
     # ZeroDivisionError: integer division or modulo by zero
+    # (desde Python 3.14 el texto es «division by zero»)

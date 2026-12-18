@@ -122,7 +122,7 @@ def unitPoint : Point := ⟨1.0, 1.0⟩
 
 `Point.mk` recibe los valores de los campos en el orden en que se declararon. La notación con llaves, `{ x := 1.0, y := 2.0 }`, es una manera más legible de llamarlo, en la que los campos van con su nombre y en cualquier orden.
 
-La tercera manera es el *constructor anónimo* (anonymous constructor): los valores de los campos, en orden, entre los corchetes angulares `⟨` y `⟩`, que se escriben `\<` y `\>` en el editor. `⟨1.0, 1.0⟩` significa «aplica a estos argumentos el constructor del tipo que se espera aquí». En `unitPoint`, el tipo esperado lo da la anotación, y por tanto es `Point.mk 1.0 1.0`. Es la notación del par $\langle e_1, e_2 \rangle$ del capítulo 3, y no por casualidad: una estructura con dos campos es un tipo producto, y sus proyecciones son las $\pi_1$ y $\pi_2$ de entonces.
+La tercera manera es el *constructor anónimo* (anonymous constructor): los valores de los campos, en orden, entre los corchetes angulares `⟨` y `⟩`, que se escriben `\<` y `\>` en el editor. `⟨1.0, 1.0⟩` significa «aplica a estos argumentos el constructor del tipo que se espera aquí», y por eso solo sirve para tipos que tienen un único constructor, como las estructuras. En `unitPoint`, el tipo esperado lo da la anotación, y por tanto es `Point.mk 1.0 1.0`. Es la notación del par $\langle e_1, e_2 \rangle$ del capítulo 3, y no por casualidad: una estructura con dos campos es un tipo producto, y sus proyecciones son las $\pi_1$ y $\pi_2$ de entonces.
 
 > **Advertencia (`⟨…⟩` necesita saber qué tipo se espera).** El constructor anónimo no nombra ningún tipo, así que Lean tiene que deducirlo del contexto. Si no hay contexto, como en `#eval ⟨1.0, 2.0⟩`, no puede:
 >
@@ -372,7 +372,7 @@ Ya conocías un tipo inductivo sin saberlo:
 -- Bool.true : Bool
 ```
 
-`Bool` no es un tipo especial del lenguaje. Está declarado en la biblioteca, con `inductive`, como una enumeración de dos constructores, y `true` y `false` son los nombres cortos de `Bool.true` y `Bool.false`. Se puede examinar con `match`:
+`Bool` no es un tipo especial del lenguaje. Está declarado en la biblioteca, con `inductive`, como una enumeración de dos constructores, y `true` y `false` son los nombres cortos de `Bool.true` y `Bool.false`. Son una excepción a lo dicho sobre los nombres cortos: la biblioteca los deja al alcance sin prefijo y sin punto, cosa que no ocurre con los constructores de `Direction`. Se puede examinar con `match`:
 
 ```lean
 def negate (b : Bool) : Bool :=
@@ -428,7 +428,7 @@ function turnRight(d: Direction): Direction {
 }
 ```
 
-Los tres programas se parecen mucho. Hay una diferencia de fondo: en Python y en TypeScript los valores de la enumeración *son* otra cosa por debajo, números o cadenas, y esa representación se puede ver. En TypeScript, `"north"` es una cadena, con su `length` y sus métodos. En Lean, `Direction.north` no es un número ni un texto. Lo único que se puede hacer con él es compararlo con los constructores en un `match`.
+Los tres programas se parecen mucho. Hay una diferencia de fondo: en Python y en TypeScript los valores de la enumeración son, o llevan dentro, otra cosa, números o cadenas, y esa representación se puede ver. En TypeScript, `"north"` es una cadena, con su `length` y sus métodos. En Lean, `Direction.north` no es un número ni un texto. Lo que se hace con él es compararlo con los constructores en un `match`.
 
 ## 8.3 Tipos suma con datos
 
@@ -667,7 +667,7 @@ La segunda alternativa es *redundante*: el comodín de la primera ya coincide co
 >   | _ => false
 > ```
 >
-> Aquí `north` no es `Direction.north`, que fuera del espacio de nombres `Direction` no se puede escribir abreviado. Es una variable nueva, que coincide con todo, y la función respondería `true` a cualquier dirección. Lean lo detecta por partida doble: la segunda alternativa es redundante, y la primera recibe un aviso específico.
+> Aquí `north` no es `Direction.north`, que fuera del espacio de nombres `Direction` no se puede escribir abreviado. Es una variable nueva, que coincide con todo, y la función respondería `true` a cualquier dirección. Lean lo detecta por partida doble: la segunda alternativa es redundante, y la primera recibe un aviso específico. (En el mensaje, `x✝` es el nombre que Lean da a un valor al que el programa no ha puesto ninguno.)
 >
 > ```text
 > Pruebas.lean:11:4: error(lean.redundantMatchAlt): Redundant alternative: Any expression matching
@@ -906,7 +906,7 @@ El tipo recursivo más sencillo lo llevas usando dos capítulos:
 #eval Nat.succ (Nat.succ Nat.zero)    -- 2
 ```
 
-Un natural es el cero o el siguiente (successor) de otro natural. El literal `2` es una manera cómoda de escribir `Nat.succ (Nat.succ Nat.zero)`. Esto explica el mensaje de la sección anterior: tras los patrones `0`, `1` y `2`, los naturales que faltan son los de la forma «el siguiente del siguiente del siguiente de alguien», o sea, `Nat.succ (Nat.succ (Nat.succ _))`.
+Un natural es el cero o el siguiente (successor) de otro natural. El literal `2` denota el mismo valor que `Nat.succ (Nat.succ Nat.zero)`. Esto explica el mensaje de la sección anterior: tras los patrones `0`, `1` y `2`, los naturales que faltan son los de la forma «el siguiente del siguiente del siguiente de alguien», o sea, `Nat.succ (Nat.succ (Nat.succ _))`.
 
 Que `Nat` esté definido así no significa que Lean calcule contando palitos. Al ejecutar, los naturales se guardan como números binarios, y por eso `2 ^ 100` es instantáneo. La definición inductiva dice qué *son* los naturales; es la que usa `match`, y la que usaremos en la Parte V para demostrar propiedades por inducción.
 
@@ -936,7 +936,7 @@ type Tree =
   | { tag: "node"; left: Tree; value: number; right: Tree };
 ```
 
-La diferencia está en qué tipos recursivos se admiten. El capítulo 3 advertía de que Python y TypeScript aceptan cualquier tipo definido en función de sí mismo, incluidos los que permiten escribir la autoaplicación y, con ella, un programa que no termina. Lean es más estricto.
+La diferencia está en qué tipos recursivos se admiten. El capítulo 3 advertía de que Python y TypeScript aceptan tipos definidos en función de sí mismos que permiten escribir la autoaplicación y, con ella, un programa que no termina. Lean es más estricto.
 
 > **Para profundizar.** Lean rechaza los tipos recursivos en los que el tipo que se define aparece como *argumento* de una función dentro de un constructor:
 >
@@ -1102,7 +1102,7 @@ La función está completa: cubre todos los casos, porque no hay ninguno. En lug
 | Tipo con un constructor sin datos (`Unit`) | El constructor, que no pide nada | Nada que extraer | $\top$ |
 | Tipo sin constructores | No se puede | `nomatch`, sin alternativas | $\bot$ |
 
-La tabla es, fila a fila, la de construir y usar del capítulo 3. Lo que añade Lean es que no hay cuatro mecanismos, sino uno. Una `structure` es, en esencia, un `inductive` con un solo constructor al que Lean añade las proyecciones, y con `inductive` y `match` se obtienen el producto, la suma, el tipo unitario y el vacío. En la Parte III veremos que la conjunción y la disyunción de Lean están definidas exactamente así, con una estructura y un tipo inductivo de dos constructores, y que demostrar con ellas es construir valores y hacer `match`.
+La tabla es, fila a fila, la de construir y usar del capítulo 3. Lo que añade Lean es que no hay cuatro mecanismos, sino uno. Una `structure` es, en esencia, un `inductive` con un solo constructor al que Lean añade las proyecciones, y con `inductive` y `match` se obtienen el producto, la suma, el tipo unit y el vacío. En la Parte III veremos que la conjunción y la disyunción de Lean están definidas exactamente así, con una estructura y un tipo inductivo de dos constructores, y que demostrar con ellas es construir valores y hacer `match`.
 
 ## Ejercicios
 
