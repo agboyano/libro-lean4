@@ -1,6 +1,8 @@
 // Capítulo 5 — Lógica intuicionista y lógica clásica
 // Comprobar con:  tsc --strict --noEmit --target es2022 codigo/cap05.ts
 // Requiere TypeScript 5.x o posterior.
+// Para ejecutarlo, compílalo antes con tsc: `node cap05.ts` no admite
+// las propiedades declaradas en el constructor (`readonly value`).
 
 // Convierte el archivo en un módulo, para que sus nombres no choquen
 // con los de otros capítulos. No forma parte de los ejemplos.

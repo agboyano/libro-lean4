@@ -227,7 +227,7 @@ Dentro de cada caso hay que volver a extraer $A$ de la hipótesis (líneas 4 y 9
 
 Las líneas 1 a 4 son la derivación de $A \to \lnot\lnot A$ del ejercicio 2.5, metida dentro de un contexto mayor. En la línea 6, $\lnot\lnot\lnot A$ se lee como $\lnot\lnot A \to \bot$ y se le aporta la prueba de $\lnot\lnot A$ de la línea 4.
 
-Así que tres negaciones equivalen a una, aunque dos no equivalgan a ninguna.
+La implicación contraria, $\lnot A \to \lnot\lnot\lnot A$, es el apartado 2 del ejercicio 2.5 con $\lnot A$ en el lugar de $A$. Así que tres negaciones equivalen a una. Dos, en cambio, no equivalen a ninguna: $\lnot\lnot A \to A$ no es derivable, como demostrará el capítulo 5.
 
 ## Ejercicio 2.9
 

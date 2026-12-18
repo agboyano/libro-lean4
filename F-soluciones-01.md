@@ -129,7 +129,7 @@ function bothRight<A>(p: [A, A]): [A, A] {
 }
 ```
 
-No hay una quinta porque el resultado tiene dos componentes de tipo `A`, y los únicos valores de tipo `A` disponibles son `p[0]` y `p[1]`: como no se sabe nada de `A`, no se puede fabricar ni transformar ninguno. Dos opciones para la primera componente por dos para la segunda dan cuatro. El argumento es informal, como el de la unicidad de `swap` en el capítulo.
+No hay una quinta porque el resultado tiene dos componentes de tipo `A`, y los únicos valores de tipo `A` disponibles son `p[0]` y `p[1]`: como la función no puede inspeccionar los valores de tipo `A`, no se puede fabricar ni transformar ninguno. Dos opciones para la primera componente por dos para la segunda dan cuatro. El argumento es informal, como el de la unicidad de `swap` en el capítulo.
 
 ## Ejercicio 1.6
 
@@ -167,7 +167,7 @@ function converseCast<A, B>(f: (a: A) => B): (b: B) => A {
 }
 ```
 
-Las dos pasan el verificador en modo estricto. `cast(T, x)` y `x as any` le dicen al verificador que trate `x` como si fuera del tipo indicado, sin comprobar nada; al ejecutar no hacen nada en absoluto.
+Las dos pasan el verificador en modo estricto. `cast(T, x)` le dice al verificador que trate `x` como si fuera de tipo `T`, sin comprobar nada. `x as any` hace algo parecido en dos pasos: convierte `x` al tipo `any`, y un valor de tipo `any` se acepta donde se espere cualquier otro tipo. Al ejecutar no hacen nada en absoluto.
 
 Lo que se devuelve es la propia `f`, con otra etiqueta. Si alguien llama al resultado con un valor `b` de tipo `B`, se ejecuta `f(b)`: una función que esperaba un `A` recibe un `B`, y lo que devuelve, que es un `B`, queda etiquetado como `A`. Según lo que haga `f`, el programa fallará en ese momento con un error de ejecución, o seguirá adelante con un valor del tipo equivocado y fallará más tarde, lejos del origen del problema.
 

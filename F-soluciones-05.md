@@ -143,7 +143,7 @@ En `peirce_from_dne`, para usar el oráculo hay que probar $\lnot\lnot A$: se su
 
 Las líneas 1 a 6 son las mismas que en la derivación de $\lnot\lnot(A \lor \lnot A)$ de la sección 5.3. Allí la línea siguiente le daba el resultado a $k$ para obtener $\bot$; aquí se devuelve directamente, y es la ley de Peirce la que se encarga del resto.
 
-**3.** No usa `absurd`, es decir, no usa la regla ($\bot\text{E}$). Las demás conversiones necesitan en algún momento sacar un valor de una contradicción; esta solo construye. En particular, $\bot$ no desempeña en ella ningún papel especial: con cualquier fórmula $B$ en su lugar, el mismo término demuestra $A \lor (A \to B)$ a partir de la ley de Peirce.
+**3.** Usan `absurd` cuatro: `dne_from_em`, `peirce_from_em`, `dne_from_peirce` y `peirce_from_dne`. No lo usan, es decir, no usan la regla ($\bot\text{E}$), `em_from_dne` y `em_from_peirce`. Y, a diferencia de `em_from_dne`, cuyo oráculo lleva $\bot$ en el enunciado, en `em_from_peirce` $\bot$ no desempeña ningún papel especial: con cualquier fórmula $B$ en su lugar, el mismo término demuestra $A \lor (A \to B)$ a partir de la ley de Peirce.
 
 ## Ejercicio 5.5
 
@@ -205,7 +205,7 @@ function impliesToOr<A, B>(em: ExcludedMiddle<A>, f: (a: A) => B): Either<Not<A>
 - En la ley de De Morgan, la función recibe solo `not_and`, que sabe refutar un par. Para decidir entre «falla $A$» y «falla $B$» tendría que saber cuál de las dos falla, y `not_and` no lo dice: solo reacciona cuando le traen las dos pruebas juntas. Saber que no pueden darse ambas no indica cuál es la que no se da.
 - En la segunda, la función recibe `f`. Para contestar «$B$» necesitaría un `B`, y `f` solo lo da a cambio de un `A`, que no tenemos. Para contestar «$\lnot A$» necesitaría una refutación de `A`, y `f` no la proporciona. Tendría que saber si $A$ se cumple, que es justo lo que el oráculo aporta.
 
-**3.** No necesita oráculo. Término: $\lambda s.\, \lambda a.\, \mathsf{case}\ s\ \mathsf{of}\ \mathsf{in}_1\, n \Rightarrow \mathsf{absurd}\ (n\ a);\ \mathsf{in}_2\, b \Rightarrow b$. Es, con otro orden de argumentos, el silogismo disyuntivo de la sección 4.5. En la lógica intuicionista, «$\lnot A$ o $B$» es más fuerte que «$A$ implica $B$».
+**3.** No necesita oráculo. Término: $\lambda s.\, \lambda a.\, \mathsf{case}\ s\ \mathsf{of}\ \mathsf{in}_1\, n \Rightarrow \mathsf{absurd}\ (n\ a);\ \mathsf{in}_2\, b \Rightarrow b$. Tiene la misma forma que el silogismo disyuntivo de la sección 4.5, con los papeles cambiados: allí la disyunción traía la prueba y el otro argumento la refutación; aquí, al revés. En la lógica intuicionista, «$\lnot A$ o $B$» es más fuerte que «$A$ implica $B$».
 
 ## Ejercicio 5.6
 

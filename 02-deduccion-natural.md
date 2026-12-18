@@ -86,13 +86,15 @@ Primero, el lenguaje del que vamos a hablar.
 
 Usaremos las mayúsculas $A$, $B$, $C$ para referirnos a fórmulas *cualesquiera*, no necesariamente letras. Cuando escribamos una regla o una derivación con $A$ y $B$, valdrá para todas las fórmulas que se pongan en su lugar; es un *esquema*. La situación se parece a la de una función genérica del capítulo 1, que vale para cualquier elección de sus parámetros de tipo.
 
-Para ahorrar paréntesis seguimos las convenciones habituales. La negación liga más fuerte que todo lo demás; $\land$ y $\lor$ ligan más fuerte que $\to$; y la flecha asocia a la derecha. Así,
+Para ahorrar paréntesis seguimos las convenciones habituales. La negación (que no figura en la definición porque, como se anunció en 2.1, $\lnot A$ será una abreviatura; sección 2.5) liga más fuerte que todo lo demás; $\land$ y $\lor$ ligan más fuerte que $\to$; y la flecha asocia a la derecha. Así,
 
 $$A \land B \to B \land A \quad\text{significa}\quad (A \land B) \to (B \land A),$$
 
 $$A \to B \to C \quad\text{significa}\quad A \to (B \to C).$$
 
 Cuando se mezclen $\land$ y $\lor$ pondremos siempre los paréntesis.
+
+La *conectiva principal* de una fórmula es la última que se aplica al construirla: la de $A \land B \to B \land A$ es la flecha. En una implicación $A \to B$, $A$ es el *antecedente* y $B$ el *consecuente*.
 
 ### Cómo se lee una regla de inferencia
 
@@ -210,7 +212,7 @@ Los árboles muestran bien la estructura, pero crecen a lo ancho enseguida. Usar
 | 4 | $A \to B \vdash A \to B$ | $\to\text{I}$, de 3 |
 | 5 | $\vdash (A \to B) \to A \to B$ | $\to\text{I}$, de 4 |
 
-Cada línea de la lista es un nudo del árbol. Para comprobar la lista se comprueba cada línea por separado: que la regla citada, con las líneas citadas como premisas, da exactamente ese juicio. Es un trabajo que no requiere ingenio, y eso es lo que se buscaba.
+Cada línea de la lista es un nodo del árbol. Para comprobar la lista se comprueba cada línea por separado: que la regla citada, con las líneas citadas como premisas, da exactamente ese juicio. Es un trabajo que no requiere ingenio, y eso es lo que se buscaba.
 
 Hay un detalle curioso en esta derivación. La línea 4, $A \to B \vdash A \to B$, se podía haber justificado directamente con (Hip), sin las líneas 1 a 3. Saldría una derivación distinta, más corta, de la misma fórmula. Un mismo juicio puede tener varias derivaciones, como una firma podía tener varios habitantes en la sección 1.4.
 
@@ -384,7 +386,7 @@ Y la misma derivación en lista:
 | 4 | $A \land B \vdash B \land A$ | $\land\text{I}$, de 2 y 3 |
 | 5 | $\vdash A \land B \to B \land A$ | $\to\text{I}$, de 4 |
 
-Vuelve un momento a la sección 1.3, donde leímos en voz alta el cuerpo de la función `swap`: «supongamos que tengo una justificación de $A$ y $B$; de ella saco una de $A$ y una de $B$; con ellas, en el otro orden, formo una justificación de $B$ y $A$». Son las líneas 1 a 5, en el mismo orden. De momento es solo una observación, que el capítulo 4 convertirá en un enunciado preciso.
+Vuelve un momento a la sección 1.3, donde leímos en voz alta el cuerpo de la función `swap`: «supongamos que tengo una justificación de $A$ y $B$; de ella saco una de $A$ y una de $B$; con ellas, en el otro orden, formo una justificación de $B$ y $A$». Son las líneas 1 a 4, casi en el mismo orden; la línea 5 es el «supongamos» del principio, ya descargado. De momento es solo una observación, que el capítulo 4 convertirá en un enunciado preciso.
 
 ### `or_swap`
 
@@ -492,7 +494,7 @@ La tabla BHK deja ver por qué. Una prueba de $A \lor \lnot A$ debe ser una prue
 Eso es una explicación, no una demostración: que una búsqueda fracase no prueba que no haya derivación. La sección 2.7 da el argumento completo, y el [capítulo 5](05-intuicionista-y-clasica.md) estudia con calma qué significa y qué consecuencias tiene. Tres precisiones mientras tanto:
 
 - Lo que no existe es una derivación *esquemática*, válida para toda $A$. Para fórmulas concretas puede haberla: $\top \lor \lnot\top$ se deriva con ($\top\text{I}$) y ($\lor\text{I}_1$).
-- Que $A \lor \lnot A$ no sea demostrable no significa que sea refutable. Tampoco $\lnot(A \lor \lnot A)$ es demostrable. El sistema, sencillamente, no se pronuncia.
+- Que $A \lor \lnot A$ no sea demostrable no significa que sea refutable. Tampoco $\lnot(A \lor \lnot A)$ es demostrable: no es una tautología, y la proposición de corrección la descarta. El sistema no afirma el tercero excluido, pero tampoco lo niega (la sección 5.3 mostrará que incluso demuestra $\lnot\lnot(A \lor \lnot A)$).
 - Esta es la diferencia entre la lógica de las once reglas, la intuicionista, y la de las tablas de verdad, que se llama *clásica*. La lógica clásica se obtiene añadiendo el tercero excluido como regla adicional. La que corresponde a los programas, como verás en el capítulo 4, es la que no lo tiene.
 
 ## 2.7 Rodeos
@@ -520,11 +522,11 @@ Hay un tipo de rodeo por cada conectiva que tiene las dos clases de reglas, y ca
 - **Disyunción.** ($\lor\text{I}_1$) seguida de ($\lor\text{E}$): se ha probado $A \lor B$ a partir de $A$ y a continuación se razona por casos. Ya se sabe qué caso se da, así que se conserva solo la rama del caso $A$, alimentada con la prueba de $A$ que se tenía, y se descarta la otra. Con ($\lor\text{I}_2$), al revés.
 - **Implicación.** ($\to\text{I}$) seguida de ($\to\text{E}$): se ha probado $A \to B$ suponiendo $A$, y acto seguido se usa con una prueba de $A$. Se puede ir directamente a $B$, poniendo la prueba de $A$ en cada lugar donde se usaba la suposición.
 
-El tercer caso es el más importante y descansa en una propiedad general:
+El tercer caso es el más importante. Descansa, como el segundo, en una propiedad general:
 
 > **Proposición (Sustitución).** Si $\Gamma, A \vdash B$ y $\Gamma \vdash A$ son derivables, entonces $\Gamma \vdash B$ es derivable.
 
-La idea de la demostración es una operación de cortar y pegar. En la derivación de $\Gamma, A \vdash B$ se borra $A$ de todos los contextos. Las barras siguen siendo correctas salvo los usos de (Hip) que concluían $A$, que se han quedado sin justificación; en cada uno se injerta la derivación de $\Gamma \vdash A$, con las hipótesis de más que haga falta, cosa que el debilitamiento permite.
+La idea de la demostración es una operación de cortar y pegar. Si $A$ ya está en $\Gamma$ no hay nada que hacer. Si no, en la derivación de $\Gamma, A \vdash B$ se borra $A$ de todos los contextos, salvo en las partes que quedan por encima de una regla que descarga precisamente $A$, que se dejan como están. Las barras siguen siendo correctas salvo los usos de (Hip) que concluían $A$, que se han quedado sin justificación; en cada uno se injerta la derivación de $\Gamma \vdash A$, con las hipótesis de más que haga falta, cosa que el debilitamiento permite.
 
 ### Un ejemplo completo
 
@@ -571,11 +573,11 @@ Observa lo que ha pasado, porque volverá. Usar un resultado general ya demostra
 
 > **Teorema (Normalización; enunciado sin demostración).** Toda derivación de un juicio $\Gamma \vdash A$ se puede transformar, eliminando rodeos uno tras otro, en una derivación del mismo juicio que no contiene ninguno.
 
-Lo demostró Dag Prawitz en 1965. No es evidente, precisamente porque eliminar un rodeo puede crear otros; lo que hay que probar es que el proceso se acaba. No lo demostraremos, pero sí vamos a usarlo, porque las derivaciones sin rodeos tienen una forma muy rígida.
+Lo demostró, en una forma algo más fuerte, Dag Prawitz en 1965. No es evidente, precisamente porque eliminar un rodeo puede crear otros; lo que hay que probar es que, eligiendo bien cuál se elimina en cada paso, el proceso se acaba. No lo demostraremos, pero sí vamos a usarlo, porque las derivaciones sin rodeos tienen una forma muy rígida.
 
 > **Proposición.** Una derivación sin rodeos de un juicio con el contexto vacío, $\vdash A$, termina en una regla de introducción.
 
-*Demostración.* La última regla no puede ser (Hip), porque el contexto está vacío. Supongamos que fuera una eliminación. Su premisa principal tiene el mismo contexto que la conclusión, es decir, vacío (compruébalo en la tabla de reglas), así que es a su vez un juicio sin hipótesis con una derivación sin rodeos. ¿En qué regla termina esa derivación? No en (Hip). No en una introducción, porque sería una introducción seguida de la eliminación de la misma conectiva: un rodeo. Luego termina en otra eliminación, y el mismo razonamiento se aplica a su premisa principal, y a la de esta, subiendo por el árbol sin encontrar nunca una hoja. Pero una derivación es finita. Contradicción. ∎
+*Demostración.* La última regla no puede ser (Hip), porque el contexto está vacío. Supongamos que fuera una eliminación. Su premisa principal tiene el mismo contexto que la conclusión, es decir, vacío (compruébalo en la tabla de reglas), así que es a su vez un juicio sin hipótesis con una derivación sin rodeos. ¿En qué regla termina esa derivación? No en (Hip). No en una introducción: la premisa principal tiene como conectiva principal la que se elimina, así que la introducción sería la de esa misma conectiva, y tendríamos un rodeo (si la conectiva es $\bot$, no hay introducción posible). Luego termina en otra eliminación, y el mismo razonamiento se aplica a su premisa principal, y a la de esta, subiendo por el árbol sin encontrar nunca una hoja. Pero una derivación es finita. Contradicción. ∎ (El cuadrado marca el final de una demostración.)
 
 (La demostración prueba que cierta derivación *no existe* llegando a una contradicción, lo cual es el primer razonamiento de la advertencia de la sección 2.5, el legítimo.)
 

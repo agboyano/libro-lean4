@@ -97,7 +97,7 @@ Los nombres `modus_ponens`, `swap`, `compose` y los demás de la sección 2.6 er
 
 *Idea de la demostración.* Las partes 1 y 2 se prueban recorriendo la derivación desde las hojas: cada barra es un uso de una de las once reglas, y la tabla anterior dice en qué regla del otro sistema se convierte. No hay nada más que comprobar, y por eso el trabajo de este capítulo estaba casi hecho al terminar el anterior; el ejercicio 4.9 te pide escribir dos casos. La parte 3 es el contenido de la sección 4.3. ∎
 
-En particular, con el contexto vacío: **una fórmula es demostrable si y solo si, leída como tipo, está habitada**. Este es el enunciado preciso que el capítulo 1 anunció como «el tipo está habitado, el enunciado tiene demostración», y se resume en tres lemas que oirás a menudo: *las proposiciones son tipos*, *las pruebas son programas* y *normalizar una prueba es evaluar un programa*.
+En particular, con el contexto vacío: **una fórmula es demostrable si y solo si, leída como tipo, está habitada**. Este es el enunciado preciso que el capítulo 1 anunció como «el tipo está habitado, el enunciado tiene demostración», y se resume en tres consignas que oirás a menudo: *las proposiciones son tipos*, *las pruebas son programas* y *normalizar una prueba es evaluar un programa*.
 
 Conviene dejar claro el alcance del resultado. Es un teorema sobre dos sistemas formales concretos, el de las once reglas del capítulo 2 y el de las once del capítulo 3. No dice nada de Python ni de TypeScript, que no son ninguno de los dos; no dice nada de la lógica de las tablas de verdad, que tiene una regla más; y no alcanza a enunciados con «para todo» o «existe». De esas tres fronteras se ocupan, por orden, la sección 4.6, el [capítulo 5](05-intuicionista-y-clasica.md) y la sección 4.2.
 
@@ -105,7 +105,7 @@ Conviene dejar claro el alcance del resultado. Es un teorema sobre dos sistemas 
 
 El borrado tira información, y hay que saber cuál. En la sección 3.4 vimos dos términos distintos del mismo tipo, $\lambda x.\, \lambda y.\, x$ y $\lambda x.\, \lambda y.\, y$, de tipo $A \to A \to A$. Al borrar sus derivaciones, los contextos $x : A,\ y : A$ se convierten en $A, A$, que para el capítulo 2 es el contexto $A$, y las dos derivaciones se confunden en una: suponer $A$, suponer $A$ otra vez y concluir $A$ «por hipótesis», sin decir cuál de las dos.
 
-La lógica del capítulo 2 no distingue las dos pruebas porque le interesa *si* una fórmula es demostrable. A un programa le importa *cuál* es la demostración: `pick_left` y `pick_right` devuelven cosas distintas. Así que, dicho con toda exactitud, los términos corresponden a las derivaciones en las que cada hipótesis lleva una etiqueta y cada uso de (Hip) dice qué etiqueta usa. Poner esas etiquetas es justo lo que hace la parte 2 del teorema al «elegir variables distintas». El cálculo lambda es la deducción natural con las hipótesis numeradas.
+La lógica del capítulo 2 no distingue las dos pruebas porque le interesa *si* una fórmula es demostrable. A un programa le importa *cuál* es la demostración: `pick_left` y `pick_right` devuelven cosas distintas. Así que, dicho con toda exactitud, los términos corresponden a las derivaciones en las que cada hipótesis lleva una etiqueta y cada uso de (Hip) dice qué etiqueta usa. Lo mismo vale para la parte 3: el paso de reducción sustituye solo los usos de la hipótesis etiquetada con la variable ligada, no los de otra hipótesis que tenga la misma fórmula. Poner esas etiquetas es justo lo que hace la parte 2 del teorema al «elegir variables distintas». El cálculo lambda es la deducción natural con las hipótesis numeradas.
 
 > **Para profundizar.** Tampoco el término lo guarda todo. En $(\lambda x.\, y)\ (\lambda z.\, z)$, con $y : B$, el argumento puede tener tipo $C \to C$ para cualquier $C$, y el término no dice cuál: varias derivaciones de tipado comparten término. Se evita anotando el tipo del parámetro en cada abstracción, $\lambda x : A.\, e$, como hacen Python, TypeScript y Lean cuando se les pide. La biyección exacta es entre derivaciones lógicas con hipótesis etiquetadas y derivaciones de tipado; para todo lo que sigue basta con el teorema tal como está enunciado.
 
@@ -130,23 +130,23 @@ Esta es la tabla que el capítulo 1 dejó a medias, completa. Cada fila tiene un
 | 1 | implicación $A \to B$; probarla es ($\to\text{I}$) | tipo función; abstracción $\lambda x.\, e$ | `Callable[[A], B]` | `(a: A) => B` | `identity`: $\lambda x.\, x$ prueba $A \to A$ |
 | 2 | modus ponens ($\to\text{E}$) | aplicación $e_1\ e_2$ | `f(a)` | `f(a)` | `modus_ponens` |
 | 3 | conjunción $A \land B$; eliminarla es proyectar | producto $A \times B$; par y proyecciones | `tuple[A, B]`, `p[0]`, `p[1]` | `[A, B]`, `p[0]`, `p[1]` | `swap` |
-| 4 | disyunción $A \lor B$; eliminarla es razonar por casos | suma $A + B$; inyecciones y análisis por casos | `Left[A]`, `Right[B]`, `match` | unión discriminada, `switch` | `or_swap` |
+| 4 | disyunción $A \lor B$; eliminarla es razonar por casos | suma $A + B$; inyecciones y análisis por casos | `Left[A]`, `Right[B]`, `match` | objetos con campo `tag`, `switch` | `or_swap` |
 | 5 | verdadero $\top$ | unit $\mathbf{1}$, con el único valor $\langle\rangle$ | `None` | `null` | `trivial`: $\langle\rangle$ prueba $\top$ |
 | 6 | falso $\bot$, sin regla de introducción | vacío $\mathbf{0}$, sin término de construcción | `Never` | `never` | `x: Never = 0` no pasa el verificador (sección 1.2) |
 | 7 | ex falso quodlibet ($\bot\text{E}$) | función desde el vacío, $\mathsf{absurd}$ | `absurd` | `absurd` | `absurd`: $\lambda x.\, \mathsf{absurd}\ x$ prueba $\bot \to A$ |
 | 8 | negación $\lnot A$ | tipo función $A \to \mathbf{0}$ | `Callable[[A], Never]` | `(a: A) => never` | `contrapositive` |
 | 9 | $(A \land B \to C) \leftrightarrow (A \to B \to C)$ | currificación: $A \times B \to C$ y $A \to B \to C$ se convierten uno en otro | `curry`, `uncurry` | `curry`, `uncurry` | `curry`, `uncurry` |
 | 10 | transitividad de la implicación | composición de funciones | `compose` | `compose` | `compose` |
-| 11 | $\forall x \in D.\ P(x)$ | tipo función dependiente, $\Pi$ | no se puede expresar | no se puede expresar | informal, más abajo |
-| 12 | $\exists x \in D.\ P(x)$ | par dependiente, $\Sigma$ | no se puede expresar | no se puede expresar | informal, más abajo |
+| 11 | $\forall x \in D.\ P(x)$ | tipo función dependiente, $\Pi$ | no se puede expresar en general | no se puede expresar en general | informal, más abajo |
+| 12 | $\exists x \in D.\ P(x)$ | par dependiente, $\Sigma$ | no se puede expresar en general | no se puede expresar en general | informal, más abajo |
 
-Las filas no son todas de la misma clase, y es mejor decirlo. Las filas 1 a 8 son el teorema de la sección 4.1 leído conectiva por conectiva: la 1, la 3, la 4, la 5 y la 6 dicen qué tipo es cada fórmula; la 2 y la 7 emparejan una regla con una forma de término; la 8 no añade nada, porque $\lnot A$ era ya una abreviatura de $A \to \bot$. Las filas 9 y 10 son consecuencias: dos teoremas de la lógica cuyos términos de prueba resultan ser dos programas conocidos de cualquier programador funcional. En la fila 9 los programas dicen incluso algo más que la lógica: `curry` y `uncurry` no solo existen, sino que deshacen uno lo que hace el otro. Las columnas de Python y TypeScript son, en todas las filas, ilustraciones, con las reservas de la sección 4.6.
+Las filas no son todas de la misma clase, y es mejor decirlo. Las filas 1 a 8 son el teorema de la sección 4.1 leído conectiva por conectiva: la 1, la 3, la 4, la 5 y la 6 dicen qué tipo es cada fórmula; la 2 y la 7 emparejan una regla con una forma de término; la 8 no añade nada, porque $\lnot A$ era ya una abreviatura de $A \to \bot$. Las filas 9 y 10 son consecuencias: dos teoremas de la lógica cuyos términos de prueba resultan ser dos programas conocidos de cualquier programador funcional. En la fila 9 los programas dicen incluso algo más que la lógica: `curry` y `uncurry` no solo existen, sino que deshacen uno lo que hace el otro: `uncurry(curry(f))` se comporta como `f` con cualquier argumento. Las columnas de Python y TypeScript son, en todas las filas, ilustraciones, con las reservas de la sección 4.6.
 
 Las filas 11 y 12 quedan fuera de los dos sistemas de la Parte I y merecen explicación aparte.
 
 ### Para todo y existe
 
-La lógica proposicional no puede decir «todo número natural $n$ cumple $n + 0 = n$». Hacen falta los *cuantificadores*: $\forall$, «para todo», y $\exists$, «existe». La interpretación BHK de la sección 2.1 tiene una fila para cada uno:
+La lógica proposicional no puede decir «todo número natural $n$ cumple $n + 0 = n$». Hacen falta los *cuantificadores*: $\forall$, «para todo», y $\exists$, «existe». La interpretación BHK, de la que la sección 2.1 dio las filas proposicionales, tiene además una fila para cada uno:
 
 | Fórmula | Qué cuenta como prueba |
 |---|---|
@@ -159,13 +159,13 @@ La primera se parece a la fila de la implicación, y la segunda, a la de la conj
 
 **Existe.** Una prueba de $\exists n \in \mathbb{N}.\ n \cdot n = 49$ es un par: el testigo, 7, y una prueba de $7 \cdot 7 = 49$. La proposición que debe probar la segunda componente menciona la primera: con el testigo 6 haría falta una prueba de $6 \cdot 6 = 49$, que no existe. **El tipo de la segunda componente depende del valor de la primera.** Es un *par dependiente* (dependent pair), y su tipo se escribe con sigma mayúscula, $\Sigma$. Sin dependencia queda el producto $A \times B$: la conjunción es el caso particular.
 
-Por qué no hay ejemplo de código: en Python y en TypeScript el tipo de retorno de una función no puede mencionar el *valor* de su argumento, ni el tipo de una componente de una tupla, el valor de otra. No hay forma de escribir la anotación «devuelve una prueba de que *este* `n` cumple `n + 0 == n`», entre otras cosas porque `n + 0 == n` no es un tipo. Un lenguaje en el que los tipos pueden mencionar valores tiene *tipos dependientes* (dependent types). Lean los tiene, y los capítulos 16 y 17 desarrollan estas dos filas con todo detalle.
+Por qué no hay ejemplo de código: en Python y en TypeScript el tipo de retorno de una función no puede mencionar el *valor* de su argumento, salvo en casos muy limitados (los tipos literales, que solo alcanzan a valores escritos tal cual en el código), ni el tipo de una componente de una tupla, el valor de otra. No hay forma de escribir la anotación «devuelve una prueba de que *este* `n` cumple `n + 0 == n`», entre otras cosas porque `n + 0 == n` no es un tipo. Un lenguaje en el que los tipos pueden mencionar valores tiene *tipos dependientes* (dependent types). Lean los tiene, y los capítulos 16 y 17 desarrollan estas dos filas con todo detalle.
 
 > **Advertencia (los genéricos no son este «para todo»).** `def swap[A, B]` se lee «para cualesquiera `A` y `B`», y es una cuantificación, pero sobre *tipos*, o sea, sobre proposiciones. Es la que hace que una derivación con letras $A$ y $B$ sea un esquema (sección 2.2). El $\forall$ de la fila 11 cuantifica sobre *valores*: números, listas, programas. Con genéricos se puede enunciar «para toda proposición $A$, $A \to A$»; no se puede enunciar «para todo número $n$, $n + 0 = n$».
 
 ## 4.3 Normalización = evaluación
 
-Falta la parte 3 del teorema, la que justifica el tercer lema. La sección 2.7 simplificó una derivación en tres etapas y prometió que este capítulo retomaría el ejemplo. La sección 3.5 redujo un término en tres pasos. Son el mismo cálculo.
+Falta la parte 3 del teorema, la que justifica la tercera consigna. La sección 2.7 simplificó una derivación en tres etapas y prometió que este capítulo retomaría el ejemplo. La sección 3.5 redujo un término en tres pasos. Son el mismo cálculo.
 
 ### El ejemplo de 2.7, anotado
 
@@ -213,7 +213,7 @@ El primer paso es el rodeo de implicación; el segundo y el tercero, los dos de 
 Dos detalles del ejemplo que valen en general:
 
 - La hipótesis $A \land B$ se usaba dos veces (la línea 1 se cita en la 2 y en la 3), y por eso la variable $p$ aparece dos veces en el cuerpo y la sustitución copia el argumento. En la lista de seis líneas no se nota, porque la línea 3 se cita dos veces; en el árbol, y en el término, la derivación de $A \land B$ está escrita dos veces. Por eso simplificar una demostración puede hacerla más larga antes de acortarla.
-- Aplicar un lema a un caso concreto es llamar a una función. Desplegar el lema dentro del caso y simplificar es ejecutar la llamada.
+- Aplicar un resultado general a un caso concreto es llamar a una función. Desplegar ese resultado dentro del caso y simplificar es ejecutar la llamada.
 
 ### El diccionario de nociones
 
@@ -236,7 +236,7 @@ La tabla de la sección 4.2 emparejaba conectivas con tipos. Esta empareja los c
 | consistencia: $\vdash \bot$ no es derivable (2.7) | el tipo $\mathbf{0}$ no tiene habitantes (3.6) |
 | propiedad de la disyunción (ejercicio 2.9) | un programa cerrado de tipo suma se reduce a una inyección (3.6) |
 
-Las cinco últimas filas emparejan teoremas, y eso tiene una consecuencia práctica: no eran diez resultados, sino cinco, vistos desde dos lados. Por ejemplo, el teorema de normalización de Prawitz, que el capítulo 2 enunció sin demostrar, se sigue de la normalización fuerte del capítulo 3: se anota la derivación, se reduce el término hasta que no queden redex, cosa que ocurre en un número finito de pasos, y se borra. Y la demostración de formas canónicas que el ejercicio 3.9 te hizo escribir «siguiendo paso a paso» la de la sección 2.7 la seguía paso a paso porque era la misma.
+La fila de la sustitución y las cuatro últimas emparejan resultados, y eso tiene una consecuencia práctica: no eran diez, sino cinco, vistos desde dos lados (con un matiz en la normalización: el capítulo 3 afirma algo más fuerte, y lo del capítulo 2 se sigue de ello). El teorema de normalización de Prawitz, que el capítulo 2 enunció sin demostrar, se sigue de la normalización fuerte del capítulo 3: se anota la derivación, se reduce el término hasta que no queden redex, cosa que ocurre en un número finito de pasos, y se borra. Y la demostración de formas canónicas que el ejercicio 3.9 te hizo escribir siguiendo «paso a paso» la de la sección 2.7 la seguía paso a paso porque era la misma.
 
 Hay también una fila que explica una decisión del capítulo 3. Un intérprete de Python no reduce nunca dentro del cuerpo de una función que nadie ha llamado. Pero una derivación de $\vdash A \to B$ puede tener rodeos por encima de su última regla, que es un ($\to\text{I}$); en el término, redex dentro de una abstracción. Para dejar una demostración sin rodeos hay que poder reducir ahí. Por eso el cálculo permite reducir cualquier redex, esté donde esté: era, como dijo la sección 3.3, lo flexible que este capítulo necesitaba.
 
@@ -244,7 +244,7 @@ Hay también una fila que explica una decisión del capítulo 3. Un intérprete 
 
 ## 4.4 Los ejemplos en Python y TypeScript: implicación y conjunción
 
-Volvemos a los lenguajes del capítulo 1, ahora sabiendo qué buscamos: cada ejemplo con nombre de la sección 2.6 es una derivación, tiene un término de prueba, y ese término se puede transcribir a Python y a TypeScript. Todo el código de esta sección y de la siguiente respeta el pacto de no hacer trampas, y se ha comprobado con las mismas versiones que en el capítulo 1: Python 3.13 (basta la sintaxis de 3.12), mypy 2.3.1 y pyright 1.1.414 en modo estricto, y TypeScript 6.0.2 con `--strict` (vale la versión 5). Está en `codigo/cap04.py` y `codigo/cap04.ts`.
+Volvemos a los lenguajes del capítulo 1, ahora sabiendo qué buscamos: cada ejemplo con nombre de la sección 2.6 es una derivación, tiene un término de prueba, y ese término se puede transcribir a Python y a TypeScript. Todo el código de esta sección y de la siguiente respeta el pacto de no hacer trampas, y se ha comprobado con las mismas versiones que en el capítulo 1: Python 3.13 (basta la sintaxis de 3.12), mypy 2.3.1 en modo estricto, pyright 1.1.414, y TypeScript 6.0.2 con `--strict` (vale la versión 5). Está en `codigo/cap04.py` y `codigo/cap04.ts`.
 
 Un convenio antes de empezar. En el capítulo 1 leímos los parámetros de una función unidos por «y». Desde la sección 2.6 sabemos que da igual leerlos como hipótesis sucesivas: `def f(x: A, y: B) -> C` se puede leer $A \land B \to C$ o $A \to B \to C$, porque `curry` y `uncurry` pasan de una forma a otra. Usaremos la segunda lectura, que es la de las derivaciones del capítulo 2.
 
@@ -434,7 +434,7 @@ function orSwapUntagged<A, B>(s: A | B): B | A {
 }
 ```
 
-Los verificadores lo aceptan porque `A | B` y `B | A` son el mismo tipo. Pero la derivación de `or_swap` en la sección 2.6 tenía siete líneas y un razonamiento por casos; aquí no hay casos. Y no puede haberlos: con `A` y `B` desconocidos, la función no tiene forma de averiguar si `s` es un `A` o un `B`. La unión sin etiqueta dice «es una de las dos cosas», que es la disyunción de las tablas de verdad. La suma dice «es esta, y aquí la tienes», que es la de las pruebas.
+Los verificadores lo aceptan porque `A | B` y `B | A` son el mismo tipo. Pero la derivación de `or_swap` en la sección 2.6 tenía siete líneas y un razonamiento por casos; aquí no hay casos. Y no puede haberlos: con `A` y `B` desconocidos, la función no tiene forma de averiguar si `s` es un `A` o un `B`. La unión sin etiqueta dice «es una de las dos cosas», y en eso se parece a la disyunción de las tablas de verdad, que tampoco dice cuál. La suma dice «es esta, y aquí la tienes», que es la de las pruebas.
 
 > **Advertencia (`A | B` no es $A \lor B$).** La unión de tipos de Python y TypeScript es un modelo imperfecto de la disyunción: pierde el lado cuando los dos tipos coinciden o se solapan, y no permite el análisis por casos sobre tipos genéricos. Para leer un tipo como una disyunción hace falta la etiqueta.
 
@@ -461,7 +461,7 @@ def absurd[A](x: Never) -> A:
 error: A function returning TypeVar should receive at least one argument containing the same TypeVar  [type-var]
 ```
 
-Es la regla práctica que la sección 1.4 encontró con `impossible`: mypy desconfía de toda función que promete devolver un `A` sin haber recibido nada que mencione `A`. Aquí la sospecha es injusta, porque `absurd` es la única función con esa forma que es legítima, pero el verificador no hace excepciones. La formulación que sí pasa mypy y pyright en modo estricto es esta:
+Es la regla práctica que la sección 1.4 encontró con `impossible`: mypy desconfía de toda función que promete devolver un `A` sin haber recibido nada que mencione `A`. Aquí la sospecha es injusta, porque `absurd` es la única función con esa forma que es legítima, pero el verificador no hace excepciones. La formulación que sí pasa `mypy --strict` y pyright es esta:
 
 ```python
 def absurd(x: Never) -> Never:
@@ -567,7 +567,7 @@ function contrapositive<A, B>(f: (a: A) => B, notB: Not<B>): Not<A> {
 }
 ```
 
-El verificador instancia el parámetro `C` de `compose` con el tipo vacío, y no hay más que hacer. Desplegando `compose`, el resultado es la función que a cada `a` le asigna `not_b(f(a))`: de un `A` se obtiene un `B` con `f`, y de ese `B`, el imposible.
+El verificador elige el tipo vacío para el parámetro `C` de `compose`, y no hay más que hacer. Desplegando `compose`, el resultado es la función que a cada `a` le asigna `not_b(f(a))`: de un `A` se obtiene un `B` con `f`, y de ese `B`, el imposible.
 
 ### Un ejemplo completo: el silogismo disyuntivo
 
@@ -667,7 +667,7 @@ La sección 2.7 dio la definición para la deducción natural; esta la extiende 
 
 *Demostración.* Si un programa cerrado tuviera el tipo vacío, su evaluación terminaría, por ser el lenguaje total, en un valor del tipo vacío. No hay ninguno. ∎
 
-La totalidad es, pues, lo que convierte «pasa el verificador» en «hay un valor». Releída ahora, la proposición de la sección 1.4 pedía una función que «termina y devuelve un resultado, sin usar ninguno de los recursos de la sección 1.5»: pedía una función total. Con funciones totales transcritas del cálculo, el corolario de la sección 4.1 la demuestra. Sin totalidad no hay nada que demostrar, como vamos a ver.
+La totalidad es, pues, lo que convierte «pasa el verificador» en «hay un valor». Releída ahora, la proposición de la sección 1.4 pedía una función que «termina y devuelve un resultado», sin usar ninguna de las vías de escape de la sección 1.5: pedía una función total. Con funciones totales transcritas del cálculo, el corolario de la sección 4.1 la demuestra. Sin totalidad no hay nada que demostrar, como vamos a ver.
 
 ### Un catálogo de pruebas de lo falso
 
@@ -723,7 +723,7 @@ Una por una, con la exigencia que incumple:
 | excepciones | `raise` | `throw` | no termina en un valor |
 | tipo comodín | `Any` | `any` | el valor no es del tipo anunciado |
 | conversión forzada | `cast` | `as` | el valor no es del tipo anunciado |
-| valores nulos | `None` (ver abajo) | `undefined`, `null` | el valor no es del tipo anunciado |
+| valores nulos | no en modo estricto (ver abajo) | `undefined` al indexar un array | el valor no es del tipo anunciado |
 | silenciar al verificador | `# type: ignore` | `// @ts-ignore` | no se comprueba nada |
 
 **Recursión y excepciones** son las trampas de la sección 1.5, aplicadas ahora directamente a $\bot$. Una función sin argumentos de tipo `Never` es una prueba de lo falso, y los dos verificadores la aceptan con tal de que su cuerpo no llegue a devolver nada. La «demostración» que contiene `false_by_recursion` es «lo falso se cumple porque lo falso se cumple».
@@ -759,7 +759,7 @@ En TypeScript no se detiene nadie: `converseFake` devuelve la cadena `"yo tampoc
 
 ### Sin vías de escape también se puede
 
-Se dirá que basta con prohibir todo lo anterior, y de hecho hay equipos que prohíben `Any`, `cast` y los comentarios de supresión. No basta. El ejercicio 3.8 construyó $\Omega$ con un tipo definido en función de sí mismo, y con él se implementa cualquier firma:
+Se dirá que basta con prohibir todo lo anterior, y de hecho hay equipos que prohíben `Any`, `cast` y los comentarios de supresión. No basta. El ejercicio 3.8 construyó $\Omega$ con un tipo definido en función de sí mismo (un *tipo recursivo*), y con él se implementa cualquier firma:
 
 ```python
 type SelfFn[B] = Callable[[SelfFn[B]], B]

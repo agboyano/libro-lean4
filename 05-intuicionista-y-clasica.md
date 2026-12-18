@@ -60,7 +60,7 @@ def excluded_middle[A]() -> Either[A, Not[A]]:
     return Right(not_a)
 ```
 
-Allí vimos que los dos caminos, `Left` y `Right`, estaban cerrados, y el corolario de la sección 4.1 ya había establecido que el tipo $p + (p \to \mathbf{0})$ no tiene habitantes en el cálculo. Falta entender el fracaso, y hay un argumento, más de programador que de lógico, que lo deja claro.
+Allí vimos que los dos caminos, `Left` y `Right`, estaban cerrados, y el teorema de la sección 4.1, con la no derivabilidad de la sección 2.7, ya había establecido que el tipo $p + (p \to \mathbf{0})$ no tiene habitantes en el cálculo. Falta entender el fracaso, y hay un argumento, más de programador que de lógico, que lo deja claro.
 
 ### Un programa genérico tendría que responder sin mirar
 
@@ -97,7 +97,7 @@ Todo lo demostrable de forma intuicionista lo es también de forma clásica, pue
 
 > **Teorema (Completitud de la lógica clásica; enunciado sin demostración).** Una fórmula es clásicamente demostrable si y solo si es una tautología.
 
-La mitad «solo si» es la proposición de corrección de la sección 2.6, que sigue valiendo porque la regla nueva concluye una tautología. La otra mitad es la que el capítulo 2 no podía ofrecer: con las doce reglas, toda tautología tiene derivación.
+La mitad «solo si» es la proposición de corrección de la sección 2.6, que sigue valiendo porque la regla nueva concluye una tautología. La otra mitad, que toda tautología tenga derivación, es la que se llama *completitud* (completeness) y la que el capítulo 2 no podía ofrecer: con las doce reglas, sí.
 
 Hay, pues, dos lógicas, una dentro de la otra, y la regla (TE) es toda la diferencia. Lo que esa regla no tiene es compañera en la otra columna de la tabla del capítulo 4: sería la regla de tipado de un término sin argumentos que decide.
 
@@ -128,7 +128,7 @@ Un ejemplo. La *conjetura de Goldbach* dice que todo número par mayor que 2 es 
 
 El adjetivo que se usa para las demostraciones que cumplen el contrato BHK es *constructivas*.
 
-> **Definición (Demostración constructiva).** Una demostración es *constructiva* (constructive) si no usa el tercero excluido ni ningún principio equivalente a él; en nuestro sistema, si es una derivación con las once reglas. A la lógica intuicionista se la llama también, por eso, *lógica constructiva*.
+> **Definición (Demostración constructiva).** Una demostración es *constructiva* (constructive) si no usa el tercero excluido ni ningún otro principio que solo valga clásicamente; en nuestro sistema, si es una derivación con las once reglas. A la lógica intuicionista se la llama también, por eso, *lógica constructiva*.
 
 Una demostración constructiva de una disyunción dice de qué lado está, y una de un «existe» entrega el testigo. La demostración de la motivación no es constructiva, y ya vimos el síntoma: no entregaba el par. El teorema, en cambio, sí tiene demostraciones constructivas. Una de ellas toma $a = \sqrt{2}$ y $b = \log_2 9$, que son irracionales, y calcula $a^b = 2^{\frac{1}{2}\log_2 9} = \sqrt{9} = 3$. Esta sí es un programa: devuelve un par. Un mismo enunciado puede tener demostraciones de las dos clases, y la diferencia entre ellas es justamente la que le importa a quien quiera ejecutarlas.
 
@@ -255,7 +255,7 @@ El tercero excluido no es demostrable, pero su doble negación sí. Dicho con la
 
 **La búsqueda.** Hay que derivar $\lnot(A \lor \lnot A) \to \bot$. Tras un ($\to\text{I}$) tenemos en el contexto la hipótesis $k : \lnot(A \lor \lnot A)$, y hay que llegar a $\bot$. La única manera de obtener $\bot$ es usar $k$, y para eso hay que darle una prueba de $A \lor \lnot A$. Parece que estamos donde empezamos, pero no: ahora tenemos $k$. Probemos el lado derecho, $\lnot A$. Hay que suponer $a : A$ y llegar a $\bot$. Y con $a$ en la mano sí sabemos probar $A \lor \lnot A$, por el lado izquierdo, y dárselo a $k$.
 
-**La derivación**, con los términos anotados como en la sección 4.5. $\Gamma$ es el contexto $k : \lnot(A \lor \lnot A)$:
+**La derivación**, con los términos anotados como en la sección 4.5. (Desde ahora escribimos directamente la fórmula en el lugar del tipo, $A \lor B$ por $A + B$, $\bot$ por $\mathbf{0}$, $\lnot A$ por $A \to \mathbf{0}$: la tabla de la sección 4.2 dice que son lo mismo.) $\Gamma$ es el contexto $k : \lnot(A \lor \lnot A)$:
 
 | N.º | Juicio de tipado | Regla lógica |
 |---|---|---|
@@ -440,13 +440,13 @@ De aquí sale, por fin, lo que la sección 5.3 dejó pendiente:
 
 *Demostración.* Si $\vdash \lnot\lnot p \to p$ tuviera una derivación, sustituyendo en toda ella la letra $p$ por la fórmula $p \lor \lnot p$ se obtendría otra derivación correcta, porque las reglas no miran dentro de las letras. Sería una derivación de $\vdash \lnot\lnot(p \lor \lnot p) \to (p \lor \lnot p)$. Con la proposición de la sección 5.3 y un ($\to\text{E}$), tendríamos $\vdash p \lor \lnot p$, que no es derivable (sección 2.7). Es el razonamiento de `em_from_dne`. Para la ley de Peirce, `dne_from_peirce` reduce el caso al anterior, sustituyendo $q$ por $\bot$. ∎
 
-En programas: no existe ningún habitante total y genérico de `DoubleNegationElim[A]` ni de `Peirce[A, B]`. Si existiera, `em_from_dne` lo convertiría en el `excluded_middle` imposible.
+En programas: no existe ningún habitante total y genérico de `DoubleNegationElim[A]` ni de `Peirce[A, B]`. Si existiera, `em_from_dne` (precedida de `dne_from_peirce` en el caso de Peirce) lo convertiría en el `excluded_middle` imposible.
 
 > **Advertencia (equivalentes como principios, no fórmula a fórmula).** El teorema compara *esquemas*: quien admite uno para todas las fórmulas obtiene los otros para todas las fórmulas. No dice que, para una $A$ fija, las tres fórmulas se impliquen entre sí. `dne_from_em` sí funciona fórmula a fórmula: de $A \lor \lnot A$ se sigue $\lnot\lnot A \to A$ con la misma $A$. El recíproco no: `em_from_dne` necesitó la doble negación de *otra* fórmula. De hecho, $\lnot\lnot A \to A$ es demostrable para toda $A$ que empiece por una negación (sección 5.3), y $A \lor \lnot A$ no lo es ni siquiera para esas.
 
 La dirección que sí funciona fórmula a fórmula tiene una consecuencia práctica, que reaparecerá en Lean: **si una proposición es decidible, se puede demostrar por reducción al absurdo sin salir de la lógica constructiva.** Basta con pasarle a `dne_from_em` el procedimiento de decisión en lugar de un oráculo.
 
-Hay más principios que solo valen clásicamente, todos demostrables con un oráculo: la ley de De Morgan que faltaba, $\lnot(A \land B) \to \lnot A \lor \lnot B$; la implicación como disyunción, $(A \to B) \to \lnot A \lor B$; y el recíproco de la contraposición, $(\lnot B \to \lnot A) \to (A \to B)$. Son los ejercicios 5.5 y 5.6.
+Hay más principios que solo valen clásicamente, todos demostrables con un oráculo: una ley de De Morgan que el ejercicio 4.4 no pedía, $\lnot(A \land B) \to \lnot A \lor \lnot B$ (su recíproca sí es demostrable); la implicación como disyunción, $(A \to B) \to \lnot A \lor B$; y el recíproco de la contraposición, $(\lnot B \to \lnot A) \to (A \to B)$. Son los ejercicios 5.5 y 5.6.
 
 ## 5.5 Lo clásico como efecto de control: call/cc
 
@@ -619,9 +619,9 @@ Usar un axioma no rompe nada, por la separación que anunció la sección 4.7. E
 
 **Decidir es otra cosa que saber.** Para ejecutar un `if`, Lean necesita averiguar por qué rama ir, y para eso no le sirve saber que «la condición se cumple o no se cumple»: necesita el procedimiento de decisión de la sección 5.2. Por eso una condición de un `if` debe ser una proposición decidible, y Lean lo comprueba. Las dos nociones conviven: `Classical.em` dice que $A \lor \lnot A$ vale para toda $A$; `Decidable` dice que para *esta* $A$ hay además un programa que lo resuelve. La primera permite razonar por casos en una demostración; solo la segunda permite bifurcar un programa.
 
-A todo esto se añade que los axiomas dejan rastro. Lean puede listar de qué axiomas depende un teorema, y con ello se sabe con exactitud si una demostración ha recurrido a un principio clásico. En la Parte I hemos tenido que averiguarlo leyendo; en Lean se le pregunta al sistema (capítulo 21).
+A todo esto se añade que los axiomas dejan rastro. Lean puede listar de qué axiomas depende un teorema, y con ello se sabe con exactitud si una demostración ha recurrido a un principio clásico. En la Parte I hemos tenido que averiguarlo leyendo; en Lean se le pregunta al sistema (capítulos 19 y 21).
 
-¿Y este libro? Las Partes III a V procuran demostrar sin el tercero excluido, y el capítulo 21 enseña a comprobarlo, porque algunas herramientas automáticas introducen axiomas por su cuenta. No es por purismo: es que así cada demostración se puede leer como el programa que es, y esa lectura es el hilo del libro. El capítulo 25 abre la puerta a lo clásico, y a partir de él, con la biblioteca matemática Mathlib, se usa con naturalidad.
+¿Y este libro? Hasta el capítulo 24, el libro procura demostrar sin el tercero excluido, y el capítulo 21 enseña a comprobarlo, porque algunas herramientas automáticas introducen axiomas por su cuenta. No es por purismo: es que así cada demostración se puede leer como el programa que es, y esa lectura es el hilo del libro. El capítulo 25 abre la puerta a lo clásico, y a partir de él, con la biblioteca matemática Mathlib, se usa con naturalidad.
 
 > **Intuición.** No hay que elegir bando. La lógica clásica demuestra más teoremas con menos trabajo; la constructiva entrega más información con cada teorema: el lado de la disyunción, el testigo, el programa. Lean deja usar las dos y lleva la cuenta de cuál se ha usado.
 
@@ -680,7 +680,7 @@ def dne_never(nn: Not[Not[Never]]) -> Never:
 
 **Ejercicio 5.3 (★★).** Dos hechos constructivos sobre la doble negación.
 
-1. Implementa `not_not_map`, que demuestra $(A \to B) \to \lnot\lnot A \to \lnot\lnot B$. Pista: `contrapositive`, dos veces.
+1. Implementa `not_not_map`, que demuestra $(A \to B) \to \lnot\lnot A \to \lnot\lnot B$. Pista: `contrapositive`, y contraponer otra vez a mano.
 2. Implementa `not_not_dne`, que demuestra $\lnot\lnot(\lnot\lnot A \to A)$: tampoco la eliminación de la doble negación se puede refutar. Pista: sigue el patrón de `not_not_excluded_middle`; la hipótesis `k` se usa dos veces.
 
 ```python
@@ -696,7 +696,7 @@ def not_not_dne[A](k: Not[DoubleNegationElim[A]]) -> Never:
 
 1. Implementa `em_from_peirce` y `peirce_from_dne`.
 2. Escribe la derivación anotada con términos, en forma de lista, que corresponde a `em_from_peirce`. Toma como contexto la hipótesis $c : ((A \lor \lnot A \to \bot) \to A \lor \lnot A) \to A \lor \lnot A$.
-3. ¿Qué tiene de particular `em_from_peirce` respecto de las otras conversiones? Fíjate en si usa `absurd`.
+3. ¿Cuáles de las seis conversiones usan `absurd`? ¿Qué pasa con `em_from_peirce` si se pone una fórmula cualquiera $B$ en el lugar de $\bot$?
 
 ```python
 def em_from_peirce[A](peirce: Peirce[ExcludedMiddle[A], Never]) -> ExcludedMiddle[A]:

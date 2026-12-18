@@ -56,7 +56,7 @@ Antes de seguir conviene fijar la sintaxis y las herramientas, porque las usarem
 
 ### Parámetros de tipo en Python
 
-Una *función genérica* (generic function) es una función cuya firma menciona tipos que no están fijados, sino que quien la llama puede elegir. Esos tipos sin fijar se llaman *parámetros de tipo* (type parameters) o *variables de tipo* (type variables). Desde Python 3.12 se declaran entre corchetes detrás del nombre de la función:
+La *firma* (signature) de una función es su primera línea sin el cuerpo: el nombre, los tipos de los argumentos y el tipo del resultado. Una *función genérica* (generic function) es una función cuya firma menciona tipos que no están fijados, sino que quien la llama puede elegir. Esos tipos sin fijar se llaman *parámetros de tipo* (type parameters) o *variables de tipo* (type variables). Desde Python 3.12 se declaran entre corchetes detrás del nombre de la función:
 
 ```python
 def swap[A, B](p: tuple[A, B]) -> tuple[B, A]:
@@ -106,7 +106,7 @@ pyright cap01.py
 tsc --strict --noEmit --target es2022 cap01.ts
 ```
 
-La opción `--strict` activa en ambos casos las comprobaciones más exigentes; sin ella, los dos verificadores dejan pasar código con anotaciones incompletas. `--noEmit` le dice a `tsc` que solo compruebe, sin generar JavaScript. Los ejemplos de este capítulo se han comprobado con Python 3.13, mypy 2.3.1, pyright 1.1.414 y TypeScript 6.0.2; valen igualmente Python 3.12 y TypeScript 5.
+La opción `--strict` de mypy y de `tsc` activa las comprobaciones más exigentes; sin ella, mypy deja pasar código sin anotar, y `tsc` anterior a la versión 6 también (desde la 6 el modo estricto es el valor por omisión, pero la opción no estorba). pyright se usa aquí con su configuración por omisión, que para los ejemplos anotados de este libro basta. En TypeScript, pon al principio del archivo la línea `export {};`: convierte el archivo en un módulo, de modo que sus nombres no choquen con los de otros archivos ni con los que el navegador define de antemano (sin ella, la función `length` de la sección 1.3 daría «Duplicate identifier»). Los archivos de `codigo/` ya la llevan. `--noEmit` le dice a `tsc` que solo compruebe, sin generar JavaScript. Los ejemplos de este capítulo se han comprobado con Python 3.13, mypy 2.3.1, pyright 1.1.414 y TypeScript 6.0.2; valen igualmente Python 3.12 y TypeScript 5.
 
 Para ver que el verificador hace su trabajo, intentemos una implementación incorrecta de `swap`, que devuelve el par sin intercambiar:
 
@@ -133,7 +133,7 @@ function swapWrong<A, B>(p: [A, B]): [B, A] {
 error TS2322: Type '[A, B]' is not assignable to type '[B, A]'.
 ```
 
-> **Advertencia (los genéricos no son `Any`).** Un parámetro de tipo `A` no significa «cualquier cosa vale aquí». Significa «un tipo que no conozco, pero que es el mismo en todos los sitios donde aparece `A`». Por eso `swap_wrong` no compila: para el verificador, `A` y `B` son dos tipos desconocidos y posiblemente distintos, y un valor de uno no sirve donde se espera el otro. El mensaje de `tsc` lo dice con todas las letras en casos como este: «`'B' could be instantiated with an arbitrary type which could be unrelated to 'A'`».
+> **Advertencia (un parámetro de tipo no es «cualquier cosa»).** Un parámetro de tipo `A` no significa «cualquier cosa vale aquí». Significa «un tipo que no conozco, pero que es el mismo en todos los sitios donde aparece `A`». Por eso `swap_wrong` no pasa el verificador: para el verificador, `A` y `B` son dos tipos desconocidos y posiblemente distintos, y un valor de uno no sirve donde se espera el otro. El mensaje de `tsc` lo dice con todas las letras en casos como este: «`'B' could be instantiated with an arbitrary type which could be unrelated to 'A'`».
 
 ## 1.2 Tipos habitados y tipos vacíos
 
@@ -213,13 +213,13 @@ Hay un matiz que marca toda la diferencia. `swap_int_str` habita el tipo `tuple[
 
 ## 1.3 Leer una firma como un enunciado
 
-Vamos con la segunda pregunta: ¿qué hemos establecido cuando una función genérica compila?
+Vamos con la segunda pregunta: ¿qué hemos establecido cuando una función genérica pasa el verificador?
 
 Vuelve a mirar la firma de `swap`, pero no la leas como programador. Léela así: donde ponga `tuple[A, B]`, di «$A$ y $B$»; donde esté la flecha de la función, di «implica».
 
 $$A \land B \to B \land A$$
 
-«Si se cumplen $A$ y $B$, entonces se cumplen $B$ y $A$». Es una ley de la lógica proposicional, la conmutatividad de la conjunción, y es una *tautología*: su tabla de verdad da verdadero en todas las filas.
+«Si se cumplen $A$ y $B$, entonces se cumplen $B$ y $A$». (Como es costumbre, $\land$ liga más que $\to$: la fórmula se lee $(A \land B) \to (B \land A)$.) Es una ley de la lógica proposicional, la conmutatividad de la conjunción, y es una *tautología*: su tabla de verdad da verdadero en todas las filas.
 
 Ahora mira el cuerpo de la función y léelo también de otra manera:
 
@@ -330,6 +330,7 @@ Reunamos lo que hemos usado:
 | un parámetro de tipo `A` | una proposición cualquiera $A$ |
 | el tipo de los pares, `tuple[A, B]` o `[A, B]` | la conjunción $A \land B$ |
 | el tipo de las funciones, `Callable[[A], B]` o `(a: A) => B` | la implicación $A \to B$ |
+| una función de varios argumentos, `f(x: A, y: B) -> C` | la implicación $A \land B \to C$ |
 | una firma genérica | un enunciado |
 | una implementación que pasa el verificador | una demostración del enunciado |
 | el tipo está habitado | el enunciado tiene demostración |
@@ -467,19 +468,19 @@ error TS2345: Argument of type 'B' is not assignable to parameter of type 'A'.
 
 No es falta de ingenio. Para devolver un `A` hay que tener un `A`, y aquí no hay de dónde sacarlo: no nos dan ninguno, no sabemos fabricarlo porque `A` es un tipo desconocido, y la única herramienta disponible, `f`, consume valores de `A` en lugar de producirlos. Esta firma no tiene ninguna implementación como las que hemos escrito hasta ahora: funciones que, para cualquier argumento, devuelven un resultado.
 
-> **Advertencia (un ejemplo más simple que mypy no deja escribir).** El tipo sin habitantes más sencillo sería $A \to B$: «dado un `A` cualquiera, devuelve un `B` cualquiera». Si lo intentas en Python con `def impossible[A, B](a: A) -> B`, mypy rechaza *la firma*, antes de mirar el cuerpo: «`A function returning TypeVar should receive at least one argument containing the same TypeVar`». Y pyright avisa: «`TypeVar "B" appears only once in generic function signature`». Los dos verificadores traen una regla práctica que sospecha de una función que promete devolver un tipo del que no ha recibido nada. Esa regla es una versión tosca del razonamiento que acabamos de hacer. `tsc` no la tiene: acepta la firma y rechaza cualquier cuerpo honrado.
+> **Advertencia (un ejemplo más simple que mypy no deja escribir).** El tipo sin habitantes más sencillo sería $A \to B$: «dado un `A` cualquiera, devuelve un `B` cualquiera». Si lo intentas en Python con `def impossible[A, B](a: A) -> B`, mypy rechaza *la firma*, antes de mirar el cuerpo: «`A function returning TypeVar should receive at least one argument containing the same TypeVar`». Y pyright avisa, sin llegar a dar error, de otra cosa: «`TypeVar "B" appears only once in generic function signature`» (y lo mismo para `A`): una variable de tipo que aparece una sola vez no relaciona nada con nada. La regla de mypy, que sospecha de una función que promete devolver un tipo del que no ha recibido nada, es una versión tosca del razonamiento que acabamos de hacer. `tsc` no tiene ninguna de las dos: acepta la firma y rechaza cualquier cuerpo honrado.
 
 ### Qué distingue a unas firmas de otras
 
 Tenemos, pues, firmas habitadas que resultan ser tautologías ($A \land B \to B \land A$, la transitividad) y una firma sin habitantes que no lo es (la conversa). La relación es general en un sentido, y conviene enunciarla con cuidado.
 
-> **Proposición (enunciada sin demostración).** Tomemos una firma genérica construida solo con parámetros de tipo, pares y funciones. Si existe una función que la implementa y que, para cualquier argumento, termina y devuelve un resultado, sin usar ninguno de los recursos que veremos en la sección 1.5, entonces el enunciado correspondiente es una tautología.
+> **Proposición (enunciada sin demostración).** Tomemos una firma genérica construida solo con parámetros de tipo, pares y funciones. Si existe una función que la implementa y que, para cualquier argumento, termina y devuelve un resultado, sin usar ninguna de las vías de escape de las que hablaremos en la sección 1.5 (y cuya lista completa tendrá que esperar al capítulo 4), entonces el enunciado correspondiente es una tautología.
 
-De momento es una afirmación que te pido que aceptes; se podrá justificar cuando tengamos definiciones precisas, en el [capítulo 4](04-la-correspondencia.md). Pero ya da un método útil: **si el enunciado no es una tautología, no pierdas el tiempo buscando la implementación**. Basta con encontrar una fila de la tabla de verdad que lo haga falso.
+De momento es una afirmación que te pido que aceptes; se podrá enunciar con precisión y justificar, para un lenguaje sin esas vías de escape, en el [capítulo 4](04-la-correspondencia.md). Pero ya da un método útil: **si el enunciado no es una tautología, no pierdas el tiempo buscando la implementación**. Basta con encontrar una fila de la tabla de verdad que lo haga falso.
 
 ¿Y al revés? ¿Toda tautología tiene un programa que la habita? Sería lo natural, y la respuesta es que no. Hay tautologías perfectamente respetables, con su tabla de verdad llena de «verdadero», para las que no existe ningún programa de este tipo. La más famosa es «$A$ o no $A$». Para verlo necesitamos filas del diccionario que aún no tenemos (la disyunción y la negación), así que queda pendiente para el [capítulo 5](05-intuicionista-y-clasica.md). Lo adelanto aquí porque es la primera pista de algo importante: la lógica que hablan los programas no es exactamente la de las tablas de verdad. Es una lógica algo más exigente, en la que afirmar algo obliga a aportar la evidencia.
 
-> **Para profundizar.** Decíamos que `swap` solo admite una implementación. El argumento que dimos («no sé nada de `A` ni de `B`, luego solo puedo recolocar lo que me dan») es informal, y además depende de las mismas condiciones que la proposición anterior. Su versión rigurosa se llama *parametricidad* (parametricity) y queda fuera de este libro. No la necesitaremos: a partir de aquí nos importará si un tipo tiene habitantes, no cuántos.
+> **Para profundizar.** Decíamos que `swap` solo admite una implementación. El argumento que dimos («no sé nada de `A` ni de `B`, luego solo puedo recolocar lo que me dan») es informal, y además depende de las mismas condiciones que la proposición anterior, y de una más: que la función trate los valores de tipo `A` como cajas cerradas. Python y TypeScript no lo garantizan, porque permiten preguntar a cualquier valor por su tipo o compararlo con otro. Su versión rigurosa se llama *parametricidad* (parametricity) y queda fuera de este libro. No la necesitaremos: a partir de aquí nos importará si un tipo tiene habitantes, no cuántos.
 
 ## 1.5 Primera señal de alarma
 
@@ -534,7 +535,7 @@ Hay más agujeros, que examinaremos uno por uno en el [capítulo 4](04-la-corres
 - toda función devuelva un resultado en todos los casos, sin excepciones ni casos olvidados;
 - no haya manera de desactivar el verificador.
 
-Un lenguaje así se llama *total*, y definiremos el término con precisión más adelante. En un lenguaje total, que un programa tenga un tipo sí garantiza que ese tipo está habitado, y la lectura lógica deja de ser una analogía. Lean es un lenguaje de ese tipo, y buena parte de sus decisiones de diseño, que irás conociendo a partir de la Parte II, existen exactamente para cerrar los agujeros de esta sección.
+Un lenguaje así se llama *total*, y definiremos el término con precisión más adelante. En un lenguaje total, que un programa tenga un tipo sí garantiza que ese tipo está habitado, y la lectura lógica deja de ser una analogía. Lean es un lenguaje de ese tipo en todo lo que cuenta como demostración (las pocas salidas que ofrece para programar, que veremos en la Parte II, quedan marcadas y no sirven para demostrar nada), y buena parte de sus decisiones de diseño, que irás conociendo a partir de la Parte II, existen exactamente para cerrar los agujeros de esta sección.
 
 Mientras tanto, durante la Parte I seguiremos usando Python y TypeScript bajo un pacto de caballeros: **no hacer trampas**. Nada de excepciones, nada de recursión que no termine, nada de vías de escape. Con ese pacto, lo que diremos será correcto; y cuando haga falta romperlo para enseñar algo, lo avisaremos.
 
@@ -603,7 +604,7 @@ def pair_with[A, B, C](f: Callable[[A], B], g: Callable[[A], C]) -> Callable[[A]
 
 Escribe el enunciado lógico de `apply`. Es una regla de razonamiento muy conocida: ¿cuál?
 
-**Ejercicio 1.5 (★★).** La firma `tuple[A, A] -> tuple[A, A]` tiene exactamente cuatro implementaciones sin trampas que se comportan de manera distinta. Escríbelas. ¿Por qué no hay una quinta?
+**Ejercicio 1.5 (★★).** La firma `tuple[A, A] -> tuple[A, A]` tiene exactamente cuatro implementaciones sin trampas que se comportan de manera distinta, si además se exige que la función no inspeccione los valores que recibe (nada de `if p[0]`, `==`, `isinstance` o `typeof`): solo puede copiarlos y recolocarlos. Escríbelas. ¿Por qué no hay una quinta?
 
 **Ejercicio 1.6 (★★).** Comprueba con una tabla de verdad de ocho filas que el enunciado de `compose`, $(A \to B) \land (B \to C) \to (A \to C)$, es una tautología. Después compara las dos justificaciones que tienes ahora del mismo enunciado, la tabla y el cuerpo de `compose`: ¿cuál de las dos explica *por qué* es cierto? ¿Cuál crece más deprisa si el enunciado tuviera diez proposiciones en vez de tres?
 

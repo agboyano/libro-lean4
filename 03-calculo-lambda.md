@@ -236,7 +236,7 @@ $a$, $g\ (g\ a)$ y $\lambda x.\, x$ están en forma normal. Una variable libre c
 
 ### Cuando hay varios redex
 
-Un término puede contener varios redex, y la definición no dice cuál reducir primero. En $(\lambda x.\, x)\ ((\lambda y.\, y)\ a)$ hay dos: el término entero y el argumento. Empezando por uno o por otro se pasa por términos distintos, y se llega al mismo sitio. No es una casualidad:
+Un término puede contener varios redex, y la definición no dice cuál reducir primero. En $(\lambda x.\, g\ x)\ ((\lambda y.\, y)\ a)$ hay dos: el término entero y el argumento. Empezando por el primero se pasa por $g\ ((\lambda y.\, y)\ a)$; empezando por el segundo, por $(\lambda x.\, g\ x)\ a$. Son términos distintos, y de los dos se llega a $g\ a$. No es una casualidad:
 
 > **Teorema (Confluencia; enunciado sin demostración).** Si $e \twoheadrightarrow e_1$ y $e \twoheadrightarrow e_2$, existe un término $e_3$ tal que $e_1 \twoheadrightarrow e_3$ y $e_2 \twoheadrightarrow e_3$. En consecuencia, un término tiene como mucho una forma normal.
 
@@ -289,7 +289,7 @@ La sección 3.5 añadirá cuatro formas más de construir tipos.
 
 ### Juicios de tipado
 
-El tipo de $x + 1$ depende del tipo de $x$. Para asignar un tipo a un término con variables libres hay que saber de qué tipo es cada una.
+El tipo de $f\ x$ depende de los tipos de $f$ y de $x$. Para asignar un tipo a un término con variables libres hay que saber de qué tipo es cada una.
 
 > **Definición (Contexto de tipado, juicio de tipado).** Un *contexto de tipado* es una lista finita de *declaraciones* $x : A$, que asignan un tipo a una variable; las variables declaradas son todas distintas y el orden no importa. Se representa con $\Gamma$. Un *juicio de tipado* (typing judgment) es una expresión
 >
@@ -405,7 +405,7 @@ Los dos verificadores se quejan de lo mismo: `x` espera un `A` y recibe un `Call
 
 ## 3.5 Productos, sumas, unit y vacío
 
-Con funciones solas se puede hacer todo, pero el diccionario del capítulo 1 hablaba de pares, y la lógica del capítulo 2 tenía cinco conectivas. Ampliamos el cálculo con cuatro formas nuevas de construir tipos. Cada una llega con el mismo equipaje: términos para *construir* valores del tipo, términos para *usarlos*, sus reglas de tipado y, cuando procede, una regla de reducción que dice qué ocurre cuando se usa un valor recién construido.
+Con funciones solas se puede hacer todo, pero el diccionario del capítulo 1 hablaba de pares, y la lógica del capítulo 2 tenía cinco conectivas. Ampliamos el cálculo con cuatro formas nuevas de construir tipos. (Como $\land$ y $\lor$ en el capítulo 2, $\times$ y $+$ ligarán más fuerte que la flecha: $A \times B \to C$ es $(A \times B) \to C$, y $A + B \to B + A$ es $(A + B) \to (B + A)$.) Cada una llega con el mismo equipaje: términos para *construir* valores del tipo, términos para *usarlos*, sus reglas de tipado y, cuando procede, una regla de reducción que dice qué ocurre cuando se usa un valor recién construido.
 
 ### Productos
 
@@ -473,7 +473,7 @@ def case_of[A, B, C](s: Left[A] | Right[B], f: Callable[[A], C], g: Callable[[B]
             return g(y)
 ```
 
-`Left` y `Right` son clases de datos genéricas (`dataclass` se importa de `dataclasses`), cada una con un único campo; `Left(e)` hace el papel de $\mathsf{in}_1\, e$. La instrucción `match` examina `s`, y el patrón `Left(value=x)` significa «si es un `Left`, llama `x` a su campo `value`». La función `case_of` es el término $\mathsf{case}$ con las dos ramas dadas como funciones:
+`Left` y `Right` son clases de datos genéricas (`dataclass` se importa de `dataclasses`), cada una con un único campo; `Left(e)` hace el papel de $\mathsf{in}_1\, e$. La barra `|` entre tipos se lee «o»: el parámetro `s` es un `Left[A]` o un `Right[B]`, y en TypeScript `type` da nombre a un tipo que es un objeto de la primera forma o de la segunda. `frozen=True` solo impide modificar el campo después de crear el valor. La instrucción `match` examina `s`, y el patrón `Left(value=x)` significa «si es un `Left`, llama `x` a su campo `value`». La función `case_of` es el término $\mathsf{case}$ con las dos ramas dadas como funciones:
 
 ```python
 def successor(n: int) -> int:
@@ -510,7 +510,7 @@ El tipo *vacío* (empty type), $\mathbf{0}$, es el que no tiene valores, como `N
 
 $$\frac{\Gamma \vdash e : \mathbf{0}}{\Gamma \vdash \mathsf{absurd}\ e : A}\ (\text{Absurd})$$
 
-Si $e$ fuera de tipo vacío, $\mathsf{absurd}\ e$ tendría el tipo $A$ que se quiera. Puede entenderse como un análisis por casos sobre un tipo con cero formas de construcción: cero ramas que escribir, y ninguna restricción sobre el tipo del resultado. No es una trampa, porque a diferencia de `raise` no fabrica nada de la nada: para escribir $\mathsf{absurd}\ e$ hay que tener antes un $e$ de tipo $\mathbf{0}$, y eso solo puede ocurrir en un contexto con hipótesis imposibles de satisfacer, es decir, en código que no se ejecutará nunca. Con él se escribe una función desde el vacío hacia cualquier tipo, $\lambda x.\, \mathsf{absurd}\ x$, de tipo $\mathbf{0} \to A$: es el único habitante que el ejercicio 1.1 encontró en `Callable[[Never], bool]`.
+Si $e$ fuera de tipo vacío, $\mathsf{absurd}\ e$ tendría el tipo $A$ que se quiera. Puede entenderse como un análisis por casos sobre un tipo con cero formas de construcción: cero ramas que escribir, y ninguna restricción sobre el tipo del resultado. No es una trampa, porque a diferencia de `raise` no fabrica nada de la nada: para escribir $\mathsf{absurd}\ e$ hay que tener antes un $e$ de tipo $\mathbf{0}$, y eso solo puede ocurrir en un contexto con hipótesis imposibles de satisfacer, es decir, en código que no se ejecutará nunca. Con él se escribe una función desde el vacío hacia cualquier tipo, $\lambda x.\, \mathsf{absurd}\ x$, de tipo $\mathbf{0} \to A$: corresponde al habitante que el ejercicio 1.1 encontró en `Callable[[Never], bool]` (único con el criterio de aquel ejercicio: dos funciones son la misma si devuelven lo mismo para cada argumento).
 
 Ni $\mathbf{1}$ ni $\mathbf{0}$ tienen regla de reducción: al primero le falta el uso y al segundo, la construcción.
 
@@ -572,7 +572,7 @@ El primero recibe una función $f$ que espera un par y devuelve una que espera l
 
 ## 3.6 Lo que garantizan los tipos
 
-Tenemos un lenguaje (los términos), una noción de ejecución (la reducción) y un sistema de tipos (las once reglas). Falta ver qué relación hay entre los dos últimos. Son tres resultados; los dos primeros los enunciamos sin demostrarlos.
+Tenemos un lenguaje (los términos), una noción de ejecución (la reducción) y un sistema de tipos (las once reglas). Falta ver qué relación hay entre los dos últimos. Son tres resultados: la preservación de tipos y la normalización fuerte, que enunciamos sin demostrar, y las formas canónicas, cuya demostración es el ejercicio 3.9. Por el camino demostramos que $\Omega$ no tiene tipo.
 
 ### Reducir no cambia el tipo
 
@@ -580,7 +580,7 @@ La reducción de funciones descansa en la sustitución, así que lo primero es s
 
 > **Proposición (Sustitución).** Si $\Gamma,\ x : A \vdash e : B$ y $\Gamma \vdash s : A$ son derivables, entonces $\Gamma \vdash e[x := s] : B$ es derivable.
 
-La idea es la de cortar y pegar: en la derivación de $e$, cada uso de (Var) sobre $x$ se reemplaza por la derivación de $s$. Compárala con la proposición del mismo nombre de la sección 2.7.
+La idea es la de cortar y pegar: en la derivación de $e$, cada uso de (Var) sobre $x$ se reemplaza por la derivación de $s$, con las declaraciones de más que haga falta (añadir declaraciones a un contexto no estropea una derivación, igual que en la sección 2.3). No lo demostramos con detalle. Compárala con la proposición del mismo nombre de la sección 2.7.
 
 > **Teorema (Preservación de tipos; enunciado sin demostración).** Si $\Gamma \vdash e : A$ es derivable y $e \leadsto e'$, entonces $\Gamma \vdash e' : A$ es derivable.
 
@@ -592,7 +592,7 @@ En inglés se llama *type preservation* o *subject reduction*. Dice que el tipo 
 
 *Fuerte* (strong normalization) alude a «toda»: no solo existe una manera de llegar a la forma normal, sino que es imposible no llegar, se elija en cada paso el redex que se elija. Con la confluencia, el resultado es que **todo término bien tipado tiene exactamente una forma normal, y cualquier estrategia la encuentra**.
 
-No es un resultado evidente, y la demostración (la técnica habitual se debe a William Tait, 1967) es bastante más difícil que todo lo que hemos hecho. La dificultad está en que reducir no siempre acorta. En el ejemplo de `swap`, el primer paso copió el argumento y dejó un término más largo que el de partida, con dos redex donde había uno. Nada en la forma de las reglas impide que un término crezca para siempre; lo impiden los tipos.
+No es un resultado evidente, y la demostración (la técnica habitual se debe a William Tait, 1967) es bastante más difícil que todo lo que hemos hecho. La dificultad está en que reducir no siempre acorta. En el ejemplo de `swap`, el primer paso copió el argumento y dejó dos redex donde había uno; con un argumento mayor que $\langle x, y \rangle$ habría dejado, además, un término más largo que el de partida. Nada en la forma de las reglas impide que un término crezca para siempre; lo impiden los tipos.
 
 Este teorema es el que convierte el cálculo simplemente tipado en el lenguaje sin trampas que pedía la sección 1.5. No tiene excepciones ni forma de desactivar el verificador, porque no hay términos para ello. Y la otra trampa, no terminar, está excluida por un teorema.
 
@@ -707,7 +707,7 @@ type SelfFn[B] = Callable[[SelfFn[B]], B]
 
 (En Python, la instrucción `type` da nombre a un tipo, y el nombre puede aparecer en su propia definición.)
 
-1. Escribe con ese tipo, en uno de los dos lenguajes, una función `self_apply_rec` que aplique su argumento a sí mismo, y una función `omega_int`, sin argumentos y con tipo de retorno `int` o `number`, cuyo cuerpo sea $\Omega$. Comprueba que el verificador las acepta sin `Any`, sin `cast` y sin excepciones.
+1. Escribe con ese tipo, en uno de los dos lenguajes, una función `self_apply_rec` que aplique su argumento a sí mismo, y una función `omega_int`, sin argumentos y con tipo de retorno `int` o `number`, cuyo cuerpo sea $\Omega$. Comprueba que el verificador las acepta sin `Any`, sin conversiones forzadas de tipo y sin excepciones.
 2. ¿Qué ocurre al llamar a `omega_int`? Cambia su tipo de retorno por otro cualquiera, por ejemplo el de las funciones de `bool` en `str`: ¿sigue pasando el verificador? Leídas como en el capítulo 1, ¿qué firmas se pueden «implementar» de esta manera?
 3. ¿Qué paso de la demostración de que $\lambda x.\, x\ x$ no tiene tipo simple deja de valer para `SelfFn`?
 
