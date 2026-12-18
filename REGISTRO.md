@@ -358,14 +358,17 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 
 | Concepto | Cap./sección | Definición en una línea | Estado |
 |---|---|---|---|
-| táctica, `by`, meta, hipótesis | 19.1 | Metaprograma que construye un término; estado de prueba | planificado |
-| `intro`, `exact`, `apply`, `assumption` | 19.2 | Tácticas de implicación y cierre | planificado |
-| `constructor`, `·`, `<;>` | 19.3 | Aplicar el constructor; focalizar; combinar | planificado |
-| `cases`, `rcases`, `obtain`, `left`, `right` | 19.4 | Análisis por casos y elección de lado | planificado |
-| `exfalso`, `contradiction` | 19.5 | Cambiar la meta a `False`; cerrar por hipótesis contradictorias | planificado |
-| `exists` | 19.6 | Dar el testigo de un `∃` | planificado |
-| `show_term` | 19.8 | Muestra el término construido por una táctica | planificado |
-| `sorryAx` | 19.9 | Axioma que deja `sorry` | planificado |
+| táctica, guion, `by`; estado de prueba, meta (goal), hipótesis, `⊢` | 19.1 | Una táctica es una orden que rellena parte del hueco de una meta y deja cero o más metas nuevas; el estado se lee como un juicio Γ ⊢ A y se ve en el Infoview. `swap` paso a paso. Error `unsolved goals`; las tácticas de un bloque van alineadas. Hipótesis a la izquierda de `:` ya están en el contexto | escrito |
+| `intro`, `exact`, `apply`, `assumption`; razonamiento hacia atrás | 19.2 | `intro a` es `fun a => ☐` (varios nombres, `_`); `exact e` cierra con el término `e`; `apply f` cambia la meta por las premisas de `f` (una meta por premisa; «unificar»); `assumption` busca la meta entre las hipótesis. Errores de `apply` (`could not unify the conclusion`) y de `assumption` | escrito |
+| `constructor`, `·` (foco), `case nombre =>`, `<;>`; `trivial` (táctica) | 19.3 | `constructor` aplica el constructor del tipo de la meta (`And`: metas `left`, `right`; `Iff`: `mp`, `mpr`; `True`); es `apply And.intro`. `t1 <;> t2` aplica `t2` a todas las metas de `t1` | escrito |
+| `left`, `right`; `cases … with`; `obtain`, `rcases`; patrones; `intro ⟨a, b⟩` | 19.4 | `left`/`right` son `apply Or.inl`/`Or.inr`. `cases s with \| inl a => … \| inr b => …` (constructor sin prefijo; todas las alternativas); `cases` sin `with` deja nombres inaccesibles (`h✝`). `obtain ⟨a, b⟩ := p`, `obtain a \| b := s`, `rcases h with ⟨_, b⟩ \| c`. `distribute` con tácticas: mirar la hipótesis antes de elegir lado | escrito |
+| negación con tácticas; `exfalso`, `contradiction` | 19.5 | `¬A` se prueba con `intro` y se usa con `apply`. `exfalso` cambia la meta por `False` (`apply False.elim`); `contradiction` cierra si hay `False` o `P` y `¬P` entre las hipótesis; `cases h` con `h : False`. `contrapositive`, `disjunctive_syllogism`, `not_not_excluded_middle` | escrito |
+| `∀` y `∃` con tácticas; `exists` | 19.6 | `intro x` para `∀`; `apply h` instancia un `∀` unificando; `exists w` da el testigo e intenta cerrar con `trivial`; `obtain ⟨w, hw⟩ := h` para usar un `∃`. La restricción de eliminación rige igual (`def witness … := by obtain …` falla) | escrito |
+| los ocho ejemplos con tácticas | 19.7 | Tabla ejemplo/guion; `curry`, `uncurry`. `excluded_middle`: `left` deja `⊢ A` y `right; intro a` deja `⊢ False`, sin movimiento posible. Las tácticas no añaden poder lógico | escrito |
+| `show_term`; metaprograma; el kernel como juez | 19.8 | `show_term` delante de un bloque muestra el término (`Try this: exact …`); `#print` sobre teoremas hechos con tácticas. `cases` genera `Or.casesOn (motive := …) … (Eq.refl s)`; `contradiction` puede usar `decide` por dentro. Términos distintos, misma prueba (irrelevancia). La corrección depende del kernel, los axiomas y el enunciado, no de las tácticas | escrito |
+| mezclar términos y tácticas; `;` | 19.9 | `exact` lleva cualquier término; `by` es un término y puede ir dentro de otro (`⟨a, by assumption⟩`); `t1; t2` en una línea | escrito |
+| `sorry` (táctica); `sorryAx`; `#print axioms` (mínimo) | 19.9 | `sorry` cierra cualquier meta apoyándose en el axioma `sorryAx : (α : Sort u) → Bool → α`. `#print axioms t` lista los axiomas de los que depende `t`, también a través de otros teoremas; `sorryAx` en la lista = hay un hueco. El aviso solo sale en la declaración que contiene el `sorry`. Completo: caps. 21 y 25 | escrito |
+| resultados de los ejercicios del cap. 19 (no darlos por sabidos) | 19, ejercicios | Asociatividad de `∧` y `∨`, `Or.elim` como teorema, recíproco de `distribute`, De Morgan `¬(A ∨ B) ↔ ¬A ∧ ¬B`, `dne_from_em`, `(∃ x, p x ∨ q x) → …`, `not_not_dne`, `em_from_peirce`, todos con tácticas | escrito |
 | `rw`, `rw … at`, `←` | 20.1 | Reescribir con una igualdad | planificado |
 | `calc` (tácticas) | 20.3 | Cadena de pasos, cada uno con su justificación | planificado |
 | `have`, `show` (tácticas), `unfold`, `subst` | 20.4–20.5 | Estructurar; desplegar definiciones; sustituir variables | planificado |
