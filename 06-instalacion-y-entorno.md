@@ -537,7 +537,7 @@ Las Partes I a VI de este libro usan solo lo que trae la toolchain, sin ninguna 
 
 Mathlib no forma parte de la toolchain. Es una *dependencia* (dependency): una biblioteca externa que lake descarga para el proyecto. Para descargarla hace falta tener instalado Git, el sistema de control de versiones.
 
-Buena parte de esta sección no se ha podido ejecutar en el entorno donde se compiló el libro, que no tiene acceso a los servidores desde los que lake descarga Mathlib. Indicamos en cada caso qué se ha comprobado y qué se describe a partir de la documentación.
+Lo que describe esta sección se ejecutó al preparar el capítulo 26, cuyo código vive en un proyecto creado exactamente así (`codigo-mathlib/`). La sección 26.2 muestra la salida real de las órdenes y el tamaño de lo que descargan.
 
 ### Crear el proyecto
 
@@ -549,19 +549,19 @@ lake +leanprover/lean4:v4.36.0 new MiProyecto math
 
 Esta vez el `+leanprover/lean4:v4.36.0` no es opcional. La toolchain con la que se ejecuta lake decide qué versión de Mathlib queda fijada, como veremos enseguida.
 
-lake crea los archivos del proyecto y, a continuación, descarga Mathlib y las bibliotecas de las que depende Mathlib. Las guarda en la carpeta `.lake/packages` del proyecto. Es una descarga grande.
+lake crea los archivos del proyecto y, a continuación, descarga Mathlib y las bibliotecas de las que depende Mathlib. Las guarda en la carpeta `.lake/packages` del proyecto. Es una descarga grande: con la caché, varios gigas.
 
-Después hay que traer la caché:
+La caché se trae con esta orden:
 
 ```bash
 lake exe cache get
 ```
 
-Mathlib es una biblioteca enorme, y compilarla entera en un ordenador personal lleva mucho tiempo. Para evitarlo, el proyecto Mathlib publica los archivos ya compilados de cada versión. `cache` es un ejecutable que viene con Mathlib, y `cache get` descarga los archivos compilados que corresponden exactamente a la versión del proyecto. Según la configuración de Mathlib en la versión `v4.36.0`, la descarga de la caché se lanza también automáticamente al terminar de traer Mathlib, siempre que la toolchain coincida. Aun así, `lake exe cache get` es la orden que debes recordar: es la que se usa cuando alguien clona un proyecto ya existente, y la que arregla la situación si un `lake build` empieza inesperadamente a compilar Mathlib entera.
+Mathlib es una biblioteca enorme, y compilarla entera en un ordenador personal lleva mucho tiempo. Para evitarlo, el proyecto Mathlib publica los archivos ya compilados de cada versión. `cache` es un ejecutable que viene con Mathlib, y `cache get` descarga los archivos compilados que corresponden exactamente a la versión del proyecto. Con Mathlib `v4.36.0` no hace falta darla tras crear el proyecto: la descarga de la caché se lanza sola al terminar de traer Mathlib, siempre que la toolchain coincida, y así ocurrió al crear el del capítulo 26. Aun así, `lake exe cache get` es la orden que debes recordar: es la que se usa cuando alguien clona un proyecto ya existente, y la que arregla la situación si un `lake build` empieza inesperadamente a compilar Mathlib entera.
 
 ### Qué queda escrito, y por qué importa
 
-De todo lo anterior, lo que sí se ha comprobado ejecutándolo es qué archivos crea la plantilla y qué contienen. El archivo `lean-toolchain` dice:
+Veamos qué archivos crea la plantilla y qué contienen. El archivo `lean-toolchain` dice:
 
 ```text
 leanprover/lean4:v4.36.0

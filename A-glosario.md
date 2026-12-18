@@ -16,7 +16,11 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | adscripción de tipo | type ascription | `(e : T)`: indica a Lean el tipo que debe tener `e` | 7.7 |
 | alfa-equivalencia | alpha-equivalence | Dos términos que solo difieren en los nombres de sus variables ligadas | 3.2 |
 | alternativa | alternative, match arm | Cada rama `\| patrón => expresión` de un `match` | 8.2 |
+| análisis descendente recursivo | recursive descent | Técnica de análisis sintáctico: una función por regla de la gramática | 13.5 |
 | análisis por casos | case analysis | Examinar con qué constructor se hizo un valor; eliminación de una suma o una disyunción | 3.5, 8.2 |
+| analizador léxico | lexer, tokenizer | Convierte el texto en una lista de tokens | 13.4 |
+| analizador sintáctico | parser | Convierte la lista de tokens en un árbol de sintaxis | 13.5 |
+| anotación de tipo | type annotation | El `: T` que acompaña a un nombre en una declaración | 7.2 |
 | aplicación | application | Usar una función sobre un argumento: $e_1\ e_2$, `f x` | 3.2, 7.1 |
 | aplicación parcial | partial application | Dar a una función currificada menos argumentos de los que admite | 3.1, 7.3 |
 | árbol de derivación | derivation tree | Demostración formal escrita como árbol de usos de reglas | 2.2 |
@@ -42,6 +46,8 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 
 | Español | Inglés | Definición | Sección |
 |---|---|---|---|
+| caché (de Mathlib) | cache | Los archivos ya compilados de Mathlib, que se descargan en lugar de compilarlos | 6.6, 26.2 |
+| cadena de relaciones | chain of relations | Los pasos de un bloque `calc`, que pueden mezclar `=`, `≤` y `<` | 20.3 |
 | cálculo de construcciones inductivas | calculus of inductive constructions (CIC) | La familia de teorías de tipos a la que pertenece la de Lean | 15.8 |
 | cálculo lambda | lambda calculus | Lenguaje mínimo de funciones: variables, abstracción y aplicación | 3.2 |
 | cálculo lambda simplemente tipado | simply typed lambda calculus | El cálculo lambda con tipos base y tipos función | 3.4 |
@@ -51,6 +57,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | cierre reflexivo-transitivo | reflexive-transitive closure | La menor relación reflexiva y transitiva que contiene a una dada | 23.5 |
 | clase de tipos | type class | Estructura cuyos valores, las instancias, busca Lean a partir del tipo | 11.2 |
 | cociente (tipo) | quotient type | Tipo obtenido de otro declarando iguales los elementos relacionados | 15.8, 25.3 |
+| código de salida | exit code | Número que un programa devuelve al sistema al terminar | 12.8 |
 | coerción | coercion | Conversión que Lean inserta sola cuando el tipo no encaja | 11.4 |
 | coherencia | coherence | Que haya una sola instancia por clase y tipo | 11.7 |
 | coincidencia de patrones | pattern matching | Comparar un valor con patrones y dar nombre a sus partes | 8.2 |
@@ -66,8 +73,8 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | constructor inteligente | smart constructor | Función que construye un valor simplificándolo de paso | 13.6 |
 | contexto | context | Las hipótesis, o las variables con su tipo, de un juicio: $\Gamma$ | 2.2, 3.4 |
 | continuación | continuation | «El resto del cálculo», tratado como una función | 5.5 |
-| correspondencia de Curry-Howard | Curry–Howard correspondence | Proposiciones son tipos, demostraciones son programas | 4.1 |
 | corrección | soundness; correctness | Todo lo demostrable es verdadero; de un programa: cumple su especificación | 2.6, 23.3, 24.1 |
+| correspondencia de Curry-Howard | Curry–Howard correspondence | Proposiciones son tipos, demostraciones son programas | 4.1 |
 | currificación | currying | Ver una función de varios argumentos como función que devuelve funciones | 3.1, 7.3 |
 
 ## D
@@ -127,6 +134,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 
 | Español | Inglés | Definición | Sección |
 |---|---|---|---|
+| gramática | grammar | Reglas que dicen qué secuencias de tokens son expresiones, y con qué estructura | 13.5 |
 | guion de tácticas | tactic script, tactic block | La secuencia de tácticas tras un `by` | 19.1 |
 | habitante | inhabitant | Valor de un tipo | 1.2, 3.4 |
 | hipótesis | hypothesis, assumption | Lo que se supone; lo que hay a la izquierda de `⊢` | 2.2, 19.1 |
@@ -136,6 +144,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 
 | Español | Inglés | Definición | Sección |
 |---|---|---|---|
+| identificador | identifier | Nombre de una definición, una variable o un tipo | 6.5 |
 | igualdad definicional | definitional equality | La que el kernel comprueba calculando | 15.4, 18.3 |
 | igualdad proposicional | propositional equality | `a = b` como proposición, que se demuestra | 18.3 |
 | impredicatividad | impredicativity | Un `∀` sobre cualquier universo, con resultado en `Prop`, vive en `Prop` | 15.5 |
@@ -143,13 +152,16 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | inducción estructural | structural induction | Inducción sobre la forma de un dato inductivo | 22.6 |
 | inducción sobre derivaciones | rule induction | Inducción sobre la prueba de un predicado inductivo | 23.3 |
 | inferencia de tipos | type inference | Lean deduce tipos que no se han escrito | 7.2 |
+| Infoview | Infoview | Panel de VS Code que muestra los mensajes de Lean y el estado de prueba en el cursor | 6.3 |
 | inmutabilidad | immutability | Los valores no cambian una vez creados | 7.6 |
 | instancia | instance | Valor de una clase de tipos para un tipo concreto | 11.2 |
 | instancia por omisión | default instance | La que se usa cuando nada determina el tipo, como `Nat` para un literal | 11.4 |
 | instanciar | instantiate | Dar un valor concreto a la variable de un `∀` | 16.4 |
+| interpolación de cadenas | string interpolation | `s!"…{e}…"`: insertar el valor de una expresión en un texto | 7.7 |
 | interpretación BHK | BHK interpretation | Lectura de cada conectiva por lo que cuenta como prueba suya | 2.1 |
 | introducción (regla de) | introduction rule | La regla que dice cómo se demuestra una conectiva | 2.3 |
 | inversión | inversion | Deducir, de que un predicado inductivo vale, con qué regla pudo obtenerse | 23.3 |
+| inyección | injection | Cada una de las dos maneras de construir un valor de una suma | 3.5 |
 | inyectividad de constructores | constructor injectivity | Constructores iguales tienen argumentos iguales | 18.7 |
 | irrelevancia de pruebas | proof irrelevance | Dos pruebas de la misma proposición son iguales por definición | 15.4 |
 
@@ -164,6 +176,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | lema auxiliar | auxiliary lemma, helper lemma | El que hace falta para que una inducción salga | 22.8 |
 | lenguaje total | total language | Aquel en que todo programa aceptado termina | 1.5, 4.6 |
 | ley de Peirce | Peirce's law | $((A \to B) \to A) \to A$; principio clásico | 5.4 |
+| literal | literal | Valor escrito directamente en el código: `2`, `"hola"`, `[1, 2]` | 7.7 |
 | lógica clásica | classical logic | La intuicionista más el tercero excluido | 5.1 |
 | lógica intuicionista | intuitionistic logic | La de las once reglas, sin tercero excluido | 2.5, 5.2 |
 
@@ -171,6 +184,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 
 | Español | Inglés | Definición | Sección |
 |---|---|---|---|
+| manifiesto | manifest | `lake-manifest.json`: las versiones exactas de las dependencias | 6.4 |
 | máquina de pila | stack machine | Máquina abstracta que opera sobre una pila de valores | 13.6 |
 | medida | measure | Expresión que decrece en cada llamada recursiva | 9.4 |
 | meta | goal | Lo que queda por demostrar: un hueco con su tipo y su contexto | 19.1 |
@@ -201,9 +215,12 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | pánico | panic | Fallo en ejecución que escribe un error y sigue con un valor de relleno | 10.5 |
 | paquete | package | Unidad de distribución de lake: un proyecto con su configuración | 6.4 |
 | par dependiente | dependent pair | Par cuyo segundo tipo depende del valor del primero | 17.1 |
+| parametricidad | parametricity | Propiedad por la que una función genérica no puede inspeccionar sus tipos; solo nombrada | 1.4 |
 | parámetro (de un tipo inductivo) | parameter | Argumento fijo, el mismo en todos los constructores | 16.1, 23.4 |
 | parámetro de tipo | type parameter | Argumento que es un tipo | 1.1, 10.1 |
 | patrón | pattern | Forma con la que se compara un valor en un `match` | 8.2 |
+| permutación | permutation | Dos listas con los mismos elementos, quizá en otro orden; relación `Perm` | 24.4 |
+| plantilla | template | Esqueleto de proyecto que crea `lake new` | 6.4 |
 | plegado de constantes | constant folding | Calcular al compilar las operaciones entre constantes | 13.6 |
 | polimorfismo | polymorphism | Una definición que vale para muchos tipos | 10.1 |
 | polimorfismo de universos | universe polymorphism | Una definición que vale en todos los niveles | 15.3 |
@@ -244,6 +261,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | Español | Inglés | Definición | Sección |
 |---|---|---|---|
 | semántica de paso grande | big-step semantics | Relación que dice directamente a qué valor se evalúa una expresión | 23.7 |
+| sentencia | statement | En Python y TypeScript, lo que se ejecuta por su efecto y no vale nada; Lean no las tiene | 7.1 |
 | sobrecarga | overloading | Un mismo nombre para operaciones distintas según el tipo | 11.1 |
 | subtipo | subtype | `{ x : α // p x }`: un dato con una prueba sobre él | 17.2 |
 | suma (tipo) | sum type | Tipo con varias variantes, cada una con sus datos | 3.5, 8.3 |
@@ -267,6 +285,8 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | tipo recursivo | recursive type | Tipo inductivo que aparece en los argumentos de sus constructores | 8.5 |
 | tipo refinado | refinement type | Tipo de datos restringido por una propiedad | 17.2 |
 | tipo vacío | empty type | El que no tiene valores | 1.2 |
+| token | token | Unidad léxica: un número, un nombre, un operador | 6.5, 13.4 |
+| toolchain | toolchain | Conjunto de herramientas de una versión de Lean: `lean`, `lake` y la biblioteca | 6.1 |
 | totalidad | totality | Propiedad de un lenguaje total | 4.6, 9.3 |
 
 ## U–V
@@ -275,6 +295,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 |---|---|---|---|
 | unificar | unify | Encontrar valores para los huecos que hagan coincidir dos expresiones | 19.2 |
 | unión discriminada | discriminated (tagged) union | Suma en la que cada variante lleva una etiqueta | 4.5 |
+| unit (tipo) | unit type | El tipo con un único valor; corresponde a $\top$ | 3.5, 7.7 |
 | universo | universe | Tipo cuyos habitantes son tipos: `Prop`, `Type`, `Type 1`… | 15.1 |
 | variable libre | free variable | La que no está ligada por ninguna $\lambda$ | 3.2 |
 | variable ligada | bound variable | La que introduce una $\lambda$, y solo tiene sentido dentro de su cuerpo | 3.2 |
@@ -313,28 +334,35 @@ Para quien llegue desde un mensaje de error o desde otro libro.
 | erasure | borrado |
 | excluded middle | tercero excluido |
 | exhaustiveness | exhaustividad |
+| exit code | código de salida |
 | field | campo |
 | free variable | variable libre |
 | goal | meta |
+| grammar | gramática |
 | higher-order function | función de orden superior |
+| identifier | identificador |
 | implicit argument | argumento implícito |
 | index | índice |
 | induction hypothesis | hipótesis de inducción |
 | inductive family / predicate / type | familia inductiva / predicado inductivo / tipo inductivo |
 | inference rule | regla de inferencia |
 | inhabitant, inhabited type | habitante, tipo habitado |
+| injection | inyección |
 | instance | instancia |
 | introduction rule | regla de introducción |
 | judgment | juicio |
 | kernel | kernel, núcleo |
 | large elimination | eliminación grande |
+| lexer | analizador léxico |
 | measure | medida |
 | monad | mónada |
 | namespace | espacio de nombres |
 | noncomputable | no computable |
 | normal form | forma normal |
 | overloading | sobrecarga |
+| parser | analizador sintáctico |
 | pattern matching | coincidencia de patrones |
+| permutation | permutación |
 | premise | premisa |
 | proof by contradiction | reducción al absurdo |
 | proof irrelevance | irrelevancia de pruebas |
@@ -350,6 +378,7 @@ Para quien llegue desde un mensaje de error o desde otro libro.
 | simp set | conjunto de simplificación |
 | soundness | corrección |
 | specification | especificación |
+| statement | sentencia |
 | strong normalization | normalización fuerte |
 | structure | estructura |
 | subject reduction | preservación de tipos |
@@ -358,12 +387,15 @@ Para quien llegue desde un mensaje de error o desde otro libro.
 | tactic | táctica |
 | tail recursion | recursión de cola |
 | target | objetivo |
+| template | plantilla |
 | trusted computing base | base de confianza |
+| type annotation | anotación de tipo |
 | type ascription | adscripción de tipo |
 | type class | clase de tipos |
 | type family | familia de tipos |
 | typing judgment | juicio de tipado |
 | unify | unificar |
+| unit type | tipo unit |
 | universe | universo |
 | vacuous truth | verdad por vacuidad |
 | weakening | debilitamiento |

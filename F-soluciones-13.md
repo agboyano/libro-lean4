@@ -313,7 +313,7 @@ En el analizador, las cinco funciones se copian cambiando los nombres y el tipo 
 Un menos al principio de un factor se aplica a *otro factor*, y no a una expresión entera: por eso `-x * 2` es `(-x) * 2`. Y `- - x` funciona sin más, porque la llamada es recursiva. El menos de dos operandos no se confunde con este, porque lo consume `parseNegExprRest` cuando viene *después* de un término; en `2 - -3`, el primer menos es de esa función y el segundo, de `parseNegFactor`.
 
 ```lean
-def parseNegExpr (tokens : List Token) : Except ParseError (NegExpr × List Token) := do
+  partial def parseNegExpr (tokens : List Token) : Except ParseError (NegExpr × List Token) := do
     let (first, rest) ← parseNegTerm tokens
     parseNegExprRest first rest
 
