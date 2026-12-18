@@ -145,7 +145,7 @@ def costBind (product quantityText : String) : Option Nat :=
 
 Cada línea dice «haz esto, y llama al resultado así». Es casi el programa de Python, con el nombre a la derecha de cada paso. La sección 12.5 le dará la vuelta.
 
-TypeScript tiene este mismo operador metido en el lenguaje, para un único caso. El *encadenamiento opcional* `?.` aplica lo que le sigue solo si lo anterior no es `undefined`:
+TypeScript tiene este mismo operador metido en el lenguaje, para un único caso. El *encadenamiento opcional* `?.` aplica lo que le sigue solo si lo anterior no es `null` ni `undefined`:
 
 ```typescript
 console.log(menu.get("café")?.toFixed(2)); // 150.00
@@ -343,7 +343,7 @@ El parámetro `f` es un constructor de tipos, y `map` promete, para cualesquiera
 
 ### La clase `Monad`
 
-`>>=` sigue el mismo esquema. Compara los tipos de las dos funciones de la biblioteca, quitándoles los universos:
+`>>=` sigue el mismo esquema. Compara los tipos de las dos funciones de la biblioteca, quitándoles los `Type u_1` y `Type u_2`, que, como en la sección 10.2, se leen `Type`:
 
 ```text
 Option.bind : Option α   → (α → Option β)   → Option β
@@ -370,7 +370,7 @@ instance {ε : Type} : Monad (Except ε) where
 
 La palabra tiene fama de difícil, y no la merece: es el nombre de la clase que captura el patrón de la sección 12.2. Un valor de tipo `m α` es un *paso* que, de alguna manera, produce un `α`; la mónada decide qué significa «de alguna manera». En `Option`, que puede no producirlo. En `Except ε`, que en su lugar puede dar un error. `bind` es la regla para poner un paso detrás de otro, y cada mónada tiene la suya.
 
-La declaración de la biblioteca es más larga que la nuestra. Está repartida en piezas (`pure` es el método de una clase `Pure`, y `bind`, el de otra llamada `Bind`), incluye a `Functor`, porque con `pure` y `bind` se puede escribir `map`, y vale para más universos. `#print Monad` lo muestra todo. Para usarla basta la versión de arriba:
+La declaración de la biblioteca es más larga que la nuestra. Está repartida en piezas (`pure` es el método de una clase `Pure`, y `bind`, el de otra llamada `Bind`), incluye a `Functor`, porque con `pure` y `bind` se puede escribir `map`, y vale para más tipos que los de `Type` (el capítulo 15 explicará cuáles). `#print Monad` lo muestra todo. Para usarla basta la versión de arriba:
 
 ```lean
 #check (Except OrderError)          -- Except OrderError : Type u_1 → Type u_1
@@ -433,7 +433,7 @@ La palabra `do` abre un bloque de pasos, uno por línea y con el mismo sangrado.
 - `let x := valor` es el `let` de siempre, para cálculos que no son pasos.
 - La última línea es el resultado del bloque. `return valor` es `pure valor`.
 
-Parece un programa imperativo, y no lo es. La notación `do` es azúcar sintáctico: una abreviatura que Lean deshace antes de comprobar los tipos.
+Parece un programa imperativo, y no lo es. La notación `do` es azúcar sintáctico: una abreviatura que Lean traduce a `>>=` al leer el bloque, guiándose por el tipo que se espera de él.
 
 > **Definición (Traducción de `do`).** Un bloque `do` se traduce a `>>=` línea a línea:
 >
@@ -470,9 +470,10 @@ def lineCostShort (product quantityText : String) : Except OrderError Nat := do
   return (← priceOf product) * quantity
 
 #eval lineCostShort "café" "2"    -- Except.ok 300
+#eval lineCostShort "paella" "2"  -- Except.error (OrderError.outOfStock "paella" 0)
 ```
 
-Lean saca el paso incrustado a una línea propia, justo antes de la que lo contiene.
+Lean saca el paso incrustado a una línea propia, justo antes de la que lo contiene. Fíjate en lo que eso significa aquí: `priceOf` se da después de `checkStock`, y con un producto que no existe el error que sale primero ya no es el bueno. En una mónada, mover un paso de sitio cambia el programa: `(← …)` abrevia, pero no reordena por ti.
 
 > **Advertencia (`:=` donde hacía falta `←`).** Es el error más frecuente al empezar. `let x := paso` no da el paso: llama `x` al paso mismo, que es un valor de tipo `m α`, no un `α`. El error llega después, cuando `x` se usa como si fuera el resultado. Con `let quantity := quantityText.toNat?` en `costDo`, el producto `price * quantity` se rechaza:
 >
@@ -686,9 +687,9 @@ def reportAll (lines : List (String × String)) : IO Nat := do
 
 ### Por qué en el tipo
 
-En Python, cualquier función puede escribir en un archivo, y su firma no lo dice: `def f(n: int) -> int` puede hacer lo que quiera por el camino. En Lean, el tipo `Nat → Nat` es una garantía: esa función no lee, no escribe y no depende de nada más que de su argumento. Si una función hace algo de eso, su tipo acaba en `IO`. (La única grieta es el pánico de la sección 10.5, que escribe un mensaje sin que el tipo lo diga: es una ayuda para depurar, y para la lógica no existe.)
+En Python, cualquier función puede escribir en un archivo, y su firma no lo dice: `def f(n: int) -> int` puede hacer lo que quiera por el camino. En Lean, el tipo `Nat → Nat` es una garantía: esa función no lee, no escribe y no depende de nada más que de su argumento. Si una función hace algo de eso, su tipo acaba en `IO`. (Hay dos clases de grietas. Unas son ayudas para depurar, que escriben un mensaje sin que el tipo lo diga: el pánico de la sección 10.5 y la orden `dbg_trace`. Las otras son las funciones marcadas `unsafe`, que Lean aísla del resto y que este libro no usa. Para la lógica, ninguna existe.)
 
-Lo que sostiene la garantía es que de `IO` no se sale. No hay ninguna función de tipo `IO α → α` que «saque» el resultado de una acción. La única manera de usarlo es la flecha `←`, dentro de otro bloque `do` de `IO`, que a su vez es una acción. Los efectos son contagiosos hacia arriba: quien ejecuta una acción es una acción.
+Lo que sostiene la garantía es que de `IO` no se sale. Fuera del código marcado `unsafe`, no hay ninguna función de tipo `IO α → α` que «saque» el resultado de una acción. La única manera de usarlo es la flecha `←`, dentro de otro bloque `do` de `IO`, que a su vez es una acción. Los efectos son contagiosos hacia arriba: quien ejecuta una acción es una acción.
 
 Eso ordena los programas. La acción `main` y lo que ella ejecuta forman una capa exterior, que habla con el mundo. Todo lo demás es código puro, que esa capa llama y que no puede llamarla a ella: es lo que se prueba con `#eval`, lo que se reutiliza y, más adelante, lo que se demuestra. Es la separación entre `Main.lean` y la biblioteca que proponía la plantilla del capítulo 6, ahora vigilada por los tipos.
 
@@ -750,7 +751,7 @@ El programa espera en la primera línea hasta que escribes `Ana` y pulsas Intro.
 >
 > Una acción no se puede convertir en texto. La línea que querías es `let line ← stdin.getLine`.
 
-> **Para profundizar (qué hay dentro de `IO`).** `#print IO` responde que `IO` es `EIO IO.Error`, y `#print EIO`, que eso se construye con un tipo llamado `IO.RealWorld`. Por dentro, una acción es una función que recibe «el estado del mundo» y devuelve el resultado, o un error, junto con el mundo siguiente. Ese mundo no contiene nada: es un testigo que pasa de una acción a la siguiente y fija el orden en que se ejecutan. No hace falta saberlo para usar `IO`, pero explica por qué una acción puede ser un valor puro: es una función, y no hace nada hasta que alguien le entrega el mundo. Solo el arranque del programa puede.
+> **Para profundizar (qué hay dentro de `IO`).** `#print IO` responde que `IO` es `EIO IO.Error`, y `#print EIO`, que es `EST ε IO.RealWorld α`: se construye con un tipo llamado `IO.RealWorld`. Por dentro, una acción es una función que recibe «el estado del mundo» y devuelve el resultado, o un error, junto con el mundo siguiente. Ese mundo no contiene nada: es un testigo que pasa de una acción a la siguiente y fija el orden en que se ejecutan. No hace falta saberlo para usar `IO`, pero explica por qué una acción puede ser un valor puro: es una función, y no hace nada hasta que alguien le entrega el mundo. Solo el arranque del programa puede.
 
 ## 12.8 `def main`: programas ejecutables
 
@@ -760,7 +761,7 @@ Ya podemos leer la plantilla del capítulo 6. `def main : IO Unit` es una acció
 
 | Tipo de `main` | El programa… |
 |---|---|
-| `IO Unit` | no mira sus argumentos y termina con el código de salida 0 |
+| `IO Unit` | no mira sus argumentos y termina con el código de salida 0 (o 1, si queda una excepción sin capturar) |
 | `IO UInt32` | termina con el código de salida que la acción produzca |
 | `List String → IO UInt32` | recibe además los argumentos de la línea de órdenes |
 
@@ -1269,7 +1270,7 @@ Organízalo como `pedidos`: una función pura que lea un número de un texto y d
 - `Functor` y `Monad` son clases cuyo parámetro es un constructor de tipos, `Type → Type`, como `Option` o `Except ε`. `Functor` pide `map` (`<$>`); `Monad` pide `pure` y `bind`. Una función con `[Monad m]` sirve para todas las mónadas.
 - La notación `do` es azúcar para `>>=`: `let x ← paso` seguido del resto es `paso >>= fun x => resto`. El `bind` lo decide el tipo. `let x := …` no da ningún paso.
 - `let mut`, `:=` y `for` también son azúcar: el bucle es una recursión con acumulador, y la función sigue siendo pura. `Id.run do` permite usarlos en código sin efectos.
-- Un valor de tipo `IO α` es una acción: describe algo que, al ejecutarse, puede tener efectos y produce un `α`. Las acciones son valores, y solo se ejecutan desde otra acción; en último término, desde `main`. No hay función `IO α → α`, y por eso un tipo sin `IO` garantiza una función pura.
+- Un valor de tipo `IO α` es una acción: describe algo que, al ejecutarse, puede tener efectos y produce un `α`. Las acciones son valores, y solo se ejecutan desde otra acción; en último término, desde `main`. No hay función `IO α → α` (fuera del código `unsafe`), y por eso un tipo sin `IO` garantiza una función pura, salvo las ayudas para depurar.
 - Un programa es una acción `main`, de tipo `IO Unit`, `IO UInt32` o `List String → IO UInt32`. La entrada se lee con `IO.getStdin` y `getLine`, en una función recursiva con `partial`. Conviene una capa fina de `IO` sobre una biblioteca pura.
 - `lake build` traduce cada módulo a C y lo compila a código nativo. Los tipos y las pruebas no llegan al ejecutable.
 - `async`/`await` se parece a `do`, con `then` como `bind`, pero una promesa ya está ejecutándose, `await` solo sirve para promesas y `async` no marca los efectos.

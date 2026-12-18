@@ -221,6 +221,7 @@ def lineCostShort (product quantityText : String) : Except OrderError Nat := do
   return (← priceOf product) * quantity
 
 #eval lineCostShort "café" "2"    -- Except.ok 300
+#eval lineCostShort "paella" "2"  -- Except.error (OrderError.outOfStock "paella" 0)
 
 -- ERROR ESPERADO (Lean 4.36.0): `:=` donde hacía falta `←`
 --   Pruebas.lean:5:9: error(lean.synthInstanceFailed): failed to synthesize instance of type class

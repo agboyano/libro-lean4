@@ -45,7 +45,7 @@ Entre uno y otro hay dos cambios, `Type` por `Prop` y `×` por `∧`, y de ellos
 
 > ¿Qué es `Prop`, y qué son en Lean `∧`, `∨`, `¬` y las demás conectivas? ¿Qué cambia al escribir `theorem` donde antes escribíamos `def`? Y de las trampas que en Python «demostraban» lo falso, ¿cuáles sobreviven?
 
-Las respuestas, por adelantado. `Prop` es el tipo cuyos habitantes son las proposiciones. Las conectivas no son parte del lenguaje: están definidas en la biblioteca con `structure`, `inductive` y `def`, y cada regla del capítulo 2 es un constructor, una proyección, un `match` o una aplicación que ya sabes escribir. `theorem` es `def` con otro nombre. Y de las trampas no sobrevive ninguna que no deje rastro.
+Las respuestas, por adelantado. `Prop` es el tipo cuyos habitantes son las proposiciones. Las conectivas no son parte del lenguaje: están definidas en la biblioteca con `structure`, `inductive` y `def`, y cada regla del capítulo 2 es un nombre de hipótesis, un `fun`, un constructor, una proyección, un `match` o una aplicación que ya sabes escribir. `theorem` es `def` con otro nombre. Y de las trampas no sobrevive ninguna que no deje rastro.
 
 Este capítulo no contiene ideas nuevas. Lo que aparece en él lo derivaste en el capítulo 2, lo escribiste como término en el 3 y lo programaste en el 4, y la sintaxis es la de la Parte II. Lo que cambia es que ahora todo eso es una sola cosa.
 
@@ -142,7 +142,7 @@ example (A B : Prop) (a : A) (b : B) : B ∧ A :=
 
 Lee la cabecera con atención, porque es la forma que tendrán todas. `(A B : Prop)` declara dos proposiciones. `(a : A) (b : B)` declara una prueba de cada una: son las *hipótesis*. Después de los dos puntos va lo que se quiere demostrar. La prueba aplica el teorema `swap` al par `⟨a, b⟩`. Es el problema de la sección 2.7, obtener $B \land A$ de las hipótesis $A$ y $B$ usando `swap`, y volveremos a él.
 
-> **Intuición (una cabecera es un juicio).** La cabecera de un teorema es un juicio de tipado del capítulo 3 escrito en otro orden. Los parámetros son el contexto $\Gamma$; el tipo que sigue a los dos puntos, la conclusión; el cuerpo, el término. El ejemplo anterior es el juicio $a : A,\ b : B \vdash \mathsf{swap}\ \langle a, b \rangle : B \land A$.
+> **Intuición (una cabecera es un juicio).** La cabecera de un teorema es un juicio de tipado del capítulo 3 escrito en otro orden. Los parámetros son el contexto $\Gamma$; el tipo que sigue a los dos puntos, la conclusión; el cuerpo, el término. El ejemplo anterior es el juicio $a : A,\ b : B \vdash \mathsf{swap}\ \langle a, b \rangle : B \land A$. Usar una hipótesis, la regla (Hip), es escribir su nombre.
 
 ### El mismo teorema que en la vista previa
 
@@ -203,6 +203,8 @@ example (A B C D : Prop) (f : A → B) (g : B → C) (h : C → D) : A → D :=
 En la lógica eso es usar un lema, y la sección 4.3 lo anunció: «aplicar un lema a un caso concreto es llamar a una función».
 
 ### En el núcleo
+
+En este libro, «el núcleo» es también la biblioteca que viene con la toolchain, sin Mathlib. No hay que confundirlo con el programa comprobador de la sección 4.7, al que el capítulo 15 llamará por su nombre inglés, *kernel*.
 
 El modus ponens no tiene nombre en la biblioteca, porque no lo necesita: es la aplicación. La transitividad de la implicación tampoco tiene un teorema propio. Tiene algo mejor:
 
@@ -311,7 +313,7 @@ example (A B C : Prop) (p : A ∧ B ∧ C) : B := p.2.1
 > of sort `Prop`
 > ```
 >
-> `Prod` y `And` tienen la misma forma, pero son tipos distintos, uno para datos y otro para pruebas. El constructor anónimo `⟨…⟩` vale para los dos.
+> Las líneas `of sort` dicen en qué familia vive cada tipo: el par, en un `Type` (los detalles de `max ?u…` son del capítulo 15); lo esperado, en `Prop`. `Prod` y `And` tienen la misma forma, pero son tipos distintos, uno para datos y otro para pruebas. El constructor anónimo `⟨…⟩` vale para los dos.
 
 ### En el núcleo
 
@@ -515,13 +517,14 @@ El resto del catálogo, fila por fila:
 | Trampa de la sección 4.6 | En Lean |
 |---|---|
 | recursión sin fin | rechazada: toda recursión debe terminar (el mensaje anterior) |
-| excepciones (`raise`, `throw`) | no existen: una función devuelve siempre un valor de su tipo |
+| excepciones (`raise`, `throw`) | no hay excepciones que escapen al tipo: `throw` (sección 12.5) solo construye un valor de `Except` o una acción `IO`, y el pánico de `a[i]!` (sección 10.5) devuelve un valor de relleno, que exige `Inhabited`; `False` no lo tiene |
 | tipo comodín (`Any`, `any`) | no existe |
-| conversión forzada (`cast`, `as`) | no existe |
+| conversión forzada (`cast`, `as`) | no hay conversión sin justificación |
 | valores nulos | no existen; lo que puede faltar lleva tipo `Option` (sección 10.2) |
-| análisis por casos incompleto | rechazado: `Missing cases` |
+| análisis por casos incompleto (sección 4.5) | rechazado: `Missing cases` |
 | silenciar al verificador (`# type: ignore`) | existe `sorry`, pero deja un aviso (sección 14.8) |
-| autoaplicación con un tipo recursivo (`SelfFn`) | rechazada al declarar el tipo (sección 8.5, «Para profundizar») |
+| autoaplicación con un tipo recursivo (`SelfFn`) | rechazada al declarar el tipo: Lean no admite un tipo que aparezca a la izquierda de una flecha en los argumentos de su propio constructor (mensaje `non positive occurrence`; sección 8.5, «Para profundizar») |
+| errores del verificador (mypy con una `lambda`, sección 4.6) | lo que se cree es solo el comprobador pequeño de la sección 4.7 |
 
 Tampoco sirve `partial def`, la vía de escape de la sección 9.5: Lean solo la concede cuando el tipo del resultado está habitado. El pacto de caballeros de la Parte I se ha vuelto innecesario.
 
@@ -770,7 +773,7 @@ theorem excluded_middle {A : Prop} : A ∨ ¬A :=
 Pruebas.lean:1:8: warning: declaration uses `sorry`
 ```
 
-`sorry` es el hueco de la sección 7.9: un término que Lean acepta con cualquier tipo, también con una proposición. Con él «se demuestra» lo que sea, `False` incluido. Es el heredero de `# type: ignore`, con una diferencia que lo cambia todo: no pasa inadvertido. Lean emite el aviso al compilar, y además deja anotado que el teorema descansa sobre un hueco, de modo que se puede averiguar más tarde, para él y para cualquier otro teorema que lo use. El capítulo 21 enseña a hacer esa consulta.
+`sorry` es el hueco de la sección 7.9: un término que Lean acepta con cualquier tipo, también con una proposición. Con él «se demuestra» lo que sea, `False` incluido. Es el heredero de `# type: ignore`, con una diferencia que lo cambia todo: no pasa inadvertido. Lean emite el aviso al compilar, y además deja anotado que el teorema descansa sobre un hueco, de modo que se puede averiguar más tarde, para él y para cualquier otro teorema que lo use. La sección 19.9 enseña a hacer esa consulta.
 
 Esto precisa una frase de la sección 4.8, que decía que si la segunda línea de `swap` no fuera una demostración, «Lean no lo daría por bueno». Con `sorry` Lean termina de compilar, pero no da nada por bueno: marca el teorema. En este libro, `sorry` aparece solo en las plantillas de los ejercicios.
 
@@ -783,7 +786,7 @@ La sección 5.6 anunció que la biblioteca de Lean tiene el tercero excluido com
 -- Classical.em (p : Prop) : p ∨ ¬p
 ```
 
-No lo usaremos. Su demostración no es un término hecho con las construcciones de este capítulo: descansa sobre axiomas, que son las versiones oficiales de los oráculos del capítulo 5, y el [capítulo 25](25-logica-clasica.md) los presenta. Hasta entonces, todo lo que demostremos será con las reglas de introducción y de eliminación.
+No lo usaremos en ninguna demostración (el capítulo 15 lo empleará una vez, en un experimento). Su demostración no es un término hecho con las construcciones de este capítulo: descansa sobre axiomas, uno de los cuales, `Classical.choice`, es la versión oficial de un oráculo como los del capítulo 5, y el [capítulo 25](25-logica-clasica.md) los presenta. Hasta entonces, todo lo que demostremos será con las reglas de introducción y de eliminación.
 
 ### Lo que sí se puede demostrar
 
@@ -828,7 +831,7 @@ theorem dne_from_peirce {A : Prop} (peirce : (¬A → A) → A) (nnA : ¬¬A) : 
 
 En `peirce_from_em`, `absurd (notA a)` se usa como prueba de `B`; en `dne_from_peirce`, la ley de Peirce se pide con `False` en el lugar de `B`, y por eso su tipo se puede escribir `(¬A → A) → A`.
 
-¿Son constructivas estas demostraciones? Sí, y en este capítulo todavía se puede comprobar leyendo: cada prueba es un término escrito a mano con constructores, proyecciones, `match`, `fun` y aplicaciones, que son las once reglas, y ninguna menciona `Classical.em`, un axioma ni `sorry`. No siempre será tan fácil. Cuando las pruebas las construyan herramientas automáticas, habrá que preguntárselo a Lean, y el capítulo 21 enseña cómo.
+¿Son constructivas estas demostraciones? Sí, y en este capítulo todavía se puede comprobar leyendo: cada prueba es un término escrito a mano con constructores, proyecciones, `match`, `fun` y aplicaciones, que son las once reglas, y ninguna menciona `Classical.em`, un axioma ni `sorry`. No siempre será tan fácil. Cuando las pruebas las construyan herramientas automáticas, habrá que preguntárselo a Lean, con la orden que presenta la sección 19.9 y que el capítulo 21 aplica a las tácticas automáticas.
 
 ### En el núcleo
 
@@ -1157,7 +1160,7 @@ theorem q6 {A B : Prop} : ¬(A → B) → ¬B :=
 
 - `Prop` es el tipo cuyos habitantes son las proposiciones, y cada proposición es un tipo cuyos habitantes son sus pruebas. `a : A`, con `A : Prop`, se lee «`a` es una prueba de `A`». Qué lo distingue de `Type` es asunto del capítulo 15.
 - Un teorema es una definición cuyo tipo es una proposición. `theorem` tiene la forma de `def`, y Lean comprueba una prueba como comprueba cualquier definición: verificando su tipo. `example` es un teorema sin nombre. Los parámetros de la cabecera son las hipótesis.
-- La implicación es el tipo función: se introduce con `fun` y se elimina aplicando. `And` e `Iff` son estructuras; `Or`, `True` y `False`, tipos inductivos con dos, uno y cero constructores; `Not A` es, por definición, `A → False`. Cada regla del capítulo 2 es un constructor, una proyección, un `match` o una aplicación.
+- La implicación es el tipo función: se introduce con `fun` y se elimina aplicando. `And` e `Iff` son estructuras; `Or`, `True` y `False`, tipos inductivos con dos, uno y cero constructores; `Not A` es, por definición, `A → False`. Cada regla del capítulo 2 es un nombre de hipótesis, un `fun`, un constructor, una proyección, un `match` o una aplicación.
 - Los ejemplos con nombre de la Parte I se escriben en Lean con el mismo término que tenían en el capítulo 3, y casi todos tienen un equivalente en la biblioteca: `And.symm`, `Or.symm`, `False.elim`, `mt`, `and_imp`, `Function.comp`. El `absurd` de la biblioteca no es el de la Parte I: recibe una prueba y su refutación.
 - No hay trampas sin rastro: la recursión circular se rechaza por no terminar, el `match` incompleto por `Missing cases`, no existen `Any` ni las conversiones forzadas, y `sorry` deja un aviso. El análisis por casos es exhaustivo sin rama final, y `Or` lleva la etiqueta incorporada.
 - `excluded_middle` no se puede completar, con el mismo error que en Python. Sí se demuestran `not_not_excluded_middle` y las conversiones entre principios clásicos, con el principio como hipótesis. `Classical.em` existe en la biblioteca y descansa sobre axiomas (capítulo 25).

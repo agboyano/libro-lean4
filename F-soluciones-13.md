@@ -101,7 +101,7 @@ El nivel dice cuánto «aguanta» el lugar donde se escribe la expresión. Una s
 
 La respuesta a las dos preguntas está en la gramática, `expr → term (("+" | "-") term)*`, y en cómo la recorre el analizador. El operando izquierdo de una resta es todo lo acumulado hasta entonces, que puede ser otra suma o resta: nivel 1. El derecho es un único término: nivel 2. Por eso `(10 - 4) - 3` pierde los paréntesis y `10 - (4 - 3)` los conserva. Lo mismo vale, un nivel más abajo, para `*` y `/`.
 
-El quinto ejemplo muestra que `pretty` conserva paréntesis que un matemático quitaría: `… + (d + e)` es un árbol distinto de `(… + d) + e`, aunque valgan lo mismo, y la propiedad que pedíamos habla de árboles. La comprobación final es la conjetura de la sección 13.8 con `pretty` en lugar de `render`, y tiene el mismo defecto: es falsa para los árboles con literales negativos.
+El quinto ejemplo muestra que `pretty` conserva paréntesis que un matemático quitaría: `… + (d + e)` es un árbol distinto de `(… + d) + e`, aunque valgan lo mismo, y la propiedad que pedíamos habla de árboles. La comprobación final es la conjetura de la sección 13.8 con `pretty` en lugar de `render`, y tiene el mismo defecto: es falsa para los árboles con literales negativos o con nombres de variable que no son identificadores.
 
 ## Ejercicio 13.4
 

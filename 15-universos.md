@@ -105,7 +105,7 @@ of sort `Type 2` but is expected to have type
 of sort `Type 1`
 ```
 
-El mensaje dice que `Type` tiene tipo `Type 1`, y no `Type`, que es lo que se esperaba. Las líneas `of sort` añaden el piso siguiente: `Type 1` vive en `Type 2`, y `Type`, en `Type 1`. Las verás en todos los errores de universos.
+El mensaje dice que `Type` tiene tipo `Type 1`, y no `Type`, que es lo que se esperaba. Las líneas `of sort` añaden el piso siguiente: `Type 1` vive en `Type 2`, y `Type`, en `Type 1`. Las verás en los errores `Type mismatch` cuando los dos tipos viven en universos distintos.
 
 ### La razón
 
@@ -369,7 +369,7 @@ La primera línea sigue la regla del máximo. El tipo `(α : Type) → α → α
 #check (α : Type 7) → (x : α) → x = x    -- ∀ (α : Type 7) (x : α), x = x : Prop
 ```
 
-«Para todo tipo `α` y todo `x` de tipo `α`, `x` es igual a `x`» es una proposición, recorra `α` el piso que recorra.
+La segunda flecha da nombre a un valor, `x`, y no a un tipo, porque el resultado `x = x` lo menciona. Es la misma notación; el capítulo 16 la estudia, y aquí solo nos interesa en qué universo cae. «Para todo tipo `α` y todo `x` de tipo `α`, `x` es igual a `x`» es una proposición, recorra `α` el piso que recorra.
 
 > **Definición (Impredicatividad de `Prop`).** Un tipo función cuyo resultado es una proposición es una proposición, sea cual sea el universo del argumento. Dicho de otro modo: un «para todo» sobre cualquier tipo, incluido `Prop` mismo, sigue viviendo en `Prop`. Se dice que `Prop` es *impredicativo* (impredicative). Los universos `Type u` son *predicativos*: cuantificar sobre un universo da un tipo de un universo mayor.
 
@@ -420,6 +420,8 @@ end
 
 `imax u v` es el «máximo impredicativo»: vale 0 cuando `v` es 0, y `max u v` en los demás casos. Si el resultado es una proposición (`v` es 0), la función es una proposición. Si no, rige el máximo: lo que vimos con `Type u` y `Type v` en la sección 15.3 era el caso en que ninguno de los dos niveles es 0. La regla vale igual para las flechas con nombre.
 
+La excepción alcanza también a los tipos inductivos: uno declarado en `Prop` puede guardar en sus constructores datos de cualquier universo sin subir de piso. El capítulo 17 lo aprovechará para el cuantificador existencial; el precio es la restricción de eliminación de la sección 15.6.
+
 Una consecuencia que confunde las primeras veces: cuando el resultado es una proposición y el argumento no lo es, Lean muestra la flecha con `∀` aunque nadie haya puesto nombre al argumento.
 
 ```lean
@@ -455,9 +457,9 @@ def certified : Checked (True ∨ ¬True) := ⟨5, Classical.em True⟩
 #eval certified          -- { value := 5, ok := _ }
 ```
 
-La primera cosa que mirar es el `_` de la última línea. `#eval` compila la expresión y la ejecuta (sección 14.9), y al mostrar el resultado no tiene nada que poner en el campo `ok`: en el valor compilado, ese campo no existe.
+La primera cosa que mirar es el `_` de la última línea. `#eval` compila la expresión y la ejecuta (sección 14.9). Al mostrar el resultado, Lean pone `_` en el campo `ok`: de una prueba no hay nada que enseñar. Que en el valor compilado ese campo ni siquiera existe lo muestra lo siguiente.
 
-La segunda es de dónde viene la prueba. `Classical.em True` usa el tercero excluido de la biblioteca, que según las secciones 5.6 y 14.8 descansa sobre axiomas: constantes sin definición, para las que no hay código que ejecutar. Si el programa necesitara la prueba para correr, no podría correr. Corre, y devuelve 5.
+La segunda es de dónde viene la prueba. `Classical.em True` usa el tercero excluido de la biblioteca, que según las secciones 5.6 y 14.8 descansa sobre axiomas: constantes sin definición, para las que no hay código que ejecutar. Si el programa necesitara la prueba para correr, no podría correr. Corre, y devuelve 5. (Es la única vez que lo usaremos antes del capítulo 25, y lo hacemos precisamente porque no se puede ejecutar.)
 
 > **Nuevo concepto (Borrado de pruebas).** Al compilar, Lean elimina las pruebas: los argumentos, campos y resultados cuyo tipo es una proposición no generan código ni ocupan memoria. Se llama *borrado de pruebas* (proof erasure). También se borran los tipos que se pasan como argumentos. Es correcto porque ningún cálculo puede depender de una prueba, y eso lo garantiza la restricción que viene a continuación.
 
@@ -531,7 +533,7 @@ Quien llega de otros lenguajes ve `Prop` y piensa en `bool`. La sección 7.4 ya 
 | `true` / `True` | un valor | un tipo con una prueba, `trivial` |
 | Operaciones | `&&`, `\|\|`, `!`, `==`: funciones que calculan | `∧`, `∨`, `¬`, `=`: forman enunciados |
 | Qué se hace con ellos | evaluar, con `#eval` | demostrar, con un término |
-| Tercero excluido | se comprueba caso a caso | no tiene prueba (sección 14.8) |
+| Tercero excluido | se comprueba caso a caso | no tiene prueba sin axiomas (sección 14.8) |
 
 La última fila merece un experimento. En `Bool` el tercero excluido es un cálculo:
 
@@ -613,7 +615,7 @@ Eso es comprobar una demostración. La frase de la sección 4.7, «comprobar una
 
 Compara con la sección 4.6, donde un error de mypy con una `lambda` bastó para «demostrar» lo falso: allí el verificador era todo lo que había.
 
-Conviene decir también qué no garantiza. El kernel certifica que el término tiene el tipo, no que el tipo diga lo que tú crees que dice: si enuncias mal un teorema, tendrás una demostración impecable de otra cosa. Y admite lo que se le ordene admitir: un axioma es una declaración sin término, y `sorry` se apoya en uno. Al fiarte de un teorema de Lean te fías de tres cosas: del kernel, de los axiomas que el teorema use, que se pueden listar (capítulo 21), y de tu lectura del enunciado.
+Conviene decir también qué no garantiza. El kernel certifica que el término tiene el tipo, no que el tipo diga lo que tú crees que dice: si enuncias mal un teorema, tendrás una demostración impecable de otra cosa. Y admite lo que se le ordene admitir: un axioma es una declaración sin término, y `sorry` se apoya en uno. Al fiarte de un teorema de Lean te fías de tres cosas: del kernel, de los axiomas que el teorema use, que se pueden listar (capítulos 19 y 25), y de tu lectura del enunciado.
 
 ## Ejercicios
 

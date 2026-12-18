@@ -377,7 +377,7 @@ function evaluate(env: Map<string, number>, e: Expr): Result {
 }
 ```
 
-Esta versión es la de Lean con la propagación escrita a mano: cada `if (!x.ok) return x;` es un `←`. Los tres lenguajes representan el árbol igual de bien. La diferencia está en lo que garantizan sobre la función: ni Python ni TypeScript comprueban que `evaluate` termine, y en ninguno de los dos se puede enunciar, y menos demostrar, que dos funciones sobre árboles dan siempre el mismo resultado.
+Esta versión es la de Lean con la propagación escrita a mano: cada `if (!x.ok) return x;` es un `←`. (Con un divisor negativo, `//` y `Math.floor` no redondean como Lean: `7 / -2` es `-3` en Lean y `-4` en Python y TypeScript; véase la sección 7.7. Para esta comparación da igual.) Los tres lenguajes representan el árbol igual de bien. La diferencia está en lo que garantizan sobre la función: ni Python ni TypeScript comprueban que `evaluate` termine, y en ninguno de los dos se puede enunciar, y menos demostrar, que dos funciones sobre árboles dan siempre el mismo resultado.
 
 ## 13.4 Analizador léxico
 
@@ -502,7 +502,7 @@ def lexStep (pending : Pending) (c : Char) : Option (List Token × Pending) :=
 - Un espacio termina lo que hubiera y no añade nada.
 - Un signo termina lo que hubiera y añade su token.
 
-Es un autómata finito con tres estados. El analizador completo es la función que lo hace avanzar por la lista:
+Es un autómata con tres clases de estado, dos de ellas con un dato acumulado (el valor leído o las letras leídas). El analizador completo es la función que lo hace avanzar por la lista:
 
 ```lean
 def tokenizeFrom (column : Nat) (pending : Pending) : List Char → Except ParseError (List Token)
@@ -674,7 +674,7 @@ with errors
 failed to infer structural recursion:
 ```
 
-El analizador termina siempre: toda función de análisis que acaba bien ha consumido al menos un token, así que cada vuelta de los bucles y cada bajada a un paréntesis trabaja con una lista más corta. Pero la recursión no es estructural. Mira `parseExprRest (.add left right) rest`: ese `rest` no es la cola de la lista que la función recibió. Es lo que devolvió `parseTerm`, y que sea más corto que la entrada es una propiedad de `parseTerm` que habría que demostrar. Lean no la adivina, `termination_by` nos pediría esa demostración, y para escribirla hacen falta las tácticas de la Parte IV.
+El analizador termina siempre: `parseExpr`, `parseTerm` y `parseFactor`, cuando acaban bien, han consumido al menos un token, y cada vuelta de los bucles `…Rest` consume además su operador; así que cada vuelta y cada bajada a un paréntesis trabaja con una lista más corta. Pero la recursión no es estructural. Mira `parseExprRest (.add left right) rest`: ese `rest` no es la cola de la lista que la función recibió. Es lo que devolvió `parseTerm`, y que sea más corto que la entrada es una propiedad de `parseTerm` que habría que demostrar. Lean no la adivina, `termination_by` nos pediría esa demostración, y para escribirla hacen falta las tácticas de la Parte IV.
 
 Había una alternativa sin demostraciones, el combustible de la sección 9.5, que ensucia cada función con un caso, «se acabó el combustible», que no puede darse. Hemos preferido `partial` y decirlo abiertamente. Es el momento de recordar lo que cuesta:
 
@@ -683,7 +683,7 @@ Había una alternativa sin demostraciones, el combustible de la sección 9.5, qu
 -- opaque Evaluator.parseExpr : List Token → Except ParseError (Expr × List Token)
 ```
 
-Para la lógica de Lean, `parseExpr` es una función cualquiera de ese tipo, sin cuerpo. Se ejecuta con normalidad, pero no se puede demostrar nada sobre ella: ni que termina, ni que `parse "1 + 2"` es el árbol que acabamos de ver. Lo mismo vale para `parseAll` y `parse`, que son definiciones corrientes pero dependen de ella. En el capítulo 24 esto tendrá una consecuencia precisa: los teoremas hablarán de árboles, de `Expr`, y no de textos. Que el árbol corresponda a lo que el usuario escribió quedará fuera de lo verificado, confiado a ejemplos como los de arriba. Es una frontera razonable, porque los errores de un analizador se ven enseguida, pero es una frontera, y conviene saber dónde está.
+Para la lógica de Lean, `parseExpr` es una función cualquiera de ese tipo, sin cuerpo. Se ejecuta con normalidad, pero no se puede demostrar nada sobre ella: ni que termina, ni que `parse "1 + 2"` es el árbol que acabamos de ver. Lo mismo vale para `parseAll` y `parse` en cuanto llegan a llamarla: son definiciones corrientes, pero todo lo que dependa de `parseExpr` queda fuera del alcance de una demostración. En el capítulo 24 esto tendrá una consecuencia precisa: los teoremas hablarán de árboles, de `Expr`, y no de textos. Que el árbol corresponda a lo que el usuario escribió quedará fuera de lo verificado, confiado a ejemplos como los de arriba. Es una frontera razonable, porque los errores de un analizador se ven enseguida, pero es una frontera, y conviene saber dónde está.
 
 > **Advertencia (`partial` exige un tipo habitado).** Sin `Inhabited` en la cláusula `deriving` de `ParseError`, Lean rechaza el bloque `mutual`:
 >
@@ -1069,11 +1069,11 @@ Que las dos sesiones coincidan no es casualidad, o eso esperamos. A lo largo del
 
 1. **`simplify` preserva el significado.** Para todo entorno `env` y toda expresión `e`, `eval env (simplify e)` es igual a `eval env e`: el mismo valor, o el mismo error.
 2. **El compilador es correcto.** Para todo entorno `env`, toda expresión `e` y toda pila `stack`: si `eval env e` es `.ok v`, entonces `run env (compile e) stack` es `.ok (v :: stack)`; y si `eval env e` es un error, `run env (compile e) stack` es ese mismo error.
-3. **Los dos caminos coinciden.** Para todo `env` y toda `e`, `evalCompiled env e` es igual a `eval env e`. En consecuencia, también `evaluate true env e` y `evaluate false env e`.
+3. **Los dos caminos coinciden.** Para todo `env` y toda `e`, `evalCompiled env e` es igual a `eval env e`. Junto con la propiedad 1, también coinciden `evaluate true env e` y `evaluate false env e`.
 4. **`eval` nunca devuelve `stackUnderflow`.** Junto con la propiedad 2, dice que el código que sale de `compile` jamás deja a la máquina sin operandos.
 5. **`eval` refina a `evalOrZero`.** Si `eval env e` es `.ok v`, entonces `evalOrZero env e` es `v`.
 
-Fíjate en la forma de la segunda. Habla de una pila cualquiera, no de la pila vacía, aunque el programa solo usa la vacía. Es la idea de la sección 13.6, «el código de una expresión añade su valor a la pila que encuentre», dicha con precisión. La tercera, que es la que le importa al usuario, saldrá de ella como caso particular. El capítulo 24 explicará por qué hay que demostrar la versión general para obtener la particular.
+Fíjate en la forma de la segunda. Habla de una pila cualquiera, no de la pila vacía, aunque el programa solo usa la vacía. Es la idea de la sección 13.6, que el código de una expresión «deja su valor en la cima de la pila y no toca lo que había debajo», dicha con precisión. La tercera, que es la que le importa al usuario, saldrá de ella como caso particular. El capítulo 24 explicará por qué hay que demostrar la versión general para obtener la particular.
 
 ### Comprobar no es demostrar
 
@@ -1140,7 +1140,7 @@ La primera dice que simplificar dos veces no mejora lo que se consigue con una. 
 -- Except.error (Evaluator.ParseError.unexpectedToken (Evaluator.Token.minus))
 ```
 
-Un árbol puede contener el número `-3`, y nuestro analizador no entiende el texto `-3`. La propiedad necesita una hipótesis, que el árbol no tenga literales negativos, y nadie se habría dado cuenta mirando las muestras, porque todas salen del analizador. Enunciar bien es la mitad del trabajo de verificar, y a veces es la mitad difícil.
+Un árbol puede contener el número `-3`, y nuestro analizador no entiende el texto `-3`. La propiedad necesita hipótesis: que el árbol no tenga literales negativos y que cada variable tenga un nombre que el léxico lea como un identificador (una letra seguida de letras o cifras; `Expr.var "2"` se escribe `2` y vuelve como un número). Nadie se habría dado cuenta mirando las muestras, porque todas salen del analizador; y no es un caso teórico, porque el simplificador fabrica literales negativos: `showSimplified "x * (1 - 2)"` da `"(x * -1)"`, que no se puede volver a analizar. Enunciar bien es la mitad del trabajo de verificar, y a veces es la mitad difícil.
 
 ### El puente
 
@@ -1341,7 +1341,7 @@ error: división entre cero
 - El analizador sintáctico lleva `partial`, porque su recursión no es estructural y demostrar que termina pide tácticas. El precio es que es opaco: nada se podrá demostrar sobre él.
 - Con errores de por medio, simplificaciones «evidentes» como `e * 0 → 0` son falsas. `simplify` solo pliega constantes y elimina sumas con cero y productos por uno.
 - `compile` traduce una expresión a instrucciones de una máquina de pila, y `run` las ejecuta. La máquina comparte el tipo de errores con `eval` para que sus resultados se puedan comparar con una igualdad.
-- Una propiedad comprobada con ejemplos no está demostrada, y una mal enunciada puede pasar todas las pruebas. Las del evaluador se demostrarán en los capítulos 23 y 24, y para eso `eval`, `simplify`, `compile` y `run` son totales, estructurales y sin `partial`.
+- Una propiedad comprobada con ejemplos no está demostrada, y una mal enunciada puede pasar todas las pruebas. Las propiedades 1, 2 y 3 se demostrarán en el capítulo 24, y la 5 será un ejercicio suyo; el capítulo 23 comparará `eval` con una definición por reglas. Para eso, `eval`, `simplify`, `compile` y `run` son totales, estructurales y sin `partial`.
 
 ## Conceptos introducidos
 

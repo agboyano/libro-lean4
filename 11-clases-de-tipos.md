@@ -283,7 +283,7 @@ Es `containsBy` sin el argumento `eq`. El `==` del cuerpo es el método de `BEq`
 > Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 > ```
 >
-> Cuando el tipo del mensaje es una variable, como `α`, el remedio es añadir el argumento de instancia a la cabecera. Cuando es un tipo concreto, como `Monoid Bool` o `BEq Money`, falta declarar la instancia, y debe estar declarada *antes* del punto en que se usa. Hay un tercer mensaje, `typeclass instance problem is stuck`: Lean no ha llegado a buscar, porque todavía no sabe de qué tipo se trata. Se arregla diciéndoselo con una adscripción, como en `(Monoid.empty : Nat)`.
+> Cuando el tipo del mensaje es una variable, como `α`, el remedio es añadir el argumento de instancia a la cabecera. Cuando es un tipo concreto, como `Monoid Bool` o `BEq Money`, falta declarar la instancia, y debe estar declarada *antes* del punto en que se usa. Si lo que falta es saber el tipo, el mensaje lo dice con un hueco: `#eval Monoid.empty` responde `failed to synthesize instance of type class Monoid ?m.2`, y dentro de una definición Lean lo dice de otro modo, `typeclass instance problem is stuck`. Un `?m` en la línea sangrada no es una variable de tipo como `α`, sino el hueco de la sección 10.2: Lean no ha podido buscar porque no sabe de qué tipo se trata. Se arregla diciéndoselo con una adscripción, como en `(Monoid.empty : Nat)`.
 
 ## 11.4 Clases de la biblioteca
 
@@ -519,7 +519,7 @@ def count : Nat := 7
 #check (count : Int)    -- ↑count : Int
 ```
 
-`count` no es un literal, así que `OfNat` no interviene. Cuando una expresión tiene un tipo y se espera otro, Lean busca, antes de dar el error `Type mismatch`, una función de conversión registrada entre los dos, y si la encuentra la inserta. A esas conversiones automáticas se las llama *coerciones* (coercions), y la flecha `↑` marca el punto en que Lean ha insertado una. Se registran como instancias de unas clases dedicadas a ello, de modo que el mecanismo es el de todo el capítulo. La biblioteca registra pocas, porque una conversión que no se ve puede sorprender, y la de `Nat` a `Int` es la única que hemos necesitado.
+`count` no es un literal, así que `OfNat` no interviene. Cuando una expresión tiene un tipo y se espera otro, Lean busca, antes de dar el error `Type mismatch`, una función de conversión registrada entre los dos, y si la encuentra la inserta. A esas conversiones automáticas se las llama *coerciones* (coercions), y la flecha `↑` marca el punto en que Lean ha insertado una. Se registran como instancias de unas clases dedicadas a ello, de modo que el mecanismo es el de todo el capítulo. La biblioteca registra pocas, porque una conversión que no se ve puede sorprender. Ya conocías otras dos sin saberlo: la que convertía `2 < 5` en `decide (2 < 5)` cuando se esperaba un `Bool` (sección 7.7), y la que convierte una condición booleana `b` de un `if` en la proposición `b = true`. Esas dos no se marcan con `↑`: Lean escribe directamente el resultado de la conversión.
 
 ### `Inhabited`: un valor por omisión
 
@@ -556,7 +556,7 @@ def firstOr {α : Type} [Inhabited α] (l : List α) : α :=
 #eval firstOr ([] : List Money)      -- { cents := 0 }
 ```
 
-La sección 10.7 mostró que la función `Option α → α` no existe para un `α` cualquiera. Con `[Inhabited α]` sí existe: la hipótesis «`α` tiene un habitante» es justo lo que faltaba. También era esta la exigencia de `partial` en la sección 9.5, que pedía que el tipo del resultado estuviera habitado: Lean lo comprueba buscando una instancia.
+La sección 10.7 mostró que la función `Option α → α` no existe para un `α` cualquiera. Con `[Inhabited α]` sí existe: la hipótesis «`α` tiene un habitante» es justo lo que faltaba. También era esta la exigencia de `partial` en la sección 9.5, que pedía un habitante del tipo de la función: Lean lo busca, entre otras vías, con una instancia de `Inhabited` (también le vale un parámetro del mismo tipo que el resultado).
 
 ## 11.5 Instancias que dependen de otras
 
@@ -610,7 +610,7 @@ Casi todas las instancias de los tipos genéricos de la biblioteca son recetas d
 #eval (default : Nat × String × Bool)    -- (0, "", false)
 ```
 
-Una lista se puede mostrar si se pueden mostrar sus elementos; dos pares se pueden comparar si se pueden comparar sus componentes. Cuando en el capítulo 10 `#eval` mostraba `[(2, "sol"), (3, "luna")]`, la resolución había montado un `Repr (List (Nat × String))` con la receta de las listas, la de los pares, y las instancias de `Nat` y `String`. Y `elem (2, "dos") […]`, en la sección 11.3, funcionó porque existe `instBEqProd`.
+Una lista se puede mostrar si se pueden mostrar sus elementos; dos pares se pueden comparar si se pueden comparar sus componentes. Cuando en el capítulo 10 `#eval` mostraba `[(2, "sol"), (3, "luna"), (5, "mar")]`, la resolución había montado un `Repr (List (Nat × String))` con la receta de las listas, la de los pares, y las instancias de `Nat` y `String`. Y `elem (2, "dos") […]`, en la sección 11.3, funcionó porque existe `instBEqProd`.
 
 Para un tipo recursivo propio, la instancia se apoya en una función recursiva que se define antes. La igualdad de dos árboles, que necesita la de sus valores:
 
@@ -857,7 +857,7 @@ Para que `Money` fuera `Combinable` hemos escrito `combine` dentro de la clase `
 error: Value of type variable "T" of "combine_all" cannot be "int"  [type-var]
 ```
 
-`int` no tiene método `combine`, y no es nuestro: no podemos abrir su declaración y añadírselo. Con `combineAllOf([1, 2, 3], 0)`, tsc dice lo mismo: `Type 'number' is not assignable to type 'Combinable<number>'`. En estos lenguajes, quien decide qué interfaces cumple un tipo es quien lo declara. Para los tipos ajenos queda envolverlos en una clase propia.
+`int` no tiene método `combine`, y no es nuestro: no podemos abrir su declaración y añadírselo. Con `combineAllOf([1, 2, 3], 0)`, tsc dice lo mismo: `Type 'number' is not assignable to type 'Combinable<number>'`. En estos lenguajes, quien decide qué interfaces cumple un tipo es, normalmente, quien lo declara. Para los tipos ajenos queda envolverlos en una clase propia (TypeScript permite además ampliar a posteriori la interfaz `Number` y su prototipo, pero el cambio es global y se desaconseja).
 
 En Lean, `instance : Monoid Nat` es una declaración suelta. No toca `Nat` ni toca `Monoid`, y puede escribirla quien declara el tipo, quien declara la clase o un tercero. En el ejemplo de la cafetería añadimos un `Ord` para los pares sin ser dueños de `Ord` ni de `Prod`.
 
@@ -936,7 +936,7 @@ La misma expresión que unas líneas antes valía `9` vale ahora `24`. No lo hag
 | | Python (`Protocol`) | TypeScript (`interface`) | Lean (`class`) |
 |---|---|---|---|
 | Dónde se escribe la implementación | en la clase del tipo | en la clase del tipo, o en un objeto aparte que se pasa a mano | en una `instance` aparte |
-| Añadir la capacidad a un tipo ajeno | no (hay que envolverlo) | no, salvo con el objeto aparte | sí |
+| Añadir la capacidad a un tipo ajeno | no (hay que envolverlo) | no, salvo con el objeto aparte (o modificando el prototipo, para todo el programa) | sí |
 | Quién elige la implementación | el objeto, al ejecutar | el objeto, al ejecutar | el compilador, por el tipo |
 | Operaciones sin valor del tipo (`empty`, `default`, literales) | no | solo en el objeto aparte | sí |
 | Elementos de tipos distintos en una lista | sí | sí | no (hace falta un tipo suma) |

@@ -32,7 +32,7 @@ variable (α : Type u) (β : Type v) (P : Prop)
 end
 ```
 
-Lean escribe los argumentos de `max` en el orden en que los encuentra: `max v u` es lo mismo que `max u v`. En la tercera línea, `α → Type` menciona a `α`, de nivel `u`, y a `Type`, que vive en `Type 1`.
+El orden en que Lean escribe los argumentos de `max` no significa nada: `max v u` es lo mismo que `max u v`. En la tercera línea, `α → Type` menciona a `α`, de nivel `u`, y a `Type`, que vive en `Type 1`.
 
 Las dos líneas que se parecen son las últimas. `α → Prop` es el tipo de las funciones que a cada `α` le asignan *una proposición*; su resultado es el universo `Prop`, que es un habitante de `Type`, y el tipo entero es un tipo de datos del piso de `α`. `α → P` es el tipo de las funciones que a cada `α` le asignan *una prueba de la proposición `P`*; su resultado es una proposición, y por la impredicatividad el tipo entero es una proposición, que Lean muestra con `∀`. La cuarta línea es el caso contrario: una función que recibe una prueba y entrega un dato es un dato.
 
