@@ -4,7 +4,7 @@ Libro introductorio a Lean 4, en español, para lectores con formación de grado
 
 **Versión fijada:** Lean 4 **v4.36.0** (toolchain `leanprover/lean4:v4.36.0`). Las Partes I–VI usan solo el núcleo de Lean; Mathlib (tag `v4.36.0`) aparece únicamente en la Parte VII. Lean publica una versión menor aproximadamente cada mes: para reproducir los ejemplos hay que usar exactamente esta toolchain.
 
-**Estado:** escritos el prefacio y los capítulos 1–22 (Partes I a IV completas; la Parte V, empezada). Los demás enlaces apuntan a los nombres de archivo que tendrá cada capítulo.
+**Estado:** escritos el prefacio y los capítulos 1–23 (Partes I a V completas). Los demás enlaces apuntan a los nombres de archivo que tendrá cada capítulo.
 
 ## Archivos de trabajo (no forman parte del libro)
 
