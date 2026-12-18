@@ -416,12 +416,17 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 | verificación extrínseca / intrínseca | 24.6 | Teorema aparte / propiedad en el tipo. `sort : (l) → { r // Sorted r ∧ Perm l r }`; `SortedList := { l // Sorted l }` con `empty`, `insert`, `ofList`. Tabla comparativa | escrito |
 | base de confianza (trusted computing base) | 24.7 | Enunciado (hay que leerlo), kernel, axiomas (`#print axioms`), compilador y entorno de ejecución (no verificados). Fuera: analizador `partial`, `IO`. CompCert, seL4, CakeML nombrados | escrito |
 | resultados de los ejercicios del cap. 24 (no darlos por sabidos) | 24, ejercicios | `mkSub'`, `sub_self_wrong`; `evalOrZero_of_bigStep`, `eval_refines` (propiedad 5 de 13.8); `Perm.symm`, `insertionSort_length`; `Sorted.tail`, `SortedList.tail`; `fakeSort`; `insert_of_sorted`, `insertionSort_of_sorted`, `insertionSort_idempotent`; `run_of_star` | escrito |
-| `axiom`; `propext`, `Quot.sound`, `Classical.choice` | 25.2 | Los tres axiomas del núcleo | planificado |
-| `funext` | 25.3 | Extensionalidad de funciones, derivada de `Quot.sound` | planificado |
-| `Classical.em`, teorema de Diaconescu | 25.4 | El tercero excluido se deriva de los axiomas | planificado |
-| `Classical.byContradiction`, `by_cases` | 25.5 | Reducción al absurdo; análisis por casos sobre una proposición | planificado |
-| `noncomputable` | 25.7 | Definición sin código ejecutable | planificado |
-| `#print axioms` (completo) | 25.8 | Auditoría de axiomas; qué añaden `grind` y `omega` | planificado |
+| `Classical.em` (uso), `dne` | 25.1 | `Classical.em (p : Prop) : p ∨ ¬p` es un teorema; depende de `[propext, Classical.choice, Quot.sound]` | escrito |
+| `axiom`; `propext`, `Quot.sound`, `Classical.choice` | 25.2 | `axiom c : T`: constante sin término, queda en `#print axioms`. `myEm`, `bad : False`. Los tres axiomas de la biblioteca (Mathlib no añade más); axioma ≠ regla de la teoría | escrito |
+| `propext`, `funext`; tipo cociente (`Quot`, `Quot.mk`, `Quot.lift`, `Quot.sound`) | 25.3 | `propext : (a ↔ b) → a = b` (lo usa `simp`). `funext` es teorema, de `Quot.sound`. Cocientes solo nombrados (no se usan). Ninguno de los dos es clásico; no tienen regla de cálculo | escrito |
+| `Classical.choice`, `Classical.choose`, `Classical.choose_spec` | 25.4 | `Nonempty α → α`; salta la restricción de eliminación. `root` (`noncomputable`) | escrito |
+| `Classical.em`, teorema de Diaconescu | 25.4 | Elección + `propext` + `funext` ⇒ `p ∨ ¬p`. Idea en cuatro pasos; prueba completa `em_diaconescu` solo en `Cap25.lean` | escrito |
+| `Classical.byContradiction`, `by_cases` (caso general) | 25.5 | `(¬p → False) → p`, con `apply`. `by_cases` usa `Decidable p` si la hay y `Classical.em` si no. `contrapositive_conv`, `peirce`, `imp_or`, `not_forall_exists` (= `Classical.not_forall`) | escrito |
+| `Decidable` frente a `Classical.em`; `Classical.propDecidable` | 25.6 | Poder averiguar / solo saber. `dne_dec` y `dne_cl`: misma prueba, distinta lista. Un `if` exige `Decidable` | escrito |
+| `noncomputable`; `open … in`, `open Classical in` | 25.7 | Definición sin código: obligatoria si un dato depende de `Classical.choice`. `indicator`, `allZero`; `decide` se detiene en el axioma. Axioma en una prueba no impide ejecutar (`half`) | escrito |
+| `#print axioms` (completo); `native_decide` (solo nombrada) | 25.8 | Qué puede aparecer: nada, `propext`/`Quot.sound`, `Classical.choice`, `sorryAx` (heredado), axiomas propios, axiomas de `native_decide`. Tabla táctica → axiomas (observación de v4.36.0). Rutina de auditoría | escrito |
+| cuándo importa ser constructivo | 25.9 | Verdad: no. Ejecutar: sí (`noncomputable`). Extraer información: sí (`decide`, instancias) | escrito |
+| resultados de los ejercicios del cap. 25 (no darlos por sabidos) | 25, ejercicios | `not_and_or`, `or_of_imp`, `triple_neg`, `contra`, `contra_conv`, `not_not_em`, `and_true_fun`, `double_fun`, `not_and_or_dec`, `drinker`, `big`/`bigComputable`, `t_hand`, `decideAll` | escrito |
 | Mathlib | 26 | Biblioteca matemática de la comunidad | planificado |
 | `by_contra`, `push_neg`, `ring`, `linarith`, `norm_num`, `use` | 26 | Tácticas de Mathlib | planificado |
 | `exact?`, `apply?`, `rw?` | 26 | Búsqueda de lemas | planificado |
