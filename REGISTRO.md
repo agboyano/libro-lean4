@@ -427,6 +427,11 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 | `#print axioms` (completo); `native_decide` (solo nombrada) | 25.8 | Qué puede aparecer: nada, `propext`/`Quot.sound`, `Classical.choice`, `sorryAx` (heredado), axiomas propios, axiomas de `native_decide`. Tabla táctica → axiomas (observación de v4.36.0). Rutina de auditoría | escrito |
 | cuándo importa ser constructivo | 25.9 | Verdad: no. Ejecutar: sí (`noncomputable`). Extraer información: sí (`decide`, instancias) | escrito |
 | resultados de los ejercicios del cap. 25 (no darlos por sabidos) | 25, ejercicios | `not_and_or`, `or_of_imp`, `triple_neg`, `contra`, `contra_conv`, `not_not_em`, `and_true_fun`, `double_fun`, `not_and_or_dec`, `drinker`, `big`/`bigComputable`, `t_hand`, `decideAll` | escrito |
-| Mathlib | 26 | Biblioteca matemática de la comunidad | planificado |
-| `by_contra`, `push_neg`, `ring`, `linarith`, `norm_num`, `use` | 26 | Tácticas de Mathlib | planificado |
-| `exact?`, `apply?`, `rw?` | 26 | Búsqueda de lemas | planificado |
+| Mathlib; `codigo-mathlib/`; `lake init … math`, caché; `import Mathlib` | 26.1–26.2 | Biblioteca única, general y clásica; revisión `v4.36.0`. `ℕ`, `ℤ`, `ℚ`, `ℝ`; `↦` | escrito |
+| `Even` (Mathlib), `List.Perm`, lemas genéricos (`mul_comm`) | 26.3 | `Even a := ∃ r, a = r + r` para cualquier `[Add α]`; un lema por clase de tipos; leer saltando corchetes | escrito |
+| `ring`, `norm_num`, `linarith` | 26.4 | Identidades polinómicas / cuentas con literales / (des)igualdades lineales con hipótesis. `sq_nonneg`; `mul_le_half_sq` | escrito |
+| `use`, `by_contra`, `push Not` (antes `push_neg`, obsoleto en v4.36.0), `ext` | 26.5 | Testigo; reducción al absurdo; negaciones hacia dentro; extensionalidad. `Set α` (estructura sobre `α → Prop`), solo en un ejemplo | escrito |
+| `exact?`, `apply?`, `rw?`; convenciones de nombres; documentación, Loogle | 26.6 | Búsqueda de lemas; `_of_`, `_iff`, `pos`, `nonneg`, `dvd`; `hp.two_le` | escrito |
+| `Nat.Prime`, `Nat.factorial`, `Nat.minFac`, `∣`; `infinite_primes` | 26.7 | Euclides, frase a frase; `Nat.exists_infinite_primes` | escrito |
+| axiomas y `noncomputable` en Mathlib; `Real.sqrt`, `irrational_sqrt_two` | 26.8 | Todo lo que menciona `ℝ` trae los tres axiomas; los reales no se ejecutan | escrito |
+| resultados de los ejercicios del cap. 26 (no darlos por sabidos) | 26, ejercicios | `mul_add`, `neg_le_neg`, `mul_nonneg`, `Dvd.dvd.mul_right`; `sum_sq_ge`, `sq_add_ge`; `prime_dvd_factorial_succ`, `infinite_primes'` | escrito |
