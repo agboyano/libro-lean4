@@ -1,0 +1,47 @@
+# Construye el sitio web del libro y lo publica en GitHub Pages.
+# En la configuración del repositorio: Pages → Source: «GitHub Actions».
+
+name: Sitio web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - name: Preparar los capítulos
+        run: uv run --project sitio python sitio/preparar.py
+      - name: Construir el sitio
+        run: uv run --project sitio mkdocs build --strict -f sitio/build/mkdocs.yml
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+      - name: Comprobar el sitio
+        run: uv run --project sitio python sitio/comprobar.py
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: sitio/build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,60 @@
+# Configuración base del sitio. No se usa directamente: sitio/preparar.py
+# genera sitio/build/mkdocs.yml, que hereda de este archivo y añade
+# docs_dir, site_dir y la navegación (sacada del índice del README).
+
+site_name: "Lean 4 desde Curry-Howard"
+site_description: "Libro introductorio a Lean 4, en español: programas que son pruebas."
+strict: true
+
+theme:
+  name: material
+  language: es
+  font: false
+  features:
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: material/weather-night
+        name: Modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Modo claro
+
+plugins:
+  - search:
+      lang: es
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.highlight:
+      # En la versión de Pygments fijada, «lean» es el analizador de Lean 3.
+      extend_pygments_lang:
+        - name: lean
+          lang: lean4
+  - pymdownx.superfences
+
+extra_css:
+  - https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css
+  - extra/estilo.css
+
+extra_javascript:
+  - extra/katex-init.js
+  - https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js
+  - https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js

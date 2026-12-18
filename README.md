@@ -72,6 +72,19 @@ Libro introductorio a Lean 4, en español, para lectores con formación de grado
 - [E. Símbolos Unicode en el editor](E-unicode.md)
 - F. Soluciones de los ejercicios: un archivo por capítulo, `F-soluciones-01.md` … `F-soluciones-26.md`
 
+## Sitio web
+
+`sitio/` genera una versión web del libro con [MkDocs](https://www.mkdocs.org/) y el tema Material, instalados con [uv](https://docs.astral.sh/uv/). Publica los capítulos, los apéndices y las soluciones; no los archivos de trabajo. Desde la raíz del repositorio:
+
+```bash
+uv run --project sitio python sitio/preparar.py                   # copia los capítulos y genera la navegación
+uv run --project sitio mkdocs serve -f sitio/build/mkdocs.yml     # vista previa en http://127.0.0.1:8000
+uv run --project sitio mkdocs build -f sitio/build/mkdocs.yml     # sitio estático en sitio/build/site
+uv run --project sitio python sitio/comprobar.py                  # comprueba el sitio construido
+```
+
+El orden de los capítulos sale del índice de este README. El flujo `.github/workflows/sitio.yml` construye y publica el sitio en GitHub Pages en cada envío a `main`.
+
 ## Código
 
 Cada capítulo se entrega con sus archivos en `codigo/`:

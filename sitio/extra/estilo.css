@@ -1,0 +1,52 @@
+/* Tipografía de código con cobertura Unicode completa (∀ ∃ → ⟨ ⟩ ℕ ⊢ …). */
+@font-face {
+  font-family: "JuliaMono";
+  src: url("fonts/JuliaMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JuliaMono";
+  src: url("fonts/JuliaMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --md-code-font: "JuliaMono", ui-monospace, monospace;
+  --md-text-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.md-typeset code,
+.md-typeset pre {
+  font-variant-ligatures: none;
+}
+
+/* Las cajas del libro (Definición, Advertencia, Intuición…) son citas. */
+.md-typeset blockquote {
+  border-left: 0.2rem solid var(--md-primary-fg-color);
+  background: var(--md-code-bg-color);
+  color: var(--md-typeset-color);
+  padding: 0.4rem 1rem;
+}
+
+/* Las tablas anchas (reglas de inferencia, comparaciones) se desplazan. */
+.md-typeset__table {
+  max-width: 100%;
+}
+.md-typeset table:not([class]) {
+  display: block;
+  overflow-x: auto;
+}
+
+/* Fórmulas en bloque: márgenes contenidos y, si son demasiado anchas,
+   desplazamiento en vez de desbordar. */
+.md-typeset div.arithmatex {
+  margin: 0.8em 0;
+}
+.md-typeset div.arithmatex .katex-display {
+  margin: 0;
+  padding: 0.2em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}

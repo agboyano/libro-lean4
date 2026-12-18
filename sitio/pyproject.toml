@@ -1,0 +1,13 @@
+[project]
+name = "sitio-libro-lean4"
+version = "0.1.0"
+description = "Sitio web estático del libro «Lean 4 desde Curry-Howard»"
+requires-python = ">=3.12"
+dependencies = [
+    "mkdocs-material>=9.8",
+    "pymdown-extensions>=14.0",
+    "pygments>=2.21",
+]
+
+[tool.uv]
+package = false
