@@ -435,3 +435,4 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 | `Nat.Prime`, `Nat.factorial`, `Nat.minFac`, `∣`; `infinite_primes` | 26.7 | Euclides, frase a frase; `Nat.exists_infinite_primes` | escrito |
 | axiomas y `noncomputable` en Mathlib; `Real.sqrt`, `irrational_sqrt_two` | 26.8 | Todo lo que menciona `ℝ` trae los tres axiomas; los reales no se ejecutan | escrito |
 | resultados de los ejercicios del cap. 26 (no darlos por sabidos) | 26, ejercicios | `mul_add`, `neg_le_neg`, `mul_nonneg`, `Dvd.dvd.mul_right`; `sum_sq_ge`, `sq_add_ge`; `prime_dvd_factorial_succ`, `infinite_primes'` | escrito |
+| recursos para seguir; ejemplo mínimo (MWE); actualizar de versión (`lake update`, avisos `deprecated`) | 27 | Sin conceptos nuevos de lenguaje ni de lógica. Cuatro caminos (programar, matemáticas, verificación, teoría) y sus libros; manual de referencia; Zulip; cómo actualizar (descrito, no ejecutado) | escrito |
