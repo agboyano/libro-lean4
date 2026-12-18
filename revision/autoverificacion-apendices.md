@@ -22,7 +22,7 @@ Dudas honestas:
 
 Lean 4.36.0: `lake build` en `codigo/`, `Build completed successfully (136 jobs)`; `ApendiceC.lean` da un `Try this` (el `show_term`) y un aviso de `sorry`, los dos a propósito.
 
-`revision/comprobar-bloques.py`: B, 5 bloques, 0 sin encontrar; C, 6/0; D, 11/0. E: 1 bloque, no encontrado en ningún archivo (las dos líneas se compilaron aparte; no se guardaron en un `.lean` del proyecto).
+`revision/comprobar-bloques.py`: B, 5 bloques, 0 sin encontrar; C, 6/0; D, 11/0. E: 1 bloque, 0 sin encontrar (está al final de `ApendiceD.lean`).
 
 ## 3. Python y TypeScript
 
@@ -37,4 +37,4 @@ No aplican los elementos de capítulo (motivación, ejercicios, longitud mínima
 - El apéndice C añade a lo pedido una tabla de elección (C.1) y las tácticas de Mathlib (C.8).
 - El apéndice A añade un índice inverso inglés–español.
 - El apéndice F es la colección `F-soluciones-NN.md` (01–26); el capítulo 27 no tiene ejercicios.
-- **Pendiente para la revisión de conjunto:** (1) la sección 6.6 dice que no se pudo crear el proyecto con Mathlib, y ya no es cierto; (2) la sección 6.7 muestra una tabla corta y remite a este apéndice E, correcto; (3) repaso mecánico del glosario contra el registro; (4) el bloque de E.8 no está en un archivo del proyecto.
+- **Pendiente para la revisión de conjunto:** (1) la sección 6.6 dice que no se pudo crear el proyecto con Mathlib, y ya no es cierto; (2) la sección 6.7 muestra una tabla corta y remite a este apéndice E, correcto; (3) repaso mecánico del glosario contra el registro.

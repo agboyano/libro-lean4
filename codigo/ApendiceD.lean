@@ -117,4 +117,10 @@ def safeHead {α : Type} (xs : List α) (h : xs ≠ []) : α :=
 
 #eval safeHead [1, 2, 3] (by decide)    -- 1
 
+-- --- Apéndice E.8: el mismo enunciado, con y sin Unicode ---
+
+example (p q : Prop) : p ∧ q → q ∧ p := fun h => ⟨h.2, h.1⟩
+
+example (p q : Prop) : p /\ q -> q /\ p := fun h => And.intro h.2 h.1
+
 end ApD
