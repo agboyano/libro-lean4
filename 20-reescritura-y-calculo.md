@@ -460,6 +460,43 @@ h' : c ≤ c + 1
 
 En términos, `have` no es nada nuevo: probar un hecho `P` y usarlo después es aplicar una función `fun h => …`, el resto de la prueba, a la prueba de `P`. Por Curry-Howard es el `let` de los programas: un valor intermedio con nombre. Es el `have` de los términos (sección 14.10), ahora como táctica.
 
+Con `have` se razona en el sentido contrario al de `apply`. Este es `compose`, que la sección 19.2 demostró hacia atrás, en los dos sentidos:
+
+```lean
+example (A B C : Prop) (f : A → B) (g : B → C) : A → C := by
+  intro a
+  apply g
+  apply f
+  exact a
+
+example (A B C : Prop) (f : A → B) (g : B → C) : A → C := by
+  intro a
+  have b : B := f a
+  exact g b
+```
+
+En el primero la meta va cambiando, de `C` a `B` y de `B` a `A`, y el contexto no se toca. En el segundo la meta es `C` todo el tiempo y lo que crece es el contexto: de `a` sale `b`, y de `b`, lo que se pedía.
+
+> **Nuevo concepto (Razonamiento hacia delante).** Razonar *hacia delante* (forward reasoning) es partir de las hipótesis y añadirles consecuencias hasta que una de ellas sea la meta. Es el sentido contrario al razonamiento hacia atrás de la sección 19.2, que parte de la meta y la cambia por lo que haría falta para probarla. Una misma regla sirve en los dos sentidos: con `f : A → B`, `apply f` usa $(\to\text{E})$ hacia atrás, y `have b := f a` la usa hacia delante.
+
+La sección 20.1 ya dio un paso así, con `rw … at`; también van hacia delante `obtain` y `cases` cuando abren una hipótesis. Con `show_term` (sección 19.8) se ve que los dos guiones construyen casi el mismo término:
+
+```text
+Try this:
+  [apply] exact fun a => g (f a)
+```
+
+```text
+Try this:
+  [apply] exact fun a =>
+    have b := f a;
+    g b
+```
+
+El segundo conserva el `have`. Al sustituir `b` por su prueba queda el primero.
+
+Un `have` tiene una ventaja sobre un `apply`: no toca la meta. Añade una hipótesis y nada más, así que no es una decisión de las de la sección 19.7, y lo peor que puede pasar es que el hecho nuevo no sirva. En la práctica las pruebas mezclan los dos sentidos: hacia atrás mientras la forma de la meta diga qué hacer, y hacia delante cuando lo que orienta son las hipótesis.
+
 `have` no hace falta nunca: siempre se podría poner la prueba del hecho intermedio en el lugar donde se usa. Sirve para lo mismo que una variable local en un programa: dar nombre a un resultado, enunciarlo para que se lea, y usarlo varias veces sin repetir su prueba. Si omites el nombre (`have : P := …`), Lean llama `this` a la hipótesis.
 
 ### `show`: decir cuál es la meta

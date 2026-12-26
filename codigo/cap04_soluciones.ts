@@ -99,3 +99,23 @@ function tripleNegation<A>(nnnA: Not<Not<Not<A>>>): Not<A> {
 function tripleNegationAgain<A>(nnnA: Not<Not<Not<A>>>): Not<A> {
   return contrapositive(doubleNegationIntro, nnnA);
 }
+
+// --- Ejercicio 4.10 ---
+
+function kCombinator<A, B>(a: A): (b: B) => A {
+  return (b) => a;
+}
+
+function sCombinator<A, B, C>(
+  f: (a: A) => (b: B) => C,
+): (g: (a: A) => B) => (a: A) => C {
+  return (g) => (a) => f(a)(g(a));
+}
+
+function skk<A>(a: A): A {
+  const k1: (a: A) => (b: (a: A) => A) => A = kCombinator;
+  const k2: (a: A) => (b: A) => A = kCombinator;
+  return sCombinator(k1)(k2)(a);
+}
+
+console.log(skk(7)); // 7

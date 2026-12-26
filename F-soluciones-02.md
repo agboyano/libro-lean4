@@ -240,3 +240,21 @@ La implicación contraria, $\lnot A \to \lnot\lnot\lnot A$, es el apartado 2 del
 No es demostrable: si $\vdash (p \to q) \lor (q \to p)$ fuera derivable, por el apartado 1 lo sería $\vdash p \to q$ o lo sería $\vdash q \to p$. Pero ninguna de las dos es una tautología ($p \to q$ falla con $p$ verdadera y $q$ falsa, y $q \to p$ con los valores cambiados), así que, por la proposición de corrección, ninguna es demostrable.
 
 Es otra tautología clásica sin derivación, y por la misma razón que el tercero excluido: afirma que se da una de dos cosas sin poder decir cuál.
+
+## Ejercicio 2.10
+
+**1.** Sea $\Gamma \vdash A \to B$ derivable. Por debilitamiento lo es $\Gamma, A \vdash A \to B$. Por (Hip), $\Gamma, A \vdash A$. Con ($\to\text{E}$) sobre los dos, $\Gamma, A \vdash B$.
+
+Leído al revés: quien busca una derivación de $\Gamma \vdash A \to B$ y pasa a buscar una de $\Gamma, A \vdash B$ no ha perdido nada, porque la segunda existe siempre que exista la primera.
+
+**2.** Si $\Gamma \vdash A \land B$ es derivable, ($\land\text{E}_1$) da $\Gamma \vdash A$ y ($\land\text{E}_2$) da $\Gamma \vdash B$.
+
+Para los casos basta el debilitamiento: si $\Gamma \vdash C$ es derivable, lo son $\Gamma, A \vdash C$ y $\Gamma, B \vdash C$. El paso no pierde nada y puede ganar mucho, porque los dos juicios nuevos tienen una hipótesis más que el de partida. (La premisa principal de ($\lor\text{E}$), $\Gamma \vdash A \lor B$, sale por (Hip).)
+
+**3.** En los tres, el juicio de partida es derivable por (Hip), y el que queda se descarta con la proposición de corrección de la sección 2.6.
+
+- ($\lor\text{I}_1$). De $A \lor B \vdash A \lor B$ deja $A \lor B \vdash A$. En la fila con $A$ falsa y $B$ verdadera, la hipótesis es verdadera y $A$ no. Es el apartado 2 del ejercicio 2.9.
+- ($\to\text{E}$). De $A \to B,\ B \vdash B$, usando hacia atrás la implicación $A \to B$, deja $A \to B,\ B \vdash A$. La misma fila hace verdaderas las dos hipótesis y falsa $A$.
+- ($\bot\text{E}$). De $A \vdash A$ deja $A \vdash \bot$. En la fila con $A$ verdadera, la hipótesis es verdadera y $\bot$ no lo es nunca.
+
+En los tres casos había una derivación de una línea, y la decisión la ha puesto fuera de alcance. Eso no quiere decir que esos pasos sean malos, porque casi todas las derivaciones interesantes necesitan alguno. Quiere decir que son los que hay que estar dispuesto a deshacer.

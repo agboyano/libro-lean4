@@ -74,3 +74,19 @@ def same_side[A](s: Either[A, A], t: Either[A, A]) -> bool:
 
 def triple_negation[A](nnn_a: Not[Not[Not[A]]]) -> Not[A]:
     raise NotImplementedError
+
+
+# --- Ejercicio 4.10 ---
+#
+# AVISO (pyright), en `k_combinator`:
+#   warning: TypeVar "B" appears only once in generic function signature
+
+
+def k_combinator[A, B](a: A) -> Callable[[B], A]:
+    raise NotImplementedError
+
+
+def s_combinator[A, B, C](
+    f: Callable[[A], Callable[[B], C]],
+) -> Callable[[Callable[[A], B]], Callable[[A], C]]:
+    raise NotImplementedError

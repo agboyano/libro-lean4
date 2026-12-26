@@ -127,3 +127,27 @@ def triple_negation[A](nnn_a: Not[Not[Not[A]]]) -> Not[A]:
 
 def triple_negation_again[A](nnn_a: Not[Not[Not[A]]]) -> Not[A]:
     return contrapositive(double_negation_intro, nnn_a)
+
+# --- Ejercicio 4.10 ---
+#
+# AVISO (pyright), en `k_combinator`:
+#   warning: TypeVar "B" appears only once in generic function signature
+
+
+def k_combinator[A, B](a: A) -> Callable[[B], A]:
+    return lambda b: a
+
+
+def s_combinator[A, B, C](
+    f: Callable[[A], Callable[[B], C]],
+) -> Callable[[Callable[[A], B]], Callable[[A], C]]:
+    return lambda g: lambda a: f(a)(g(a))
+
+
+def skk[A](a: A) -> A:
+    k1: Callable[[A], Callable[[Callable[[A], A]], A]] = k_combinator
+    k2: Callable[[A], Callable[[A], A]] = k_combinator
+    return s_combinator(k1)(k2)(a)
+
+
+print(skk(7))  # 7

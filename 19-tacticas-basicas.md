@@ -114,6 +114,8 @@ p : A ∧ B
 
 `exact p.2` la cierra: `exact e` dice «el término que falta es exactamente `e`», y Lean comprueba que `e` tiene el tipo de la meta. El segundo punto hace lo mismo con la otra. No queda ninguna meta, y el Infoview lo dice: `No goals`.
 
+Lo que acabas de ver es la tabla de la sección 4.1, fila por fila: `intro p` es su paso 1, `constructor` el 2, y los dos `exact`, el 3 y el 4. El estado de prueba es la lista de los huecos de aquella tabla, cada uno con su contexto, y es lo mismo que Lean respondía en la sección 14.10 a un `_` puesto en mitad de un término. Las tácticas no traen una manera nueva de demostrar. Son órdenes para la que ya había.
+
 El término que ha quedado al rellenar todos los huecos es el de siempre:
 
 ```lean
@@ -210,7 +212,7 @@ a : A
 
 La meta ha pasado de `B` a `A`. En el término, `apply f` ha escrito `f ☐`. Es la regla $(\to\text{E})$ leída de abajo arriba: para probar $B$ con una prueba de $A \to B$, basta probar $A$.
 
-> **Nuevo concepto (Razonamiento hacia atrás).** `apply h` busca que la *conclusión* de `h` coincida con la meta, y la sustituye por las *premisas* de `h`, una meta por cada una. La prueba avanza desde lo que se quiere hacia lo que se tiene. Es el sentido en que se construye una derivación en el papel, de la raíz a las hojas, y el contrario al de la evaluación del término.
+> **Nuevo concepto (Razonamiento hacia atrás).** `apply h` busca que la *conclusión* de `h` coincida con la meta, y la sustituye por las *premisas* de `h`, una meta por cada una. La prueba avanza desde lo que se quiere hacia lo que se tiene. Es el sentido en que se construye una derivación en el papel, de la raíz a las hojas, y el contrario al de la evaluación del término. El sentido opuesto, que parte de las hipótesis y les añade consecuencias, es el razonamiento hacia delante, y su táctica llegará en la sección 20.4.
 
 Con `compose` se encadenan dos pasos hacia atrás:
 
@@ -413,6 +415,8 @@ example (A B : Prop) (b : B) : A ∨ B := by
 ```
 
 `left` es `apply Or.inl`, y cambia la meta `A ∨ B` por `A`; `right` es `apply Or.inr`. Son $(\lor\text{I}_1)$ y $(\lor\text{I}_2)$. No tienen que ver con las etiquetas `left` y `right` que `constructor` pone a las metas de una conjunción (sección 19.3): aquellas son los nombres de los campos de `And`; estas son tácticas, y eligen un constructor de `Or`.
+
+Son también las primeras tácticas del capítulo con las que hay algo que elegir, y por tanto algo en que equivocarse. La sección 19.7 vuelve sobre ello.
 
 ### Usar una disyunción: `cases`
 
@@ -927,6 +931,19 @@ a : A
 
 Hay que probar `False` con una sola hipótesis, `a : A`, que no contradice nada. Tampoco hay movimiento. Las tácticas no añaden poder lógico: buscan un término, y la sección 14.8 explicó por qué, sin axiomas, no lo hay: con las once reglas está demostrado (sección 2.7); para el resto de Lean, afirmado sin demostración. Lo que añaden es que el callejón sin salida se ve en la pantalla.
 
+En ese intento ha habido que probar dos caminos, y no por torpeza: `left` y `right` son *decisiones*, en el sentido de la sección 2.6. La distinción entre pasos reversibles y decisiones pasa tal cual a las tácticas:
+
+| Reversibles | Decisiones |
+|---|---|
+| `intro` | `left`, `right`: qué lado |
+| `constructor`, ante `∧` o `↔` | `apply h`: qué hipótesis, y queda por probar su premisa |
+| `cases` y `obtain` sobre una hipótesis | `exfalso`: se abandona la meta |
+| `exact`, `assumption` y `contradiction`, cuando cierran la meta | `exists w`: qué testigo |
+
+Una táctica de la primera columna nunca cambia una meta que tenía prueba por otra que no la tiene. Las de la segunda pueden hacerlo. De ahí sale un orden de trabajo: primero todos los pasos reversibles, hasta que el contexto tenga cuanto podía tener, y solo entonces las decisiones. Y de ahí sale también dónde mirar cuando un guion se atasca: en la última decisión, no en la última línea.
+
+La tabla vale para las conectivas y los cuantificadores. Con `induction`, en el capítulo 22, el momento de hacer `intro` sí importará, por otro motivo: cambia la hipótesis de inducción.
+
 ## 19.8 Qué construye una táctica: `show_term`, `#print`
 
 ### Ver el término
@@ -1223,6 +1240,7 @@ theorem em_from_peirce (peirce : ∀ P Q : Prop, ((P → Q) → P) → P) (A : P
 - `apply` razona hacia atrás: cambia la meta por las premisas de lo que se aplica. Con un `∀`, deduce los argumentos unificando.
 - `·` focaliza una meta; `case nombre =>` la elige por su etiqueta; `t1 <;> t2` aplica `t2` a todas las metas que deja `t1`.
 - `¬A` se trata como `A → False`: `intro` para probarla, `apply` para usarla. `contradiction` cierra la meta cuando las hipótesis son evidentemente incompatibles.
+- `intro`, `constructor` ante `∧` o `↔`, y `cases` u `obtain` sobre una hipótesis son pasos reversibles; `left`, `right`, `apply`, `exfalso` y `exists` son decisiones. Primero los reversibles.
 - Las tácticas no añaden poder lógico: `A ∨ ¬A` sigue sin prueba, y el estado muestra dónde se atasca cada intento. Tampoco esquivan la restricción de eliminación.
 - Una táctica es un metaprograma que produce un término. `#print` y `show_term` lo muestran. Puede ser distinto del que escribirías, y no importa: por la irrelevancia de pruebas, todas las pruebas de un enunciado son iguales.
 - El kernel comprueba el término final. Un error en una táctica puede hacer que una prueba falle, pero no que se acepte un teorema falso.
@@ -1237,6 +1255,6 @@ theorem em_from_peirce (peirce : ∀ P Q : Prop, ((P → Q) → P) → P) (A : P
 - `left`, `right`; `cases … with | constructor args => …`; `cases` sin `with` y nombres inaccesibles (`h✝`); `obtain patrón := h`; `rcases h with patrón`; patrones `⟨a, b⟩`, `a | b`, anidados; `intro ⟨a, b⟩`; `or_swap` y `distribute` con tácticas (sección 19.4)
 - Negación con `intro` y `apply`; `exfalso`; `contradiction`; `cases` sobre `False`; `contrapositive`, `absurd`, `disjunctive_syllogism`, `not_not_excluded_middle` con tácticas (sección 19.5)
 - `∀` con `intro` y `apply` (instanciación por unificación); `exists`; `obtain ⟨w, hw⟩ := h` sobre `∃`; `add_zero_all`, `all_imp`, `square_49`, `ex_and`, `ex_not`, `not_ex_iff` con tácticas; la restricción de eliminación también rige con tácticas (sección 19.6)
-- Los ocho ejemplos con tácticas; `curry`, `uncurry`; el intento fallido de `excluded_middle` visto en el estado (sección 19.7)
+- Los ocho ejemplos con tácticas; `curry`, `uncurry`; el intento fallido de `excluded_middle` visto en el estado; tácticas reversibles y tácticas que son decisiones (sección 19.7)
 - `show_term`; `#print` sobre teoremas hechos con tácticas; metaprograma; `Or.casesOn` en el término de `cases`; el kernel como juez (sección 19.8)
 - Términos dentro de tácticas y `by` dentro de términos; `;` entre tácticas; `sorry` como táctica; `sorryAx`; axioma (recordado); `#print axioms` (versión mínima: lista de axiomas de los que depende un teorema) (sección 19.9)

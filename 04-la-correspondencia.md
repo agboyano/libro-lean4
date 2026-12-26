@@ -87,6 +87,24 @@ Ahora recorre la tabla de derecha a izquierda. Partiendo de la derivación lógi
 
 Los nombres `modus_ponens`, `swap`, `compose` y los demás de la sección 2.6 eran nombres de derivaciones. Desde ahora lo son también de sus términos de prueba, que son los que la sección 3.5 y el ejercicio 3.4 fueron escribiendo.
 
+### La misma búsqueda, con huecos
+
+La tabla anterior anota una derivación ya terminada, de las hojas a la raíz. Pero la sección 2.6 dijo que una derivación casi nunca se encuentra así: se parte de lo que se quiere derivar y se aplican las reglas hacia atrás. Esa búsqueda también tiene su lado en la columna de los programas. Consiste en escribir el término de fuera adentro, dejando un *hueco*, $\square$, donde todavía no se sabe qué poner:
+
+| Paso | Regla, hacia atrás | El término, con sus huecos | Lo que queda por derivar |
+|---|---|---|---|
+| 0 | | $\square$ | $\vdash A \land B \to B \land A$ |
+| 1 | $\to\text{I}$ | $\lambda p.\, \square$ | $A \land B \vdash B \land A$ |
+| 2 | $\land\text{I}$ | $\lambda p.\, \langle \square, \square \rangle$ | $A \land B \vdash B$ y $A \land B \vdash A$ |
+| 3 | $\land\text{E}_2$ e Hip | $\lambda p.\, \langle \pi_2\, p, \square \rangle$ | $A \land B \vdash A$ |
+| 4 | $\land\text{E}_1$ e Hip | $\lambda p.\, \langle \pi_2\, p, \pi_1\, p \rangle$ | nada |
+
+> **Nuevo concepto (Hueco).** Un *hueco* (hole) es un lugar del término que aún no se ha escrito, del que se sabe qué tipo debe tener y qué variables hay disponibles en él. Es un juicio de tipado al que le falta el término, $\Gamma \vdash \square : A$, y su borrado es un juicio por derivar, $\Gamma \vdash A$.
+
+Cada paso rellena un hueco con una construcción, que puede traer huecos nuevos. Cuando no queda ninguno, el término está escrito y la derivación, completa. No se ha hecho primero una cosa y después se ha traducido a la otra: ha habido una sola construcción, y cada paso ha valido por dos.
+
+Dos detalles. El contexto es de cada hueco, no del término: los dos huecos del paso 2 disponen de $p$ porque están dentro de $\lambda p$, y el del paso 0 no disponía de nada. Y los pasos 1 y 2 son reversibles, en el sentido de la sección 2.6: el tipo que se pide dicta la construcción, sin nada que elegir. Entre programadores, trabajar así se llama *desarrollo dirigido por tipos* (type-driven development). En Lean será la manera habitual de escribir una demostración, y el capítulo 19 le dará una notación propia.
+
 ### El teorema
 
 > **Teorema (Correspondencia de Curry-Howard, para la lógica proposicional intuicionista y el cálculo lambda simplemente tipado).** Con la traducción entre tipos y fórmulas de la definición de borrado:
@@ -964,6 +982,38 @@ def triple_negation[A](nnn_a: Not[Not[Not[A]]]) -> Not[A]:
 2. Usa el teorema y los resultados del capítulo 2 para demostrar que, si $p$ y $q$ son tipos base distintos, ningún término cerrado tiene tipo $p + (p \to \mathbf{0})$, ni tipo $(p \to q) + (q \to p)$.
 3. ¿Contradice el apartado anterior que `mypy --strict` acepte la versión de `excluded_middle` con `lambda` de la sección 4.6? ¿Y que `converse_omega` pase los tres verificadores?
 
+**Ejercicio 4.10 (★★).** Lo que vio Curry. La sección 1.6 contó que Haskell Curry observó en 1934 que los tipos de ciertas funciones elementales coincidían con axiomas de la lógica. Las funciones eran estas dos, que se llaman $\mathsf{K}$ y $\mathsf{S}$:
+
+$$\mathsf{K} = \lambda x.\, \lambda y.\, x \qquad\qquad \mathsf{S} = \lambda f.\, \lambda g.\, \lambda x.\, f\ x\ (g\ x)$$
+
+1. Impleméntalas en Python y en TypeScript.
+2. Escribe el tipo de cada una como una fórmula y di con palabras qué afirma.
+3. Reduce $\mathsf{S}\ \mathsf{K}\ \mathsf{K}$ hasta su forma normal. ¿Qué función es? ¿Qué fórmula demuestra, y con qué tipos hay que tomar cada $\mathsf{K}$ para que el término esté bien tipado?
+4. En el término $\mathsf{S}\ \mathsf{K}\ \mathsf{K}$ no hay variables ni ninguna $\lambda$: solo dos constantes y la aplicación. Si se toman $\mathsf{K}$ y $\mathsf{S}$ como constantes dadas, con los tipos del apartado 2, ¿en qué sistema lógico se convierte ese cálculo al borrar los términos? ¿Cuántas reglas tiene?
+
+```python
+def k_combinator[A, B](a: A) -> Callable[[B], A]:
+    raise NotImplementedError
+
+
+def s_combinator[A, B, C](
+    f: Callable[[A], Callable[[B], C]],
+) -> Callable[[Callable[[A], B]], Callable[[A], C]]:
+    raise NotImplementedError
+```
+
+```typescript
+function kCombinator<A, B>(a: A): (b: B) => A {
+  throw new Error("por hacer");
+}
+
+function sCombinator<A, B, C>(
+  f: (a: A) => (b: B) => C,
+): (g: (a: A) => B) => (a: A) => C {
+  throw new Error("por hacer");
+}
+```
+
 ## Resumen
 
 - Al borrar los términos y los nombres de variables de las once reglas de tipado del capítulo 3 se obtienen, letra por letra, las once reglas de la deducción natural del capítulo 2, con $\times$, $+$, $\mathbf{1}$ y $\mathbf{0}$ leídos como $\land$, $\lor$, $\top$ y $\bot$.
@@ -980,6 +1030,7 @@ def triple_negation[A](nnn_a: Not[Not[Not[A]]]) -> Not[A]:
 
 - Borrado de un juicio y de una derivación de tipado; traducción entre tipos y fórmulas (sección 4.1)
 - Término de prueba (proof term) (sección 4.1)
+- Hueco (hole); construir un término desde el objetivo, hueco a hueco; desarrollo dirigido por tipos (sección 4.1)
 - Correspondencia de Curry-Howard, como teorema sobre la lógica proposicional intuicionista y el cálculo lambda simplemente tipado; «proposiciones como tipos», «pruebas como programas» (sección 4.1)
 - Derivaciones con hipótesis etiquetadas; lo que el borrado pierde (sección 4.1)
 - Demostración de la proposición de la sección 1.4: tipo habitado en el cálculo, luego tautología (sección 4.1)

@@ -995,6 +995,32 @@ theorem distribute {A B C : Prop} : A ∧ (B ∨ C) → (A ∧ B) ∨ (A ∧ C) 
 
 El patrón del `fun` separa la hipótesis en `a : A` y `s : B ∨ C`, y el `match` distingue los dos casos de `s`. En el primero, un `have` construye la conjunción antes de inyectarla; en el segundo, un `show` recuerda cuál es la conclusión. Sin esas ayudas, las alternativas serían `Or.inl ⟨a, b⟩` y `Or.inr ⟨a, c⟩`. Úsalas cuando el término deje de leerse solo.
 
+### `_`: preguntar a Lean qué falta
+
+Las tres ayudas anteriores sirven para escribir mejor un término que ya se conoce. Cuando no se conoce, hay una cuarta, de otra clase: escribir lo que se sepa y poner un guion bajo en cada lugar que falte. En una expresión, `_` significa «deduce tú lo que va aquí».
+
+```lean
+example (A B : Prop) : A ∧ B → B ∧ A :=
+  fun p => ⟨_, _⟩
+```
+
+```text
+Pruebas.lean:2:15: error: don't know how to synthesize placeholder for argument `right`
+context:
+A B : Prop
+p : A ∧ B
+⊢ A
+Pruebas.lean:2:12: error: don't know how to synthesize placeholder for argument `left`
+context:
+A B : Prop
+p : A ∧ B
+⊢ B
+```
+
+Lean no puede deducir una prueba, así que da un error por cada guion. Pero cada error dice justo lo que hacía falta saber: tras `context:`, lo que hay disponible en ese lugar, y tras `⊢`, el tipo de lo que falta. (Salen en orden inverso al de lectura.) Son los dos huecos del paso 2 de la tabla de la sección 4.1, cada uno con su contexto: en uno falta una prueba de `B`, en el otro una de `A`, y en los dos se dispone de `p`.
+
+La diferencia con `sorry` (sección 14.8) es que `sorry` tapa el hueco y el archivo compila, mientras que `_` lo enseña y no compila. Escribir una prueba rellenando huecos, mirando lo que Lean dice de cada uno, es la manera de trabajar que el capítulo 19 convertirá en la habitual.
+
 ### La tabla del capítulo
 
 Todo lo anterior cabe en una tabla, que es la de construir y usar de la sección 8.7 con los nombres definitivos:

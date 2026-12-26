@@ -555,3 +555,32 @@ El revisor las anotó como opinión sobre el lenguaje, no sobre el libro: la cur
 - **Tabla de parametricidad por lenguaje**, tampoco incluida: Haskell, casi del todo (`seq` es una excepción menor); Scala y Java, en parte (`isInstanceOf`/`instanceof` y las conversiones forzadas la rompen); C++, no.
 - **La parametricidad no es necesaria para la consistencia.** Un sistema puede analizar por casos un universo de códigos de tipos y seguir siendo consistente; `impossible` sigue sin poder escribirse porque tendría que valer también para el tipo vacío. El capítulo 1 usa ese argumento, pero no menciona los universos de códigos.
 - **Longitud.** Tras estos cambios superan las 8.000 palabras sin código del encargo los capítulos 7 (8.759), 9 (9.301), 11 (8.162), 12 (8.560), 13 (8.579), 14 (9.039), 16 (8.726), 17 (9.199) y 18 (8.908); 2, 4 y 5 ya las superaban, igual que 12 a 14 y 16 a 18 antes del repaso.
+
+## 8. Cotejo con «The Curry–Howard Game» (26-12-2026)
+
+Se estudió el repositorio `jserranohidalgo/curry-howard-game` (v0.4.0; el código fuente no está publicado: se leyeron la especificación, el historial y el texto de las charlas) para ver qué aportaba al libro desde el punto de vista pedagógico o conceptual. Su primer juego usa las once reglas del capítulo 2 y los ejemplos con nombre del libro.
+
+### 8.1 Lo que el libro ya tenía, y se deja como está
+
+Reglas de introducción y eliminación como constructores y destructores (4.2, 4.3); normalización = reducción (2.7, 4.3, 14.9); filas sin regla de $\top$ y $\bot$ (2.5); las tres clases de fórmula (2.6, ejercicio 5.1); lógica clásica y continuaciones (5.5); «no demostrable» no es «falso» (2.6).
+
+El juego refuta agotando la búsqueda y cortando ciclos por «pregunta repetida». El libro no lo adopta: eso solo es una demostración apoyado en la normalización, y 2.6 y 2.7 lo dicen con más rigor. Fuera de alcance: cálculo de secuentes, lógica lineal, modos de ayuda, reloj, tutor.
+
+### 8.2 Lo que se incorporó
+
+| Idea | Dónde | Qué se hizo |
+|---|---|---|
+| Pasos reversibles y decisiones | 2.6, ejercicio 2.10, 19.4, 19.7, C.1 | Recuadro y tabla en 2.6: la receta de búsqueda pasa a ser consecuencia de un concepto. Las pruebas, en el ejercicio 2.10. En 19.7, la misma tabla con tácticas, tras el intento fallido de `excluded_middle` |
+| El término se construye con huecos | 4.1, 14.10, 19.1 | Tabla de `swap` en cinco pasos y definición de hueco en 4.1; `_` en 14.10 con el mensaje real de Lean; frase de enlace en 19.1 |
+| Razonamiento hacia delante | 20.4, 19.2 | Recuadro en 20.4 con `compose` en los dos sentidos. 20.1 ya lo nombraba en una frase, con `rw … at`; faltaban el recuadro, el ejemplo y la entrada del glosario |
+| Lo que vio Curry | ejercicio 4.10, 5.7 | $\mathsf{K}$, $\mathsf{S}$ y los axiomas de Hilbert, como ejercicio con solución y código |
+| El juego como práctica | 5.7 | Entrada en las lecturas, con dos avisos |
+
+### 8.3 Desviaciones respecto de lo previsto
+
+- En 5.7, el segundo aviso sobre el juego no es el de la notación de su vista en Lean (`×`, `⊕`, `Empty`), que un lector de la Parte I no puede aprovechar, sino el de las refutaciones.
+- La fila de `omega` del apéndice C no se tocó: dice «decide», igual que la definición de 21.5. Solo se alineó la de `linarith` con 26.4.
+- El texto añadido a los capítulos 2 y 4 es más largo de lo estimado: unas 250 y 330 palabras, sin contar los ejercicios. Quedan en 10.832 y 12.912 palabras sin código.
+- `k_combinator` produce un aviso de pyright («`TypeVar "B" appears only once`»), que la solución explica. No es un error.
+- El ejercicio 2.10 es de dos estrellas y va detrás de dos de tres, para no renumerar.
+

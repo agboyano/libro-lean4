@@ -370,7 +370,17 @@ Una derivación se *lee* de arriba abajo, pero casi siempre se *encuentra* de ab
 2. Cuando lo que queda por derivar ya no se pueda descomponer, mira qué hipótesis tienes y úsalas con sus reglas de eliminación.
 3. Con una disyunción entre las hipótesis, usa ($\lor\text{E}$) y resuelve los dos casos. Si lo que hay que derivar es una disyunción, deja para lo más tarde posible la elección entre ($\lor\text{I}_1$) y ($\lor\text{I}_2$), porque quizá dependa del caso.
 
-No es un algoritmo infalible, pero basta para todos los ejemplos de este capítulo.
+No es un algoritmo infalible, pero basta para todos los ejemplos de este capítulo. Y tiene una razón, que vale más que la receta.
+
+> **Nuevo concepto (Paso reversible y decisión).** Un paso hacia atrás es *reversible* (invertible) si no puede estropear nada: siempre que el juicio del que se parte tiene derivación, la tienen también los juicios que el paso deja por derivar. Si no lo es, es una *decisión*: puede cambiar un juicio derivable por otro que no lo es, y entonces hay que volver y probar otra cosa.
+>
+> | Reversibles | Decisiones |
+> |---|---|
+> | ($\to\text{I}$), ($\land\text{I}$) y ($\top\text{I}$), hacia atrás | ($\lor\text{I}_1$) o ($\lor\text{I}_2$): hay que elegir un lado |
+> | ($\lor\text{E}$) sobre una disyunción del contexto | ($\to\text{E}$) hacia atrás: hay que elegir una implicación, y queda por derivar su antecedente |
+> | (Hip), cuando la fórmula está en el contexto | ($\bot\text{E}$) hacia atrás: se renuncia a lo que se quería derivar y se busca una contradicción |
+
+Los tres puntos de la receta dicen, pues, una sola cosa: primero lo que no se puede lamentar. Los pasos reversibles se dan en cuanto se puede, sin pensar, y las decisiones se dejan para cuando el contexto ya tiene todo lo que podía tener. Por eso la receta no es infalible: aplaza las decisiones, pero no las toma. El ejercicio 2.10 demuestra que la columna izquierda merece su nombre y da un contraejemplo para cada fila de la derecha.
 
 ### `swap`
 
@@ -677,6 +687,12 @@ Pista para el segundo: dentro de la derivación necesitarás obtener $\lnot\lnot
 2. Muestra con un ejemplo que la propiedad deja de valer si se permite un contexto con hipótesis.
 3. Sean $p$ y $q$ dos letras proposicionales distintas. Comprueba que $(p \to q) \lor (q \to p)$ es una tautología y demuestra que no es demostrable con las once reglas.
 
+**Ejercicio 2.10 (★★).** Sobre los pasos reversibles de la sección 2.6.
+
+1. Demuestra que ($\to\text{I}$) es reversible: si $\Gamma \vdash A \to B$ es derivable, también lo es $\Gamma, A \vdash B$. Pista: el debilitamiento de la sección 2.3.
+2. Demuestra que lo son ($\land\text{I}$) y el razonamiento por casos sobre una hipótesis: si $\Gamma \vdash A \land B$ es derivable, lo son $\Gamma \vdash A$ y $\Gamma \vdash B$; y si $A \lor B$ está en $\Gamma$ y $\Gamma \vdash C$ es derivable, lo son $\Gamma, A \vdash C$ y $\Gamma, B \vdash C$.
+3. Sean $A$ y $B$ dos letras proposicionales distintas. Para cada una de las tres decisiones de la tabla, da un juicio derivable del que el paso, dado hacia atrás, deje por derivar un juicio que no lo es.
+
 ## Resumen
 
 - La interpretación BHK explica cada conectiva por lo que cuenta como prueba suya: un par de pruebas para $\land$, una prueba con la indicación del lado para $\lor$, un método para $\to$, nada para $\bot$. Es una explicación informal; las reglas son su versión precisa.
@@ -707,6 +723,7 @@ Pista para el segundo: dentro de la derivación necesitarás obtener $\lnot\lnot
 - Lógica proposicional intuicionista, como nombre del sistema de las once reglas (sección 2.5)
 - Equivalencia $A \leftrightarrow B$ como abreviatura (sección 2.6)
 - Derivaciones de `modus_ponens`, `swap`, `or_swap`, `absurd`, `curry`, `uncurry`, `compose`, `contrapositive` (secciones 2.3, 2.5 y 2.6)
+- Paso reversible y decisión, en la búsqueda de una derivación (sección 2.6)
 - Corrección respecto de las tablas de verdad (sección 2.6)
 - Tercero excluido (excluded middle), $A \lor \lnot A$: tautología no demostrable; lógica clásica, solo nombrada (sección 2.6)
 - Premisa principal; rodeo (detour) y su eliminación; sustitución de una hipótesis por su derivación (sección 2.7)

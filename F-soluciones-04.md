@@ -318,3 +318,82 @@ La versión con `lambda` de `excluded_middle` correspondería al término $\math
 `converse_omega` usa la autoaplicación, que según la sección 3.6 no tiene ningún tipo simple; pasa los verificadores gracias a un tipo recursivo, que el cálculo no tiene.
 
 Los dos ejemplos muestran lo mismo desde lados distintos: lo que aceptan los verificadores de Python y TypeScript es más de lo que acepta el sistema para el que vale el teorema. Por eso, para esos lenguajes, la correspondencia es una analogía.
+
+## Ejercicio 4.10
+
+**1.**
+
+```python
+def k_combinator[A, B](a: A) -> Callable[[B], A]:
+    return lambda b: a
+
+
+def s_combinator[A, B, C](
+    f: Callable[[A], Callable[[B], C]],
+) -> Callable[[Callable[[A], B]], Callable[[A], C]]:
+    return lambda g: lambda a: f(a)(g(a))
+```
+
+```typescript
+function kCombinator<A, B>(a: A): (b: B) => A {
+  return (b) => a;
+}
+
+function sCombinator<A, B, C>(
+  f: (a: A) => (b: B) => C,
+): (g: (a: A) => B) => (a: A) => C {
+  return (g) => (a) => f(a)(g(a));
+}
+```
+
+pyright acepta `k_combinator` con un aviso, el de la sección 1.4: «`TypeVar "B" appears only once in generic function signature`». Tiene razón en lo que observa. El segundo argumento no se usa, y para el programa daría igual que fuera de tipo `object`. Lo dejamos como `B` porque el enunciado lógico tiene dos letras.
+
+**2.** $\mathsf{K}$ tiene tipo $A \to B \to A$: si se cumple $A$, se sigue cumpliendo cuando además se supone $B$. Es el debilitamiento de la sección 2.3 escrito como fórmula, y es el apartado 1 del ejercicio 2.2.
+
+$\mathsf{S}$ tiene tipo $(A \to B \to C) \to (A \to B) \to A \to C$: si de $A$ y $B$ se sigue $C$, y de $A$ se sigue $B$, entonces de $A$ se sigue $C$. Es un modus ponens en el que todo depende de una hipótesis $A$: $f\ x$ prueba $B \to C$, $g\ x$ prueba $B$, y se aplica uno a otro.
+
+**3.**
+
+$$\mathsf{S}\ \mathsf{K}\ \mathsf{K} \leadsto \lambda x.\, \mathsf{K}\ x\ (\mathsf{K}\ x) \leadsto \lambda x.\, (\lambda y.\, x)\ (\mathsf{K}\ x) \leadsto \lambda x.\, x$$
+
+(El primer paso son dos: $\mathsf{S}$ recibe sus dos argumentos.) Es la identidad, y demuestra $A \to A$. Para que esté bien tipado, el resultado de $\mathsf{S}$ debe ser $A \to A$, así que su $C$ es $A$. El segundo argumento, de tipo $A \to B$, es un $\mathsf{K}$, cuyo tipo tiene la forma $A \to (D \to A)$: luego $B$ es $D \to A$, para la $D$ que se quiera. Con $D = A$:
+
+- el primer $\mathsf{K}$ tiene tipo $A \to (A \to A) \to A$;
+- el segundo, $A \to A \to A$;
+- y $\mathsf{S}$, $(A \to (A \to A) \to A) \to (A \to A \to A) \to A \to A$.
+
+Los verificadores de Python y TypeScript no adivinan esas instancias, pero las comprueban si se les dan:
+
+```python
+def skk[A](a: A) -> A:
+    k1: Callable[[A], Callable[[Callable[[A], A]], A]] = k_combinator
+    k2: Callable[[A], Callable[[A], A]] = k_combinator
+    return s_combinator(k1)(k2)(a)
+
+
+print(skk(7))  # 7
+```
+
+```typescript
+function skk<A>(a: A): A {
+  const k1: (a: A) => (b: (a: A) => A) => A = kCombinator;
+  const k2: (a: A) => (b: A) => A = kCombinator;
+  return sCombinator(k1)(k2)(a);
+}
+
+console.log(skk(7)); // 7
+```
+
+**4.** Una constante con un tipo dado es, al borrar, una fórmula que se acepta sin derivarla: un *axioma*. Como $A$, $B$ y $C$ pueden ser cualesquiera, son dos *esquemas* de axioma. Y la aplicación es la regla ($\to\text{E}$), el modus ponens. El sistema tiene, pues, dos axiomas y una sola regla, sin contextos y sin hipótesis que descargar. Es el estilo de David Hilbert, anterior a la deducción natural. La derivación de $A \to A$ que el término $\mathsf{S}\ \mathsf{K}\ \mathsf{K}$ lleva escrita es esta:
+
+| N.º | Fórmula | Justificación |
+|---|---|---|
+| 1 | $(A \to (A \to A) \to A) \to (A \to A \to A) \to A \to A$ | axioma $\mathsf{S}$ |
+| 2 | $A \to (A \to A) \to A$ | axioma $\mathsf{K}$ |
+| 3 | $(A \to A \to A) \to A \to A$ | modus ponens, de 1 y 2 |
+| 4 | $A \to A \to A$ | axioma $\mathsf{K}$ |
+| 5 | $A \to A$ | modus ponens, de 3 y 4 |
+
+Cinco líneas para lo que con las once reglas son dos, (Hip) y ($\to\text{I}$). Ese es el precio de no tener hipótesis, y la razón de que demostrar en un sistema así se parezca tan poco a razonar; la deducción natural de Gentzen nació para parecerse más. A cambio, los dos axiomas bastan: toda fórmula escrita solo con $\to$ que sea demostrable con las once reglas lo es también con ellos y el modus ponens (no lo demostramos).
+
+El cálculo de las dos constantes se llama *lógica combinatoria* (combinatory logic); lo ideó Moses Schönfinkel en 1924 y lo desarrolló Curry. Lo que Curry vio en 1934 es este apartado: los tipos de $\mathsf{K}$ y $\mathsf{S}$ son los axiomas de Hilbert, y aplicar es el modus ponens. Howard vio en 1969 lo mismo para el par de sistemas de este libro. La correspondencia no es, entonces, una propiedad de la deducción natural: cada sistema de demostración tiene su lenguaje, y la sección 5.5 da un tercer ejemplo.

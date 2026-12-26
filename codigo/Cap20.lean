@@ -199,6 +199,20 @@ example (a b c : Nat) (h1 : a ≤ b) (h2 : b ≤ c) : a ≤ c + 1 := by
     apply Nat.le_succ
   exact Nat.le_trans h h'
 
+-- `compose`, hacia atrás y hacia delante. Con `show_term` delante de las
+-- tácticas, el primero da `exact fun a => g (f a)` y el segundo
+-- `exact fun a => have b := f a; g b`.
+example (A B C : Prop) (f : A → B) (g : B → C) : A → C := by
+  intro a
+  apply g
+  apply f
+  exact a
+
+example (A B C : Prop) (f : A → B) (g : B → C) : A → C := by
+  intro a
+  have b : B := f a
+  exact g b
+
 example (A B : Prop) (a : A) (b : B) : A ∧ B := by
   constructor
   · show A

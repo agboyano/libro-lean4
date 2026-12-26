@@ -89,6 +89,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | dependencia | dependency | Paquete externo que un proyecto necesita | 6.6 |
 | derivable | derivable | Que tiene una derivación | 2.2 |
 | derivación | derivation | Demostración formal: un árbol de usos correctos de reglas | 2.2 |
+| desarrollo dirigido por tipos | type-driven development | Escribir un programa de fuera adentro, rellenando huecos según el tipo que piden | 4.1 |
 | descarga (de una hipótesis) | discharge | En ($\to$I), la hipótesis deja de estar pendiente | 2.3 |
 | doble negación (eliminación de la) | double-negation elimination | $\lnot\lnot A \to A$; principio clásico | 5.3 |
 
@@ -139,6 +140,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | habitante | inhabitant | Valor de un tipo | 1.2, 3.4 |
 | hipótesis | hypothesis, assumption | Lo que se supone; lo que hay a la izquierda de `⊢` | 2.2, 19.1 |
 | hipótesis de inducción | induction hypothesis | El enunciado, supuesto para la parte menor; el resultado de la llamada recursiva | 9.6, 22.3 |
+| hueco | hole | Lugar de un término aún sin escribir, con el tipo que debe tener y su contexto | 4.1, 19.1 |
 
 ## I
 
@@ -218,6 +220,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | parametricidad | parametricity | Propiedad por la que una función genérica no puede inspeccionar sus tipos y se comporta igual con todos; no es la totalidad, y el libro no la necesita | 1.4 |
 | parámetro (de un tipo inductivo) | parameter | Argumento fijo, el mismo en todos los constructores | 16.1, 23.4 |
 | parámetro de tipo | type parameter | Argumento que es un tipo | 1.1, 10.1 |
+| paso reversible | invertible rule | Paso hacia atrás que nunca cambia un juicio derivable por otro que no lo es; lo contrario es una decisión | 2.6, 19.7 |
 | patrón | pattern | Forma con la que se compara un valor en un `match` | 8.2 |
 | permutación | permutation | Dos listas con los mismos elementos, quizá en otro orden; relación `Perm` | 24.4 |
 | plantilla | template | Esqueleto de proyecto que crea `lake new` | 6.4 |
@@ -240,6 +243,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 |---|---|---|---|
 | razonamiento ecuacional | equational reasoning | Sustituir iguales por iguales | 7.6 |
 | razonamiento hacia atrás | backward reasoning | Partir de la meta y reducirla a metas más simples | 2.6, 19.2 |
+| razonamiento hacia delante | forward reasoning | Partir de las hipótesis y añadirles consecuencias hasta llegar a la meta | 20.1, 20.4 |
 | recursión bien fundada | well-founded recursion | La que se justifica con una medida que decrece | 9.4 |
 | recursión de cola | tail recursion | La llamada recursiva es lo último que se hace | 9.2 |
 | recursión estructural | structural recursion | Cada llamada recibe una parte de uno de los argumentos, siempre el mismo; una parte es un valor del mismo tipo guardado en el constructor, o una parte de él | 9.1 |
@@ -337,10 +341,12 @@ Para quien llegue desde un mensaje de error o desde otro libro.
 | exhaustiveness | exhaustividad |
 | exit code | código de salida |
 | field | campo |
+| forward reasoning | razonamiento hacia delante |
 | free variable | variable libre |
 | goal | meta |
 | grammar | gramática |
 | higher-order function | función de orden superior |
+| hole | hueco |
 | identifier | identificador |
 | implicit argument | argumento implícito |
 | index | índice |
@@ -351,6 +357,7 @@ Para quien llegue desde un mensaje de error o desde otro libro.
 | injection | inyección |
 | instance | instancia |
 | introduction rule | regla de introducción |
+| invertible rule | paso reversible |
 | judgment | juicio |
 | kernel | kernel, núcleo |
 | large elimination | eliminación grande |

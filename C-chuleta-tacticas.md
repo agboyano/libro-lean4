@@ -24,6 +24,8 @@ En las tablas, `☐` es el hueco que queda por rellenar: la meta nueva.
 | una (des)igualdad lineal en `Nat` o `Int` | `omega` | |
 | algo sobre un tipo inductivo | `induction x with` | `cases h with` |
 
+En las nueve primeras filas hay tres sitios donde se elige algo, y la elección puede salir mal: el lado (`left` o `right`), el testigo (`exists w`) y la hipótesis que se aplica (`apply h`). Son *decisiones* (sección 19.7). Lo demás son pasos reversibles, que no cambian una meta demostrable por otra que no lo es, y conviene darlos primero. `have` va hacia delante (sección 20.4): añade una hipótesis y no toca la meta.
+
 Y, para cerrar una meta con automatización, de lo más específico a lo más general (sección 21.9): `rfl`, `decide`, `simp`, `omega`, `simp` seguido de `omega`, `grind`. Si ninguna sirve, hace falta una idea: un `have`, un lema auxiliar o una inducción.
 
 ## C.2 Estructura de una prueba
@@ -251,7 +253,7 @@ Solo con `import Mathlib` (capítulo 26).
 |---|---|---|---|
 | `ring` | igualdades que se siguen de las leyes de un anillo conmutativo | desigualdades; no usa hipótesis | 26.4 |
 | `norm_num` | cuentas con números concretos, también en `ℝ`; primalidad | enunciados con variables | 26.4 |
-| `linarith` | (des)igualdades lineales a partir de las hipótesis, en `ℚ`, `ℝ`… | productos de variables | 26.4 |
+| `linarith` | (des)igualdades lineales a partir de las hipótesis, en `ℚ`, `ℝ`… | deducir algo de un producto (p. ej. `0 ≤ a ^ 2`) | 26.4 |
 | `use w` | da el testigo de un `∃`; prueba `rfl` con lo que queda | | 26.5 |
 | `by_contra h` | supone la negación de la meta; la meta pasa a ser `False` | | 26.5 |
 | `push Not` | empuja las negaciones hacia dentro; `at h` para una hipótesis | | 26.5 |

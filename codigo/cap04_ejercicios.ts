@@ -63,3 +63,15 @@ function converseUndefined<A, B>(f: (a: A) => B): (b: B) => A {
 function tripleNegation<A>(nnnA: Not<Not<Not<A>>>): Not<A> {
   throw new Error("por hacer");
 }
+
+// --- Ejercicio 4.10 ---
+
+function kCombinator<A, B>(a: A): (b: B) => A {
+  throw new Error("por hacer");
+}
+
+function sCombinator<A, B, C>(
+  f: (a: A) => (b: B) => C,
+): (g: (a: A) => B) => (a: A) => C {
+  throw new Error("por hacer");
+}

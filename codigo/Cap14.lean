@@ -597,3 +597,18 @@ theorem distribute {A B C : Prop} : A ∧ (B ∨ C) → (A ∧ B) ∨ (A ∧ C) 
       show (A ∧ B) ∨ (A ∧ C) from Or.inr ⟨a, c⟩
 
 end CH
+
+-- ERROR ESPERADO (Lean 4.36.0):
+--   Pruebas.lean:2:15: error: don't know how to synthesize placeholder for argument `right`
+--   context:
+--   A B : Prop
+--   p : A ∧ B
+--   ⊢ A
+--   Pruebas.lean:2:12: error: don't know how to synthesize placeholder for argument `left`
+--   context:
+--   A B : Prop
+--   p : A ∧ B
+--   ⊢ B
+--
+-- example (A B : Prop) : A ∧ B → B ∧ A :=
+--   fun p => ⟨_, _⟩
