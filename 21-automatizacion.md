@@ -241,7 +241,7 @@ Su pariente `of_decide_eq_false` ya había aparecido en la sección 19.8, dentro
 
 > **Nuevo concepto (prueba por reflexión).** Demostrar `p` evaluando un programa que decide `p` y cuya corrección está demostrada de una vez por todas. La prueba no contiene los pasos del razonamiento: contiene `rfl`, y el kernel repite el cálculo al comprobarla.
 
-Sirve para cualquier proposición *cerrada* (sin variables) y decidible:
+Sirve para las proposiciones *cerradas* (sin variables libres; las que liga un `∀` acotado no cuentan) y decidibles, con los límites de la sección siguiente:
 
 ```lean
 example : 7 * 7 = 49 ∧ 2 ≠ 3 := by decide
@@ -329,7 +329,7 @@ After unfolding the instances `instDecidableEqNat` and `Nat.decEq`, reduction go
 
 La instancia existe, pero para evaluarla hay que calcular `bits 5`, y `bits` está definida por recursión bien fundada, que Lean no despliega al reducir. Es el mismo obstáculo que tenía `rfl`, y por la misma razón: `decide` es un `rfl` por dentro. Volveremos a este ejemplo al final del capítulo.
 
-Hay una quinta limitación: el tamaño. `decide` no ejecuta código compilado, reduce términos, y eso es lento y tiene un tope de profundidad. Veinte casos no son nada; con cien, el ejemplo anterior ya falla con `maximum recursion depth has been reached` (en v4.36.0).
+Hay una quinta limitación: el tamaño. `decide` no ejecuta código compilado, reduce términos, y eso es lento y tiene un tope de profundidad. Veinte casos no son nada; con doscientos, el patrón de `small_squares` (`∀ n, n < 200 → n * n < 40000`) ya falla con `maximum recursion depth has been reached` (en v4.36.0).
 
 **Qué resuelve:** proposiciones cerradas con instancia de `Decidable`. **Qué hay dentro:** `of_decide_eq_true rfl`.
 
@@ -662,7 +662,7 @@ xs ys : List Nat
 ⊢ ys.length + xs.length = xs.length + ys.length
 ```
 
-`simp` ha hecho su parte: ha eliminado la inversión y ha repartido la longitud. Lo que queda es cierto por conmutatividad, y la conmutatividad no está en el conjunto, ni puede estar: `a + b = b + a` no simplifica nada, y como regla de reescritura se aplicaría a su propio resultado indefinidamente. Hay tres salidas. Terminar a mano:
+`simp` ha hecho su parte: ha eliminado la inversión y ha repartido la longitud. Lo que queda es cierto por conmutatividad, y la conmutatividad no está en el conjunto: `a + b = b + a` no simplifica nada, y aplicada como una regla de reescritura corriente se aplicaría a su propio resultado indefinidamente (enseguida verás qué hace `simp` cuando se la das). Hay tres salidas. Terminar a mano:
 
 ```lean
 example (xs ys : List Nat) : (xs ++ ys).reverse.length = xs.length + ys.length := by
@@ -723,7 +723,7 @@ example (a b : Nat) (h1 : a ≤ b) (h2 : b ≤ a) : a = b := by omega
 
 A diferencia de `simp [h]`, no hay que decirle qué hipótesis usar: `omega` recoge del contexto todas las que hablan de números.
 
-> **Definición (`omega`).** `omega` decide metas formadas por igualdades y desigualdades (`=`, `≠`, `<`, `≤`) entre expresiones *lineales* sobre `Nat` e `Int`: sumas de variables y constantes, y productos por una constante. Usa las hipótesis del contexto que tengan esa forma. Admite también la división y el resto por una constante, y la resta de naturales.
+> **Definición (`omega`).** `omega` decide metas formadas por igualdades y desigualdades (`=`, `≠`, `<`, `≤`) entre expresiones *lineales* sobre `Nat` e `Int`: sumas de variables y constantes, y productos por una constante. Usa las hipótesis del contexto que tengan esa forma. Admite también la división y el resto por una constante, y la resta de naturales. Entiende `¬`, `∧` y `∨` entre esos hechos, en la meta y en las hipótesis. Si la meta es `False`, busca una contradicción entre las hipótesis.
 
 «Lineal» quiere decir que las variables no se multiplican entre sí. `2 * (a + b)` es lineal; `a * b` no.
 
@@ -829,7 +829,7 @@ example (xs ys : List Nat) : (xs ++ ys).reverse.length = xs.length + ys.length :
 
 Es el ejemplo que `simp` dejaba a medias.
 
-**Qué resuelve:** aritmética lineal sobre `Nat` e `Int`, con las hipótesis del contexto. **Cuándo falla:** si la meta es falsa (y da un contraejemplo real), o si no es lineal o contiene términos opacos (y el `where` los delata). **Qué hay dentro:** un término largo, construido a partir de lemas de aritmética entera; la sección 21.7 mira de qué depende.
+**Qué resuelve:** aritmética lineal sobre `Nat` e `Int`, con las hipótesis del contexto. **Cuándo falla:** si la meta es falsa (y describe un contraejemplo), si no es lineal o contiene términos opacos (y el `where` los delata) y, muy rara vez, con una meta lineal y cierta sobre enteros, porque no implementa el algoritmo completo: su propia documentación dice que todavía no es un procedimiento de decisión completo. **Qué hay dentro:** un término largo, construido a partir de lemas de aritmética entera; la sección 21.7 mira de qué depende.
 
 ## 21.6 `grind`
 
@@ -878,7 +878,7 @@ example (f : Nat → Nat) (hf : ∀ x, f x = x + 1) : f (f 0) = 2 := by
 
 ### Cuándo falla
 
-`grind` no es un procedimiento de decisión para una clase bien delimitada, como `omega`: es una búsqueda con límites. Puede no encontrar la prueba de algo cierto. Cuando falla, enseña en qué estado se ha quedado:
+`grind` no trabaja sobre una clase bien delimitada, como `omega`: es una búsqueda con límites. Puede no encontrar la prueba de algo cierto. Cuando falla, enseña en qué estado se ha quedado:
 
 ```lean
 example (a b : Nat) (h : a * a = b) : b = a * a + 1 := by
@@ -1059,6 +1059,8 @@ def nth (a : Array Nat) (i : Nat) (h : i < a.size) : Nat :=
 #eval nth scores 1 (by decide)    -- 9
 ```
 
+En el cuerpo de `nth` la prueba `h` no aparece, y sin embargo se usa. La forma completa del acceso es `a[i]'h`, que entrega la prueba en mano. Como `h` está en el contexto, se puede omitir: `a[i]` a secas lanza una táctica automática, que la encuentra. Así lo escribiremos siempre que se pueda.
+
 Con `h` en el contexto, la táctica automática cierra la meta. La obligación se traslada a quien llama, que para un array y un índice concretos la cumple con `by decide`. Es la idea del capítulo 16 llevada a los programas: un argumento cuyo tipo depende de los anteriores, y que no es un dato sino una garantía. No cuesta nada al ejecutar: las pruebas se borran al compilar.
 
 **Comprobarla.** Si no se quiere cargar a quien llama, se pregunta en tiempo de ejecución, con el `if` dependiente:
@@ -1158,25 +1160,23 @@ El trabajo se reparte así: tú encuentras la idea (que el resto es menor que el
 
 ### Por qué `=` y no `==` en la condición
 
-Queda un cabo suelto de la sección 9.4, que advirtió de que con `==` la función se rechaza y no pudo explicar por qué. Si la condición se escribe con `==`:
+Queda un cabo suelto de la sección 9.4, que advirtió, con `bitsBool`, de que con `==` Lean no prueba la terminación, y no pudo explicar por qué. Aquí pasa lo mismo si la condición se escribe con `==`:
 
 ```lean
 def gcdBeq (a b : Nat) : Nat :=
   if b == 0 then a else gcdBeq b (a % b)
 termination_by b
+decreasing_by
+  apply Nat.mod_lt
+  omega
 ```
 
 ```text
-Pruebas.lean:2:24: error: failed to prove termination, possible solutions:
-  - Use `have`-expressions to prove the remaining goals
-  - Use `termination_by` to specify a different well-founded relation
-  - Use `decreasing_by` to specify your own tactic for discharging this kind of goal
-a b : Nat
-h✝ : ¬(b == 0) = true
-⊢ a % b < b
+Pruebas.lean:6:2: error: omega could not prove the goal:
+No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.
 ```
 
-La meta es la misma; la hipótesis, no. Ahora dice que un cálculo booleano no ha dado `true`. Es equivalente a `¬b = 0`, pero `omega` no lo entiende: habría que traducirlo antes, como hizo `simp at h` en la sección 21.4, y aquí la hipótesis ni siquiera tiene nombre. Con `=`, la hipótesis llega ya como proposición. Es la regla práctica de la sección 21.3: en una condición sobre la que luego habrá que razonar, `=`.
+Es la prueba que sirvió para `gcdMod`, y ahora falla en su último paso. La meta es la misma, `0 < b`; la hipótesis, no. Ya no es `¬b = 0`, sino `¬(b == 0) = true`: dice que un cálculo booleano no ha dado `true`. Es equivalente a `¬b = 0`, pero `omega` no lo entiende, y por eso no encuentra «restricciones que pueda usar». Habría que traducirlo antes, como hizo `simp at h` en la sección 21.4, y aquí la hipótesis ni siquiera tiene nombre (un `simp_all` delante de `omega` lo arregla). Con `=`, la hipótesis llega ya como proposición. Es la regla práctica de la sección 21.3: en una condición sobre la que luego habrá que razonar, `=`.
 
 ### `bits 5 = 3`, por fin
 
@@ -1203,7 +1203,7 @@ example : bits 5 = 3 := by
 
 Tres consejos para acompañar la tabla.
 
-**De lo específico a lo general.** `rfl` y `decide` son predecibles, y rápidas en casos pequeños; `omega` es un procedimiento de decisión con una clase clara; `simp` depende de un conjunto de lemas que cambia; `grind` es una búsqueda. Cuanto más avanzada la enumeración, más poder y menos control: más tiempo de compilación, mensajes más difíciles y más riesgo de que la prueba se rompa con una versión nueva.
+**De lo específico a lo general.** `rfl` y `decide` son predecibles, y rápidas en casos pequeños; `omega` tiene una clase clara, y dentro de ella casi nunca falla; `simp` depende de un conjunto de lemas que cambia; `grind` es una búsqueda. Cuanto más avanzada la enumeración, más poder y menos control: más tiempo de compilación, mensajes más difíciles y más riesgo de que la prueba se rompa con una versión nueva.
 
 **La automatización no sustituye a la estructura.** Una prueba de veinte líneas no se cambia por un `grind`. Se organiza con `have` y `calc`, como en el capítulo 20, y la automatización cierra cada paso. El esqueleto lo pones tú, y es lo que el lector necesita; la contabilidad la pone la máquina. Si una táctica automática falla en una meta grande, no insistas: parte la meta.
 
@@ -1346,7 +1346,7 @@ Lee la meta que queda, busca en el núcleo un lema que diga que dividir por un n
 - `if h : c then … else …` entrega en cada rama la prueba de `c` o de `¬c`. Con él, el tercero excluido se demuestra sin axiomas para las proposiciones decidibles.
 - De `Prop` a `Bool` se pasa con `decide` (si hay instancia); de `Bool` a `Prop`, con `= true` (siempre). `==` coincide con `=` cuando viene de `DecidableEq` o cuando hay `LawfulBEq`.
 - `simp` reescribe con los lemas marcados `@[simp]` hasta que no puede más. Se le añaden lemas, definiciones e hipótesis entre corchetes; `simp at h` simplifica una hipótesis; `simp?` dice qué ha usado, y `simp only [...]` lo fija.
-- `omega` decide la aritmética lineal sobre `Nat` e `Int` con las hipótesis del contexto. Si la meta es falsa da un contraejemplo; si no es lineal o tiene términos opacos, el `where` del mensaje los muestra. `simp` seguido de `omega` resuelve la mayoría de las metas sobre longitudes e índices.
+- `omega` resuelve la aritmética lineal sobre `Nat` e `Int` con las hipótesis del contexto. Si la meta es falsa da un contraejemplo; si no es lineal o tiene términos opacos, el `where` del mensaje los muestra. `simp` seguido de `omega` resuelve la mayoría de las metas sobre longitudes e índices.
 - `grind` combina cierre de congruencia, casos, aritmética, álgebra y lemas de la biblioteca. Es una búsqueda, no un procedimiento de decisión; cuando falla, muestra lo que sabía.
 - Las tácticas automáticas pueden introducir axiomas: en v4.36.0, `simp` suele traer `propext`; `omega`, `propext` y `Quot.sound`; `grind`, además, `Classical.choice`. `simp` y `grind` prueban incluso `¬¬p → p` y `p ∨ ¬p`. Solo `#print axioms` dice de qué depende una prueba.
 - `a[i]` genera una meta `i < a.size` que Lean intenta probar con el contexto; la hipótesis se consigue pidiéndola como argumento o con un `if` dependiente. `decreasing_by` abre un bloque de tácticas para probar que la medida de una recursión decrece.

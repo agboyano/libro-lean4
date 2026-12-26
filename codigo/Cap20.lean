@@ -250,6 +250,13 @@ example (n : Nat) : double n = 2 * n := by
 example (n : Nat) : double n = 2 * n := by
   rw [double, Nat.two_mul]
 
+def sumTo : Nat → Nat
+  | 0 => 0
+  | n + 1 => sumTo n + (n + 1)
+
+example (n : Nat) : sumTo (n + 1) = n + 1 + sumTo n := by
+  rw [sumTo, Nat.add_comm]
+
 example (n : Nat) (h : double n = 6) : n + n = 6 := by
   unfold double at h
   exact h

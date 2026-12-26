@@ -155,6 +155,7 @@ variable (α : Type) (p q : α → Prop) (r : α → α → Prop) (a : α)
 #check ∀ x, p x → q a      -- ∀ (x : α), p x → q a : Prop
 #check (∀ x, p x) → q a    -- (∀ (x : α), p x) → q a : Prop
 
+#check ∀ x, ∀ y, r x y           -- ∀ (x y : α), r x y : Prop
 #check ∀ x y, r x y              -- ∀ (x y : α), r x y : Prop
 #check ∀ x, ∀ y, r x y → r y x   -- ∀ (x y : α), r x y → r y x : Prop
 end

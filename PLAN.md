@@ -519,7 +519,30 @@ Valen para todo el libro desde esta fecha, y están también en `revision/PROCED
 | «`power` recibe dos parámetros»: no exactamente, por la currificación; el ejemplo mezcla recursión estructural, currificación y patrones inductivos | 9.1: desglose en tres puntos y `#check power 2`; de aquí sale R3. En 7.3 se declara que «función de dos argumentos» es una manera de hablar |
 | La recursión de cola no es explícita ni se puede exigir; un cambio pequeño la quita sin aviso | 9.2: advertencia. Comprobado en v4.36.0: no hay ninguna anotación para exigirla |
 
-Con R2 y R3 se repasaron además los capítulos 7, 8 y 10 (26-12-2026). Lo corregido: un `Bool` como condición de `if` y la precedencia de `|>` (7); el patrón anidado con `Segment.mk (Point.mk …)` antes que con `⟨…⟩` y la advertencia sobre constructores sin punto (8); `Prod` declarado antes que sus abreviaturas, la precisión de la notación de punto (`primes.map f` es `List.map f primes`) y la precedencia de `::` (10). Los capítulos 11 en adelante no se han repasado con estas reglas.
+Con R2 y R3 se repasaron además los capítulos 7, 8 y 10 (26-12-2026). Lo corregido: un `Bool` como condición de `if` y la precedencia de `|>` (7); el patrón anidado con `Segment.mk (Point.mk …)` antes que con `⟨…⟩` y la advertencia sobre constructores sin punto (8); `Prod` declarado antes que sus abreviaturas, la precisión de la notación de punto (`primes.map f` es `List.map f primes`) y la precedencia de `::` (10). 
+
+Los capítulos 11 a 27 se repasaron con las mismas reglas el 26-12-2026 (un informe por capítulo, cada hallazgo comprobado en Lean antes de aplicarlo; el 27 no necesitó cambios). Lo de más peso:
+
+| Cap. | Qué se corrigió |
+|---|---|
+| 11 | Tres búsquedas de instancia en `combineAll`, no dos; `ltOfOrd` tiene un argumento de instancia; «receta» e «instancia» reconciliadas; `nat_lit` |
+| 12 | `try … catch` con su `match` explícito; `if` sin `else` es `else pure ()`; `Id` frente a `Option` en `firstNegative?`; mensajes de error que no correspondían al código del texto |
+| 13 | `let (a, b) ← …` explicado antes del bloque `mutual`; `Env` como nombre de un tipo; «no hay piezas nuevas» |
+| 14 | `⟨a, b⟩` y `.1`/`.2` anunciados antes de `And`; la implicación sí viene con el lenguaje; condición de `partial def` |
+| 15 | Dos numeraciones de «piso»; `imax` con los niveles de `Sort`; qué deduce Lean en cada `idSort …` |
+| 16 | `Vec.cons` ya era una función dependiente; `∀ x y` es `∀ x, ∀ y`; criterio de los argumentos implícitos |
+| 17 | `Sigma` y `Exists` nombrados antes de usar su notación; por qué Lean descarta solo el caso `k < 0`; «`∃` no tiene proyecciones» acotado |
+| 18 | `▸` sobre datos con su `match`; `bits 5 = 3` es cosa del elaborador y no del kernel; ejemplo de `Vec.cast` sin `.symm` |
+| 19 | `exists w` cierra con `trivial`; `left`/`right` táctica frente a etiqueta; guion de `not_ex_iff` explicado |
+| 20 | `rw [f]` con una función recursiva (ejemplo `sumTo`); qué demuestra el `show`; orden de búsqueda de `rw` |
+| 21 | `omega` no es un procedimiento de decisión completo; `gcdBeq` con `decreasing_by`; límite real de `decide` (200 casos, no 100); `a[i]'h` |
+| 22 | Caso `nil` que no sale por `rfl`; `halve` y `Nat.brecOn`; constructores impresos con notación de punto |
+| 23 | Argumentos implícitos en las alternativas; `cases` también falla; criterio parámetro/índice; `<` definido |
+| 24 | `SortedList.ofList` solo garantiza media especificación; `simp` con los cuatro nombres de `Except`; `evaluate_eq` con `show` y `rw` |
+| 25 | Diaconescu: `u = v` por irrelevancia de pruebas; `Classical.choose` a partir de `Classical.choice` (`rootSub`); `by_cases` abre `Classical`; `noncomputable` |
+| 26 | `ℝ` es `Real`; la tabla de nombres; `use` sobre `ℕ` y sobre `ℝ`; los reales «no se ejecutan», matizado |
+
+Queda sin tocar un desajuste anterior a esta revisión: el bloque del ejercicio 13.7 (`NegExpr`) no aparece literalmente en `codigo/Cap13_Ejercicios.lean`.
 
 ### 7.3 Observaciones que no cambian el texto
 
@@ -531,4 +554,4 @@ El revisor las anotó como opinión sobre el lenguaje, no sobre el libro: la cur
 - **`impossible` en C++, con código.** El libro lo cuenta en prosa. La versión con código: una plantilla `template <class A, class B> B impossible(A a)` que, con `if constexpr`, devuelve `a` si `A` es convertible a `B`, `B{}` si `B` se puede construir por omisión, y lanza una excepción en otro caso. Enseña las tres maneras de habitar la firma: no volver (`throw`, `std::abort`), mirar los tipos (`if constexpr`, especializaciones, `std::is_…`) y forzar la memoria (`reinterpret_cast`, `std::bit_cast`). Los `concepts` de C++20 limitan con qué tipos se usa una plantilla, pero no le impiden mirarlos. No se incluye porque el libro no usa C++ (regla F3).
 - **Tabla de parametricidad por lenguaje**, tampoco incluida: Haskell, casi del todo (`seq` es una excepción menor); Scala y Java, en parte (`isInstanceOf`/`instanceof` y las conversiones forzadas la rompen); C++, no.
 - **La parametricidad no es necesaria para la consistencia.** Un sistema puede analizar por casos un universo de códigos de tipos y seguir siendo consistente; `impossible` sigue sin poder escribirse porque tendría que valer también para el tipo vacío. El capítulo 1 usa ese argumento, pero no menciona los universos de códigos.
-- **Longitud.** Tras estos cambios, los capítulos 7 (8.759 palabras sin código) y 9 (9.301) superan las 8.000 del encargo; 2, 4 y 5 ya las superaban.
+- **Longitud.** Tras estos cambios superan las 8.000 palabras sin código del encargo los capítulos 7 (8.759), 9 (9.301), 11 (8.162), 12 (8.560), 13 (8.579), 14 (9.039), 16 (8.726), 17 (9.199) y 18 (8.908); 2, 4 y 5 ya las superaban, igual que 12 a 14 y 16 a 18 antes del repaso.

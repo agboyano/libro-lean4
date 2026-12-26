@@ -42,7 +42,7 @@ def sumOdds : Nat → Nat
 
 La suma de los primeros `n` impares parece ser `n * n`. Ni `simp`, ni `omega`, ni `grind` prueban `sumOdds n = n * n` para todo `n`: las tres razonan sobre la meta tal como está, con `n` como una incógnita; ninguna parte `n` en casos ni supone el resultado para el número anterior.
 
-Sabes hacer ese argumento desde el capítulo 18: una función recursiva que, para probar el caso `n + 1`, se llama a sí misma con `n`. En el capítulo 20 lo escribiste con tácticas. Lo que no hemos hecho es mirar qué tienen en común todas esas pruebas. La respuesta es el título del capítulo, y cierra un círculo abierto en el capítulo 9: la inducción *es* la recursión estructural, cuando lo que se calcula es una prueba.
+Sabes hacer ese argumento desde el capítulo 18: una función recursiva que, para probar el caso `n + 1`, se llama a sí misma con `n`. En el capítulo 20 lo escribiste con tácticas. Lo que no hemos hecho es mirar qué tienen en común todas esas pruebas. La respuesta es el título del capítulo, y cierra un círculo abierto en el capítulo 9: la inducción sobre un tipo *es* su recursión estructural, cuando lo que se calcula es una prueba.
 
 ## 22.1 De la prueba recursiva al principio de inducción
 
@@ -426,7 +426,7 @@ theorem append_assoc {α : Type} (xs ys zs : List α) :
     rw [append, append, append, ih]
 ```
 
-Tres despliegues, uno por cada `append` que tiene un `x :: xs` como primer argumento, y la hipótesis.
+Son tres despliegues y la hipótesis, y el orden importa. El primer `rw [append]` despliega el de dentro y deja `append (x :: append xs ys) zs`. Solo entonces el de fuera tiene un `::` delante, y lo despliega el segundo. El tercero es el del lado derecho. Queda `x :: append (append xs ys) zs = x :: append xs (append ys zs)`, y `rw [ih]` termina.
 
 Con la longitud aparece la aritmética, y el tercer tiempo se deja a `simp` y `omega`:
 
@@ -440,7 +440,7 @@ theorem length_append {α : Type} (xs ys : List α) :
     omega
 ```
 
-`simp [append, length, ih]` despliega las definiciones y aplica la hipótesis de inducción, que se le pasa como un lema más. Lo que queda es reordenar una suma:
+En el caso `nil` no basta `rfl`: tras desplegar queda `length ys = 0 + length ys`, el `0 + n` de siempre, y es `simp` quien lo cierra. En el caso `cons`, `simp [append, length, ih]` despliega las definiciones y aplica la hipótesis de inducción, que se le pasa como un lema más. Lo que queda es reordenar una suma:
 
 ```text
 case cons
@@ -471,7 +471,7 @@ is not definitionally equal to the right-hand side
   length xs + length []
 ```
 
-Ni el caso base sale: `append xs []` no se reduce. Y el caso `cons` es peor:
+Ni el caso base sale: `append xs []` no se reduce. No es el tropiezo de antes, que `simp` arreglaba: aquí `simp [append, length]` tampoco puede, y deja la meta en `length (append xs []) = length xs`, con el `append` intacto. Y el caso `cons` es peor:
 
 ```text
 case cons
@@ -663,7 +663,7 @@ def Tree.mirror : Tree → Tree
 --       (t : Tree) → motive t
 ```
 
-El constructor `node` tiene dos argumentos recursivos, y el caso correspondiente tiene dos hipótesis de inducción, `motive left` y `motive right`. La táctica las entrega en ese orden, después de los argumentos:
+El constructor `node` tiene dos argumentos recursivos, y el caso correspondiente tiene dos hipótesis de inducción, `motive left` y `motive right`. La táctica las entrega en ese orden, después de los argumentos. (En los estados que siguen, `left.node value right` es `Tree.node left value right`: Lean imprime con notación de punto también los constructores. La meta `left.mirror.mirror.node value right.mirror.mirror` de más abajo es `Tree.node left.mirror.mirror value right.mirror.mirror`.)
 
 ```lean
 theorem Tree.mirror_mirror (t : Tree) : t.mirror.mirror = t := by
@@ -748,6 +748,8 @@ La meta habla de `halve (k + 1)`, que no se puede desplegar: no se sabe si `k + 
 
 Se podría arreglar con un análisis por casos sobre `k` y un enunciado reforzado. Pero lo natural es otra cosa: una inducción con la forma de `halve`. Un caso para `0`, uno para `1`, y uno para `n + 2` con la hipótesis sobre `n`.
 
+Esto no contradice la sección 22.2. Lean sí traduce `halve` a `Nat.rec`, pero con un `motive` reforzado, que arrastra los resultados de todos los anteriores (`#print halve` muestra `Nat.brecOn`). Ese es el «enunciado reforzado» que nos vamos a ahorrar.
+
 ```lean
 theorem halve_le (n : Nat) : 2 * halve n ≤ n := by
   fun_induction halve n with
@@ -775,7 +777,7 @@ ih : 2 * halve n ≤ n
 ⊢ 2 * (halve n + 1) ≤ n.succ.succ
 ```
 
-Un caso por ecuación de `halve`, numerados en el orden de la definición. Y en cada uno la táctica ya ha desplegado la función: donde ponía `halve 0` pone `0`, y donde ponía `halve (n + 2)`, `halve n + 1`. La hipótesis habla exactamente de la llamada recursiva. (`n.succ.succ` es `n + 2`.)
+Un caso por ecuación de `halve`, numerados en el orden de la definición. Y en cada uno la táctica ya ha desplegado la función: donde ponía `halve 0` pone `0`, y donde ponía `halve (n + 2)`, `halve n + 1`. La hipótesis habla exactamente de la llamada recursiva. (`n.succ.succ` es `n + 2`.) En `case3` la prueba no escribe `ih` en ningún sitio: `omega` toma las hipótesis del contexto (sección 21.5) y trata `halve n` como una incógnita. Sin `ih` no cerraría la meta.
 
 > **Definición (`fun_induction`).** `fun_induction f x₁ … xₙ` hace inducción siguiendo la definición de `f`: una meta por cada rama de la definición, con una hipótesis de inducción por cada llamada recursiva de esa rama, y con `f x₁ … xₙ` ya sustituido por lo que vale en ella.
 

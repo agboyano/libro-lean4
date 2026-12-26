@@ -122,6 +122,10 @@ theorem root_spec : root * root = 49 := Classical.choose_spec exists_root
 #print axioms root_spec
 -- 'Ch25.root_spec' depends on axioms: [Classical.choice]
 
+noncomputable def rootSub : { n : Nat // n * n = 49 } :=
+  Classical.choice (match exists_root with
+    | ⟨n, h⟩ => ⟨⟨n, h⟩⟩)
+
 -- La prueba de Diaconescu, adaptada de la de la biblioteca (`Classical.em`).
 -- El texto explica la idea; aquí está completa para quien quiera seguirla.
 theorem em_diaconescu (p : Prop) : p ∨ ¬p :=

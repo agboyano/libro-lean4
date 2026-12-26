@@ -123,7 +123,7 @@ Por eso la torre. Con ella ningún universo se contiene a sí mismo, y la constr
 
 ### Una sola torre
 
-¿Y dónde está `Prop` en la torre? Debajo de todo. Lean tiene una sola jerarquía, cuyos pisos se llaman `Sort 0`, `Sort 1`, `Sort 2`…, y `Prop` y `Type` son nombres cómodos para sus pisos:
+¿Y dónde está `Prop` en la torre? Debajo de todo. Lean tiene una sola jerarquía, cuyos pisos se llaman `Sort 0`, `Sort 1`, `Sort 2`…, y `Prop` y `Type` son nombres cómodos para sus pisos. Con esta numeración todo `Type` se desplaza uno: el «piso cero» de la sección 15.1 es `Sort 1`. Cuando digamos «piso» sin más, seguiremos contando desde `Type`.
 
 ```lean
 #check Sort 0    -- Prop : Type
@@ -134,7 +134,7 @@ Por eso la torre. Con ella ningún universo se contiene a sí mismo, y la constr
 
 Lean responde con el nombre cómodo siempre que puede. `Sort 0` es `Prop`, `Sort 1` es `Type`, y en general:
 
-> **Definición (`Sort`, `Prop`, `Type`).** Los universos de Lean son `Sort 0`, `Sort 1`, `Sort 2`… `Prop` es el nombre de `Sort 0`, y `Type u`, el de `Sort (u + 1)`. Cada universo es un habitante del siguiente: `Sort u : Sort (u + 1)`.
+> **Definición (`Sort`, `Prop`, `Type`).** Los universos de Lean son `Sort 0`, `Sort 1`, `Sort 2`… `Prop` es el nombre de `Sort 0`, y `Type u`, el de `Sort (u + 1)`, donde `u` es por ahora un número cualquiera (0, 1, 2…); el apartado siguiente explica que Lean admite también una letra en ese lugar. Cada universo es un habitante del siguiente: `Sort u : Sort (u + 1)`.
 
 | Con `Sort` | Nombre habitual | Algunos habitantes | Vive en |
 |---|---|---|---|
@@ -179,7 +179,7 @@ def idSort {α : Sort u} (x : α) : α := x
 #check idSort trivial    -- idSort trivial : True
 ```
 
-La orden `universe u v` declara dos *variables de universo*: nombres que representan un nivel cualquiera. `{α : Sort u}` dice entonces «`α` es un tipo de cualquier universo». Una sola definición sirve para un número, para un tipo, para `Type` y para una prueba.
+La orden `universe u v` declara dos *variables de universo*: nombres que representan un nivel cualquiera. `{α : Sort u}` dice entonces «`α` es un tipo de cualquier universo». Una sola definición sirve para un número, para un tipo, para `Type` y para una prueba. En cada línea Lean deduce dos cosas, el tipo `α` y el nivel `u`: `α` es `Nat` (`u` es 1), `Type` (`u` es 2), `Type 1` (`u` es 3) y `True` (`u` es 0). En `idSort Nat`, `Nat` no es el argumento de tipo: es el valor `x`, y su tipo, `Type`, es `α`.
 
 > **Nuevo concepto (Polimorfismo de universos).** Una definición es *polimórfica en universos* (universe polymorphic) si su tipo menciona variables de universo. Cada vez que se usa, Lean elige los niveles que hacen falta, igual que deduce los argumentos implícitos. Las variables se declaran con `universe u`, y los niveles se escriben con números, variables, `u + 1` y `max u v`.
 
@@ -418,7 +418,7 @@ variable (α : Sort u) (β : Sort v)
 end
 ```
 
-`imax u v` es el «máximo impredicativo»: vale 0 cuando `v` es 0, y `max u v` en los demás casos. Si el resultado es una proposición (`v` es 0), la función es una proposición. Si no, rige el máximo: lo que vimos con `Type u` y `Type v` en la sección 15.3 era el caso en que ninguno de los dos niveles es 0. La regla vale igual para las flechas con nombre.
+`imax u v` es el «máximo impredicativo»: vale 0 cuando `v` es 0, y `max u v` en los demás casos. Si el resultado es una proposición (`v` es 0), la función es una proposición. Si no, rige el máximo. Lo que vimos con `Type u` y `Type v` en la sección 15.3 es este caso, porque sus niveles de `Sort` son `u + 1` y `v + 1`, que nunca valen 0: `Sort (imax (u + 1) (v + 1))` es `Type (max u v)`. La regla vale igual para las flechas con nombre.
 
 La excepción alcanza también a los tipos inductivos: uno declarado en `Prop` puede guardar en sus constructores datos de cualquier universo sin subir de piso. El capítulo 17 lo aprovechará para el cuantificador existencial; el precio es la restricción de eliminación de la sección 15.6.
 
@@ -481,7 +481,7 @@ Pruebas.lean:2:2: error(nested.lean.propRecLargeElim): Tactic `cases` failed wit
 Tactic `induction` failed: recursor `Or.casesOn` can only eliminate into `Prop`
 ```
 
-El mensaje sigue durante una docena de líneas con detalles internos, y nombra unas tácticas que no hemos escrito: son las piezas con que Lean traduce el `match`. La frase que importa es la última. `Or.casesOn` es el nombre interno del análisis por casos sobre `Or`, y «solo puede eliminar hacia `Prop`» quiere decir que la conclusión de ese análisis tiene que ser una proposición. `Bool` es un dato.
+El mensaje sigue durante una docena de líneas con detalles internos, y nombra unas tácticas que no hemos escrito: son las piezas con que Lean traduce el `match`. La frase que importa es la segunda línea, la última de las que hemos copiado. `Or.casesOn` es el nombre interno del análisis por casos sobre `Or`, y «solo puede eliminar hacia `Prop`» quiere decir que la conclusión de ese análisis tiene que ser una proposición. `Bool` es un dato.
 
 Con lo que sabes ahora, la razón se puede dar entera. Supón que Lean aceptara `side`, y aplícala a las dos pruebas de `True ∨ True`:
 
@@ -544,7 +544,7 @@ example (b : Bool) : (b || !b) = true :=
   | false => rfl
 ```
 
-`Bool` tiene dos constructores, y el `match` los recorre: en cada alternativa `b` es un valor concreto, y `rfl` hace la cuenta. Es la tabla de verdad. Con `A ∨ ¬A` no hay nada parecido, porque una proposición `A` no es un dato con dos formas posibles. Las tablas de verdad son la lógica de `Bool`; la de `Prop` es la del capítulo 2.
+`Bool` tiene dos constructores, y el `match` los recorre: en cada alternativa `b` es un valor concreto, y `rfl` hace la cuenta. Es la primera vez que las alternativas de un `match` no tienen el mismo tipo: Lean sustituye `b` en el enunciado, así que la primera debe probar `(true || !true) = true` y la segunda, `(false || !false) = true`. Es la tabla de verdad. Con `A ∨ ¬A` no hay nada parecido, porque una proposición `A` no es un dato con dos formas posibles. Las tablas de verdad son la lógica de `Bool`; la de `Prop` es la del capítulo 2.
 
 Los dos mundos se comunican, y Lean lo hace a veces sin avisar:
 

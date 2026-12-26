@@ -574,14 +574,12 @@ decreasing_by
 -- def gcdBeq (a b : Nat) : Nat :=
 --   if b == 0 then a else gcdBeq b (a % b)
 -- termination_by b
+-- decreasing_by
+--   apply Nat.mod_lt
+--   omega
 --
--- Pruebas.lean:2:24: error: failed to prove termination, possible solutions:
---   - Use `have`-expressions to prove the remaining goals
---   - Use `termination_by` to specify a different well-founded relation
---   - Use `decreasing_by` to specify your own tactic for discharging this kind of goal
--- a b : Nat
--- h✝ : ¬(b == 0) = true
--- ⊢ a % b < b
+-- Pruebas.lean:6:2: error: omega could not prove the goal:
+-- No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.
 
 -- `bits 5 = 3`, por fin
 example : bits 5 = 3 := by

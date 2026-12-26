@@ -37,7 +37,7 @@ Tres funciones de la sección 10.3, con tres respuestas que ya conoces:
 
 Las tres saben algo que su tipo calla. `List.replicate 3 'a'` tiene exactamente tres elementos, pero su tipo es `List Char`, el mismo que el de la lista vacía. `List.zip` empareja dos listas, y cuando una es más corta tira sin avisar lo que sobra de la otra. Y `head?` devuelve un `Option` porque la lista podría estar vacía, aunque quien la llama sepa que no lo está.
 
-En los tres casos, la información que falta es un número, la longitud, y un número es un *valor*. Los tipos que hemos escrito hasta ahora mencionan otros tipos (`List Char` menciona a `Char`), pero ninguno menciona un valor. En Python ocurre igual: `tuple[str, str, str]` es el tipo de las ternas de cadenas, y no hay manera de escribir «la tupla de `n` cadenas, donde `n` es el primer argumento».
+En los tres casos, la información que falta es un número, la longitud, y un número es un *valor*. Los tipos de datos que hemos escrito hasta ahora mencionan otros tipos (`List Char` menciona a `Char`), pero ninguno menciona un valor. Solo lo hacían las igualdades de la sección 15.4, como `2 + 2 = 4`, que son proposiciones: el primer aviso de lo que viene. En Python ocurre igual: `tuple[str, str, str]` es el tipo de las ternas de cadenas, y no hay manera de escribir «la tupla de `n` cadenas, donde `n` es el primer argumento».
 
 Hay una segunda deuda, más antigua. La sección 4.2 explicó que una prueba de $\forall n \in \mathbb{N}.\ n + 0 = n$ es una función que recibe un número $n$ y devuelve una prueba de $n + 0 = n$: para el 3, una de $3 + 0 = 3$; para el 5, una de $5 + 0 = 5$. Son tipos distintos, y por eso aquella fila de la tabla se quedó sin código.
 
@@ -205,9 +205,11 @@ def Vec.replicate {α : Type} : (n : Nat) → α → Vec α n
 
 `(n : Nat) → α → Vec α n` se lee: «dame un natural, llámalo `n`; te devuelvo una función de `α` en `Vec α n`». Las dos líneas centrales son el fenómeno que da nombre al capítulo: la misma función, aplicada a `2` y a `3`, da resultados de tipos distintos.
 
+En la definición, el patrón decide el tipo que se pide a cada alternativa. En la primera, `n` es `0` y hay que entregar un `Vec α 0`, que es `.nil`. En la segunda, `n` es `k + 1`: la llamada recursiva da un `Vec α k`, y `cons` añade uno. `n` va detrás de los dos puntos para poder analizarlo por ecuaciones; `(n : Nat) (x : α) : Vec α n` declararía la misma función.
+
 > **Definición (Tipo función dependiente).** Si `α` es un tipo y `β` es una familia de tipos indexada por `α`, el *tipo función dependiente* (dependent function type) `(x : α) → β x` es el tipo de las funciones que, aplicadas a un `a : α`, devuelven un valor de tipo `β a`. En los libros de teoría de tipos se escribe $\Pi x : \alpha.\ \beta\ x$, y se llama también *tipo Π* (pi type) o *producto dependiente*.
 
-La escritura no es nueva. La sección 10.1 la presentó como «una flecha cuyo primer argumento lleva nombre» al mostrar `identityOf : (α : Type) → α → α`. Aquel era ya un tipo función dependiente: el argumento era un tipo, y la familia, la que a cada `α` le asigna el tipo `α → α`. Lo que cambia ahora es que el argumento con nombre puede ser un dato cualquiera: un número, un booleano, una lista.
+La escritura no es nueva. La sección 10.1 la presentó como «una flecha cuyo primer argumento lleva nombre» al mostrar `identityOf : (α : Type) → α → α`. Aquel era ya un tipo función dependiente: el argumento era un tipo, y la familia, la que a cada `α` le asigna el tipo `α → α`. Lo que cambia ahora es que el argumento con nombre puede ser un dato cualquiera: un número, un booleano, una lista. Tampoco es nueva en este capítulo: `Vec.cons`, `Vec.head` y `Vec.map` ya eran funciones dependientes, porque su `{n : Nat}` es un argumento con nombre que los tipos siguientes mencionan (`{n : Nat} → α → Vec α n → Vec α (n + 1)`). La diferencia con `Vec.replicate` es solo quién escribe el número: allí lo deduce Lean, y aquí lo das tú (sección 16.6).
 
 ### Las tres reglas
 
@@ -375,6 +377,7 @@ variable (α : Type) (p q : α → Prop) (r : α → α → Prop) (a : α)
 #check ∀ x, p x → q a      -- ∀ (x : α), p x → q a : Prop
 #check (∀ x, p x) → q a    -- (∀ (x : α), p x) → q a : Prop
 
+#check ∀ x, ∀ y, r x y           -- ∀ (x y : α), r x y : Prop
 #check ∀ x y, r x y              -- ∀ (x y : α), r x y : Prop
 #check ∀ x, ∀ y, r x y → r y x   -- ∀ (x y : α), r x y → r y x : Prop
 end
@@ -382,7 +385,7 @@ end
 
 La primera dice «para todo `x`, si `x` cumple `p`, entonces `a` cumple `q`». La segunda, «si todos cumplen `p`, entonces `a` cumple `q`».
 
-El tipo de la variable se puede omitir cuando Lean lo deduce del uso (`∀ x, p x`), y varias variables seguidas se escriben juntas (`∀ x y, r x y`). El patrón `∀ x, p x → q x` es la manera de decir «todo `p` es `q`».
+El tipo de la variable se puede omitir cuando Lean lo deduce del uso (`∀ x, p x`), y varias variables seguidas se escriben juntas: `∀ x y, r x y` abrevia `∀ x, ∀ y, r x y`, o sea, `(x : α) → (y : α) → r x y`, una función currificada de dos argumentos, y Lean muestra las dos escrituras igual. Con paréntesis se agrupan variables de tipos distintos, y un tipo puede mencionar a las anteriores: `∀ (α : Type) (xs : List α), …`. El patrón `∀ x, p x → q x` es la manera de decir «todo `p` es `q`».
 
 ### Ejemplos como términos
 
@@ -669,9 +672,9 @@ example (n : Nat) : n ≤ n + 2 :=
   Nat.le_trans (Nat.le_succ n) (Nat.le_succ (n + 1))
 ```
 
-`Nat.le_refl` y `Nat.le_succ` tienen el número explícito, porque no hay hipótesis de la que deducirlo. `Nat.le_trans` tiene los tres implícitos: quedan determinados por las dos pruebas que recibe. Compara su uso con el de `trans x y x h hyx` en la sección 16.4, donde escribimos a mano tres valores que estaban ya en los tipos de `h` y `hyx`. (`n.succ` es `Nat.succ n`, o sea, `n + 1`.) Los teoremas de la biblioteca son funciones, y se usan aplicándolos.
+`Nat.le_refl` y `Nat.le_succ` tienen el número explícito, porque no hay hipótesis de la que deducirlo. `Nat.le_trans` tiene los tres implícitos: quedan determinados por las dos pruebas que recibe. Compara su uso con el de `trans x y x h hyx` en la sección 16.4, donde escribimos a mano tres valores que estaban ya en los tipos de `h` y `hyx`. Aquí Lean deduce `n`, `n + 1` y `n + 2`: el término completo es `@Nat.le_trans n (n + 1) (n + 2) (Nat.le_succ n) (Nat.le_succ (n + 1))`. Las pruebas hablan de `n.succ` y de `(n + 1).succ`, que son `n + 1` y `n + 2` por definición (regla (Conv)). Los teoremas de la biblioteca son funciones, y se usan aplicándolos.
 
-La sección 14.1 anunció la costumbre de forma aproximada. Precisada, es esta: un argumento es implícito cuando lo determinan los argumentos explícitos que vienen después, y explícito en otro caso, aunque la conclusión lo determine (como en `Nat.le_refl`). `Vec.fill` se salta la costumbre a propósito, para enseñar la deducción a partir del tipo esperado. Las propiedades de una relación, tal como las guarda la biblioteca, siguen ese criterio:
+La sección 14.1 anunció la costumbre de forma aproximada. Precisada para los argumentos que son datos, es esta: un argumento es implícito cuando lo determinan los argumentos explícitos que vienen después, y explícito en otro caso, aunque la conclusión lo determine (como en `Nat.le_refl`). Los tipos y las proposiciones suelen ir entre llaves aunque solo los fije el resultado (`α` en `Vec.nil`, `b` en `Or.inl`), y `rfl` hace lo mismo con su dato. `Vec.fill` se salta la costumbre a propósito, para enseñar la deducción a partir del tipo esperado. Las propiedades de una relación, tal como las guarda la biblioteca, siguen ese criterio:
 
 ```lean
 #print Equivalence

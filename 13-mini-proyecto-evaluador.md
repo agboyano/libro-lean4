@@ -25,7 +25,7 @@ El código está en `codigo/Cap13.lean`, con el programa principal en `codigo/Ca
 
 ## Motivación: una calculadora de la que podamos fiarnos
 
-Llevamos siete capítulos reuniendo piezas: funciones, tipos inductivos, recursión, genéricos, clases, mónadas, `IO`. En este no hay piezas nuevas. Vamos a montar con ellas un programa entero, de unas trescientas líneas, que hace algo reconocible: una calculadora con variables. Lee una línea, la entiende, calcula y responde.
+Llevamos siete capítulos reuniendo piezas: funciones, tipos inductivos, recursión, genéricos, clases, mónadas, `IO`. En este casi no hay piezas nuevas: un `def` que da nombre a un tipo (sección 13.2), la forma `let (a, b) ← …` (sección 13.5) y unas pocas funciones de biblioteca, señaladas donde aparecen. Vamos a montar con ellas un programa entero, de unas trescientas líneas, que hace algo reconocible: una calculadora con variables. Lee una línea, la entiende, calcula y responde.
 
 | Escribes | Responde |
 |---|---|
@@ -178,6 +178,8 @@ def Env.set (env : Env) (name : String) (value : Int) : Env :=
 ```
 
 La primera línea da nombre a un tipo: los tipos son expresiones, y `def` sirve también para ellos. `Env.empty` es el entorno que no sabe nada. `Env.set` no modifica un entorno, porque en Lean nada se modifica: construye otro, una función que contesta `some value` cuando le preguntan por `name` y que para cualquier otro nombre pasa la pregunta al entorno anterior. Si el nombre ya tenía valor, el nuevo lo tapa.
+
+Dos cosas hacen que esto funcione. Lean despliega el nombre `Env` cuando lo necesita: por eso un `fun` vale como `Env`, y un `Env` se aplica a un nombre como cualquier función. Y como el tipo se llama `Env`, la notación de punto busca en ese espacio de nombres: `env.set name value` es `Env.set env name value`.
 
 ```lean
 def sampleEnv : Env := (Env.empty.set "x" 5).set "y" 2
@@ -563,6 +565,8 @@ Una función de análisis recibe los tokens que quedan por leer. Lee del princip
 
 Las reglas se llaman unas a otras, y `factor` vuelve a llamar a `expr`: es una recursión mutua, que se declara dentro de `mutual … end` como en la sección 9.1.
 
+En el código verás una forma nueva, `let (first, rest) ← parseTerm tokens`. Abrevia dos pasos conocidos: `let pair ← parseTerm tokens`, donde la flecha da el paso (sección 12.5), seguido de `let (first, rest) := pair`, donde el patrón desmonta el par (sección 10.2).
+
 ```lean
 mutual
   partial def parseExpr (tokens : List Token) : Except ParseError (Expr × List Token) := do
@@ -606,11 +610,11 @@ end
 
 Son cinco funciones porque la repetición de cada regla, la parte con asterisco, tiene la suya. Léelas de abajo arriba.
 
-`parseFactor` mira el primer token. Un número o un nombre son ya un árbol, una hoja, y el resto de los tokens se devuelve intacto. (En `.num value`, el `value` del token es un `Nat` y el de la hoja un `Int`; es la única conversión que Lean hace sin que se la pidan.) Un paréntesis de apertura obliga a analizar una expresión completa y a comprobar que detrás viene el de cierre. Cualquier otro token, o ninguno, es un error.
+`parseFactor` mira el primer token. Un número o un nombre son ya un árbol, una hoja, y el resto de los tokens se devuelve intacto. (En `.num value :: rest => .ok (.num value, rest)`, el `.num` del patrón es `Token.num`, con un `Nat`, y el del resultado es `Expr.num`, que espera un `Int`: Lean inserta ahí la coerción de `Nat` a `Int` de la sección 11.4.) Un paréntesis de apertura obliga a analizar una expresión completa y a comprobar que detrás viene el de cierre. Cualquier otro token, o ninguno, es un error.
 
 `parseTerm` lee un factor y pasa el relevo a `parseTermRest`, que es un bucle con acumulador como los de la sección 9.2. El acumulador, `left`, es el árbol construido hasta ahora. Mientras el token siguiente sea `*` o `/`, lee otro factor y lo combina con el acumulador, que queda como hijo izquierdo del árbol nuevo. Cuando viene otra cosa, devuelve lo acumulado sin tocar los tokens. Que el acumulador vaya a la izquierda es lo que hace la asociatividad por la izquierda. `parseExpr` y `parseExprRest` son idénticas, un nivel más arriba.
 
-La forma `let (first, rest) ← …` combina dos cosas conocidas: la flecha da el paso, y el patrón desmonta el par que produce. Y los nombres se tapan sin reparo: cada `rest` nuevo oculta al anterior, que ya no hace falta, como en la sección 7.4.
+Los nombres se tapan sin reparo: cada `rest` nuevo oculta al anterior, que ya no hace falta, como en la sección 7.4.
 
 Una expresión completa debe gastar todos los tokens. Dos funciones más, que ya no son recursivas, lo exigen y juntan las dos etapas:
 
@@ -885,7 +889,7 @@ def run (env : Env) : List Instr → List Int → Except EvalError (List Int)
 
 La pila es una lista cuya cabeza es la cima. En las operaciones, el patrón `y :: x :: rest` retira dos valores, y el de arriba, `y`, es el operando *derecho*, porque fue el último en apilarse: para una resta, el orden importa. La última alternativa de `step` recoge lo que queda, que es una operación ante una pila con menos de dos valores. Ese es el error `stackUnderflow` que la sección 13.3 dejó pendiente. `run` hace recursión estructural sobre la lista de instrucciones y se detiene en el primer error.
 
-La máquina falla con los mismos errores que `eval`, y en los mismos casos: `load` con una variable sin valor, `div` con un cero en la cima. Es una decisión de diseño. Si los dos caminos comparten el tipo del resultado, «dan lo mismo» se puede decir con una igualdad.
+Fuera de `stackUnderflow`, la máquina falla con los mismos errores que `eval`, y en los mismos casos: `load` con una variable sin valor, `div` con un cero en la cima. Es una decisión de diseño. Si los dos caminos comparten el tipo del resultado, «dan lo mismo» se puede decir con una igualdad.
 
 ```lean
 #eval run sampleEnv (compile sample) []

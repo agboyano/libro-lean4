@@ -79,7 +79,7 @@ def packed : (n : Nat) × Vec Char n :=
 #eval packed.2.toList    -- ['a', 'b']
 ```
 
-El tipo `(n : Nat) × Vec Char n` se lee: «un natural, llámalo `n`, y con él un `Vec Char n`». Es la escritura del producto `Nat × String` de la sección 10.2, con la novedad que ya conoces de las funciones: la primera componente lleva nombre, y el tipo de la segunda lo usa. El valor se construye con `⟨…, …⟩` y se desmonta con `.1` y `.2`, como un par corriente.
+El tipo `(n : Nat) × Vec Char n` se lee: «un natural, llámalo `n`, y con él un `Vec Char n`». Es la escritura del producto `Nat × String` de la sección 10.2, con la novedad que ya conoces de las funciones: la primera componente lleva nombre, y el tipo de la segunda lo usa. Es notación para una estructura de la biblioteca, `Sigma`, que leeremos tras el ejemplo: `⟨2, …⟩` aplica su constructor, `Sigma.mk`, y `.1` y `.2` son sus campos `fst` y `snd`, los nombres con que contesta Lean. El valor se construye con `⟨…, …⟩` y se desmonta con `.1` y `.2`, como un par corriente.
 
 Fíjate en la respuesta del segundo `#check`. El tipo de `packed.2` no es `Vec Char 2`, sino `Vec Char packed.fst`: el tipo de la segunda proyección *menciona* a la primera. Lean sabe, calculando, que `packed.fst` es `2`, y por eso acepta `packed.2.toList`.
 
@@ -322,7 +322,7 @@ def Pos.pred : Pos → Nat
 example (h1 h2 : 0 < 3) : (⟨3, h1⟩ : Pos) = ⟨3, h2⟩ := rfl
 ```
 
-Vamos por partes.
+Vamos por partes. `Pos` es solo un nombre para el subtipo: `def` sirve también para tipos, que son expresiones, y Lean lo despliega cuando lo necesita. Por eso un `Pos` se construye con `⟨…, …⟩` y tiene `.val` y `.property`, que son de `Subtype`, y a la vez admite `three.pred`, que busca `Pos.pred` por el nombre del tipo.
 
 `three` necesita una prueba de `0 < 3`. `Nat.zero_lt_succ 2` prueba `0 < Nat.succ 2`, y `Nat.succ 2` es `3` calculando: la regla de conversión de la sección 16.5 hace el resto.
 
@@ -399,7 +399,7 @@ La firma dice: «dame un vector de longitud `n` y un índice menor que `n`; te d
 
 En la segunda alternativa, el vector es `cons _ v`, con `v` de alguna longitud `m`, y el índice es `k + 1` con una prueba `h` de `k + 1 < m + 1`. Para la llamada recursiva hace falta un `Fin m`, o sea, el número `k` y una prueba de `k < m`. El teorema `Nat.lt_of_succ_lt_succ`, aplicado a `h`, la da. La prueba viaja por la recursión, transformándose, igual que viajan los datos.
 
-Falta el caso del vector vacío, y Lean no lo reclama. Un índice para `nil` sería un `Fin 0`, que traería una prueba de `k < 0`. Lean descarta él solo esa combinación, como descartaba `nil` en `Vec.head` (sección 16.1). La última línea cierra el espacio de nombres `Dep`: los vectores no vuelven a hacer falta.
+Falta el caso del vector vacío, y Lean no lo reclama. Un índice para `nil` sería un `Fin 0`, que traería una prueba de `k < 0`. Lean descarta él solo esa combinación, como descartaba `nil` en `Vec.head` (sección 16.1). Aquí lo imposible no es el índice, como allí, sino la prueba: Lean sabe refutar por su cuenta un `k < 0`, y por lo mismo habría aceptado `Pos.pred` sin su primera alternativa. La escribimos para ver el mecanismo, que hace falta cuando Lean no encuentra la refutación él solo. La última línea cierra el espacio de nombres `Dep`: los vectores no vuelven a hacer falta.
 
 ## 17.3 `∃`: `Exists.intro`, `⟨w, h⟩` y eliminación con `match`
 
@@ -412,7 +412,7 @@ theorem square_49 : ∃ n : Nat, n * n = 49 :=
   ⟨7, rfl⟩
 ```
 
-`∃ n : Nat, n * n = 49` se lee «existe un `n` de tipo `Nat` tal que `n * n = 49`»; el símbolo se teclea `\exists`. La prueba es un par: el testigo, `7`, y una prueba de `7 * 7 = 49`, que `rfl` da calculando. Con el testigo equivocado, lo que la sección 4.2 contaba en prosa lo dice ahora el verificador:
+`∃ n : Nat, n * n = 49` se lee «existe un `n` de tipo `Nat` tal que `n * n = 49`»; el símbolo se teclea `\exists`. Es notación para un tipo de la biblioteca, `Exists`, cuya definición leeremos enseguida; `⟨7, rfl⟩` aplica su constructor, `Exists.intro`, al testigo y a la prueba. La prueba es un par: el testigo, `7`, y una prueba de `7 * 7 = 49`, que `rfl` da calculando. Con el testigo equivocado, lo que la sección 4.2 contaba en prosa lo dice ahora el verificador:
 
 ```lean
 example : ∃ n : Nat, n * n = 49 :=
@@ -442,7 +442,7 @@ Hasta aquí, todo es como en `Subtype`. La definición revela las diferencias:
 -- Exists.intro : ∀ {α : Sort u} {p : α → Prop} (w : α), p w → Exists p
 ```
 
-Tres cosas que leer. La primera, el final de la cabecera: `Exists p` es un habitante de `Prop`, una proposición, y no un tipo de datos. La segunda, el constructor: `Exists.intro` recibe un testigo `w : α` y una prueba de `p w`, los mismos dos argumentos que `Subtype.mk`. La tercera, la primera palabra: es un `inductive`, no una `structure`. No tiene proyecciones, y enseguida veremos que no es un descuido.
+Tres cosas que leer. La primera, el final de la cabecera: `Exists p` es un habitante de `Prop`, una proposición, y no un tipo de datos. La segunda, el constructor: `Exists.intro` recibe un testigo `w : α` y una prueba de `p w`, los mismos dos argumentos que `Subtype.mk`. La tercera, la primera palabra: es un `inductive`, no una `structure`. No tiene proyecciones para el testigo, y enseguida veremos que no es un descuido.
 
 > **Nuevo concepto (`∃`).** Si `p` es un predicado sobre `α`, `∃ x : α, p x` es la proposición «existe un `x` de tipo `α` que cumple `p x`». Es notación para `Exists (fun x => p x)`, un tipo inductivo de `Prop` con un solo constructor, `Exists.intro w h`, que recibe un *testigo* (witness) `w : α` y una prueba `h : p w`. Con el constructor anónimo se escribe `⟨w, h⟩`.
 
@@ -476,7 +476,7 @@ Varios cuantificadores seguidos se escriben juntos, y el constructor anónimo se
 example : ∃ x y : Nat, x + y = 5 := ⟨2, 3, rfl⟩
 ```
 
-`⟨2, 3, rfl⟩` abrevia `⟨2, ⟨3, rfl⟩⟩`: un testigo para `x`, y una prueba de `∃ y, 2 + y = 5`, que es otro par. El alcance de un `∃` es el del `∀`: todo lo que tiene a su derecha.
+`∃ x y : Nat, x + y = 5` abrevia `∃ x : Nat, ∃ y : Nat, x + y = 5`, y `⟨2, 3, rfl⟩` abrevia `⟨2, ⟨3, rfl⟩⟩`: un testigo para `x`, y una prueba de `∃ y, 2 + y = 5`, que es otro par. El alcance de un `∃` es el del `∀`: todo lo que tiene a su derecha.
 
 ### Las reglas
 
@@ -527,7 +527,7 @@ example {α : Type} {p q : α → Prop} (h : ∃ x, p x ∧ q x) : ∃ x, p x :=
 
 `Exists.elim` es la regla ($\exists\text{E}$) escrita como tipo, igual que `Or.elim` lo era de ($\lor\text{E}$). Recibe la prueba del existencial y una función que, para *cualquier* `a` con su prueba de `p a`, da una prueba de `b`. Retén un detalle del tipo, `{b : Prop}`: la conclusión tiene que ser una proposición.
 
-> **Advertencia (`∃` no tiene proyecciones).** De un `Sigma` y de un `Subtype` se sacan las componentes con `.1` y `.2`. De un `∃`, no:
+> **Advertencia (`∃` no tiene proyecciones).** De un `Sigma` y de un `Subtype` se sacan las componentes con `.1` y `.2`. De un `∃` cuyo testigo es un dato, no:
 >
 > ```lean
 > example {α : Type} {p : α → Prop} (h : ∃ x, p x) : α := h.1
@@ -722,7 +722,7 @@ Desde el lado del compilador se ve lo mismo: en el programa compilado no hay pru
 
 ### Lo que sí se puede
 
-El testigo no está perdido para la lógica. Mientras lo que se construye sea una proposición, el `match` lo entrega y se usa con toda libertad: `ex_weaken` lo hizo, y los teoremas de la sección 17.7 lo harán. Lo que no se puede es sacarlo *hacia `Type`*, para que un programa calcule con él. (Una función que devuelve datos puede recibir una prueba de `∃`; lo que no puede es mirarla.)
+El testigo no está perdido para la lógica. Mientras lo que se construye sea una proposición, el `match` lo entrega y se usa con toda libertad: `ex_weaken` lo hizo, y los teoremas de la sección 17.7 lo harán. Lo que no se puede es sacarlo *hacia `Type`*, para que un programa calcule con él. (Una función que devuelve datos puede recibir una prueba de `∃`; lo que no puede es abrirla para decidir qué dato devuelve: solo puede hacerlo allí donde esté construyendo una prueba.)
 
 Si el testigo hace falta como dato, hay que pedirlo como dato. Es la consecuencia práctica, y se decide al escribir la firma de una función:
 
@@ -802,7 +802,7 @@ Tactic `induction` failed: recursor `Boxed.casesOn` can only eliminate into `Pro
 
 La igualdad está en la tabla por adelantado. El [capítulo 18](18-igualdad.md) mostrará que `a = b` es un tipo inductivo con un único constructor, que no guarda nada, y que por eso una prueba de `n = m` puede usarse para convertir un `Vec α n` en un `Vec α m`. `Nonempty` es de la segunda mitad de esta sección.
 
-¿Por qué es inofensiva la excepción? El argumento contra `witness` necesitaba dos pruebas que la irrelevancia declara iguales y de las que el `match` sacara resultados distintos. Eso exige que la prueba esconda algo entre lo que elegir: cuál de dos constructores se usó, en `Or`; qué dato se guardó, en `∃` y en `Boxed`. Un tipo que cumple las dos condiciones no esconde nada: tiene una sola forma posible, y su constructor solo guarda pruebas. El `match` no aprende nada al mirar. Estas proposiciones tendrían un habitante a lo sumo aunque no existiera la regla de irrelevancia, solo por la forma de su declaración; de ahí el nombre, porque un *singleton* es un conjunto con un solo elemento.
+¿Por qué es inofensiva la excepción? El argumento contra `witness` necesitaba dos pruebas que la irrelevancia declara iguales y de las que el `match` sacara resultados distintos. Eso exige que la prueba esconda algo entre lo que elegir: cuál de dos constructores se usó, en `Or`; qué dato se guardó, en `∃` y en `Boxed`. Un tipo que cumple las dos condiciones no esconde nada: tiene una sola forma posible, y su constructor solo guarda pruebas. El `match` no aprende nada al mirar. Una vez dadas por iguales las pruebas que guarda su constructor, a estas proposiciones les queda un habitante a lo sumo solo por la forma de su declaración; de ahí el nombre, porque un *singleton* es un conjunto con un solo elemento.
 
 ¿Y para qué sirve? Ya la has usado. En `Pos.pred`, la alternativa imposible devolvía `absurd h (Nat.lt_irrefl 0)` donde hacía falta un `Nat`: un dato obtenido de una prueba de `False`. Sin la excepción, las pruebas que acompañan a los datos no servirían para descartar casos en los programas. Con `And`, una función puede recibir una precondición doble y desmontarla antes de calcular. Y la igualdad permitirá cambiar el tipo de un dato.
 
@@ -1003,7 +1003,7 @@ theorem twice_ex : ∀ n : Nat, ∃ m : Nat, Twice n m :=
 
 **Ejercicio 17.4 (★★).** Subtipos y `Fin`.
 
-1. Define `first`, la cabeza de una lista no vacía, sin `Option`. Necesitarás `absurd` y `Nat.lt_irrefl`, como en `Pos.pred`.
+1. Define `first`, la cabeza de una lista no vacía, sin `Option`. Usa `absurd` y `Nat.lt_irrefl`, como en `Pos.pred`.
 2. Define `lastIndex`, el mayor índice de `Fin (n + 1)`, y las conversiones `toSub` y `ofSub` entre `Fin n` y el subtipo con su misma forma.
 3. Define `Vec.head` y `Vec.last` para vectores no vacíos usando `Vec.get`.
 

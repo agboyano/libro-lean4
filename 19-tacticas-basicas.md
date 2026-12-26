@@ -384,6 +384,8 @@ p : A ∧ B
 ⊢ B
 ```
 
+Las dos metas llevan la misma etiqueta, `mpr.a`. `apply` nombra cada meta por el parámetro de `g` que rellena, y los de una flecha `A → B → C` no tienen nombre propio: Lean pone `a` a los dos. Aquí `case` no serviría para elegir, y por eso se usan puntos.
+
 La proposición `True` tiene un constructor sin argumentos, y `constructor` la cierra sin dejar metas. La táctica `trivial` hace lo mismo y prueba además otras cosas inmediatas:
 
 ```lean
@@ -410,11 +412,11 @@ example (A B : Prop) (b : B) : A ∨ B := by
   exact b
 ```
 
-`left` es `apply Or.inl`, y cambia la meta `A ∨ B` por `A`; `right` es `apply Or.inr`. Son $(\lor\text{I}_1)$ y $(\lor\text{I}_2)$.
+`left` es `apply Or.inl`, y cambia la meta `A ∨ B` por `A`; `right` es `apply Or.inr`. Son $(\lor\text{I}_1)$ y $(\lor\text{I}_2)$. No tienen que ver con las etiquetas `left` y `right` que `constructor` pone a las metas de una conjunción (sección 19.3): aquellas son los nombres de los campos de `And`; estas son tácticas, y eligen un constructor de `Or`.
 
 ### Usar una disyunción: `cases`
 
-Hasta aquí todas las tácticas actuaban sobre la meta: eran reglas de introducción. Para *usar* una hipótesis hacen falta las de eliminación, y la principal es `cases`, que es el `match` de las pruebas.
+Hasta aquí las hipótesis se han usado enteras: con `exact`, con `assumption` o con `apply`, que es $(\to\text{E})$. Para *desmontar* una hipótesis cuyo tipo es inductivo, como una disyunción o una conjunción, hace falta otra táctica, `cases`, que es el `match` de las pruebas.
 
 ```lean
 namespace CH
@@ -819,7 +821,7 @@ hq : q w
 ⊢ (∃ x, p x) ∧ ∃ x, q x
 ```
 
-El patrón ha desmontado dos niveles: el existencial, en un testigo `w` y una prueba, y esa prueba, que era una conjunción, en `hp` y `hq`. En cada mitad, `exists w` da el testigo y cierra con la hipótesis que corresponde.
+El patrón ha desmontado dos niveles: el existencial, en un testigo `w` y una prueba, y esa prueba, que era una conjunción, en `hp` y `hq`. En cada mitad, `exists w` da el testigo y deja la meta `p w` (o `q w`). Quien la cierra es el `trivial` que `exists` prueba al final, porque `trivial` también busca la meta entre las hipótesis, como `assumption`. A mano sería `exact ⟨w, hp⟩`. Si añades un `exact hp` detrás de `exists w`, el error es `No goals to be solved`; y cuando `trivial` no basta, la meta queda abierta y hay que seguir.
 
 Las dos cosas juntas, con el patrón en el `intro`:
 
@@ -839,6 +841,8 @@ theorem not_ex_iff {α : Type} {p : α → Prop} : ¬(∃ x, p x) ↔ ∀ x, ¬p
 ```
 
 En `ex_not`, el segundo `intro` introduce la hipótesis de la negación, `hall : ∀ x, p x`, y la meta es `False`. `apply hw` la cambia por `p w`, y `apply hall` la cierra instanciando en `w`.
+
+En la primera mitad de `not_ex_iff`, `intro h x hx` introduce tres cosas distintas: la hipótesis `h : ¬∃ x, p x`, la variable `x` del `∀` y, como `¬p x` es `p x → False`, la prueba `hx : p x`. La meta queda en `False`, `apply h` la cambia por `∃ x, p x` y `exists x` la cierra con `hx`. En la segunda mitad, la meta `¬∃ x, p x` es una implicación, y el patrón `⟨w, hw⟩` desmonta su antecedente; `h w : ¬p w` aplicada a `hw` da `False`.
 
 > **Advertencia (las tácticas no esquivan la restricción de eliminación).** `obtain` sobre un `∃` es un `match`, y está sujeto a lo que dijo la sección 17.5: solo vale si la meta es una proposición. Se pueden usar tácticas para definir datos, y entonces el intento de sacar el testigo falla igual que fallaba el término:
 >

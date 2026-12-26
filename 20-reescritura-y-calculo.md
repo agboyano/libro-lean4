@@ -50,7 +50,7 @@ example (a b : Nat) (h : a = b) : a * a + 1 = b * b + 1 := by
   rw [h]
 ```
 
-`rw [h]` busca `a` en la meta y lo cambia por `b`. El predicado lo calcula ella. Como todas las tácticas, no añade nada a la lógica: produce un término, hecho con el mismo `congrArg` que habrías usado a mano. Lo veremos al final de la primera sección.
+`rw [h]` busca `a` en la meta y lo cambia por `b`. La meta queda `b * b + 1 = b * b + 1`, y la propia `rw` la cierra con `rfl` (sección 20.1). El predicado lo calcula ella. Como todas las tácticas, no añade nada a la lógica: produce un término, hecho con el mismo `congrArg` que habrías usado a mano. Lo veremos al final de la primera sección.
 
 ## 20.1 `rw`: reescribir la meta y las hipótesis
 
@@ -232,7 +232,7 @@ Al final aparece `Eq.refl (c + c)`: el `rfl` con el que `rw` cerró la última m
 
 ## 20.2 Errores típicos de `rw`
 
-`rw` es una táctica sencilla: busca una expresión con una forma dada, la primera que encuentra, y sustituye. No reordena sumas, no prueba el lema al revés, no despliega definiciones. Casi todos sus errores vienen de esperar que haga algo de eso.
+`rw` es una táctica sencilla: busca una expresión con una forma dada, la primera que encuentra, y sustituye. «Primera» tiene un sentido preciso: `rw` recorre la expresión de fuera adentro y, a igual nivel, de izquierda a derecha (es el comportamiento observado en v4.36.0). No reordena sumas, no prueba el lema al revés, no despliega definiciones. Casi todos sus errores vienen de esperar que haga algo de eso.
 
 ### El patrón no aparece
 
@@ -288,7 +288,7 @@ a b c : Nat
 
 Aquí `rw` no ha fallado. `Nat.add_comm`, sin argumentos, es `n + m = m + n` con dos huecos, y la primera expresión de esa forma que `rw` encuentra es la suma entera `(a + b) + c`, con `n := a + b` y `m := c`. La ha cambiado por `c + (a + b)`. El error es el de siempre cuando un guion termina antes de tiempo, `unsolved goals`, y la meta que muestra es el resultado de una reescritura que no querías.
 
-La solución es decirle a `rw` cuál quieres, dando argumentos: `Nat.add_comm b c`, o solo el primero, `Nat.add_comm b`, si basta para distinguir.
+La solución es decirle a `rw` cuál quieres, dando argumentos. Aquí, una vez movidos los paréntesis con `Nat.add_assoc` para que `b + c` exista: `Nat.add_comm b c`, o solo el primero, `Nat.add_comm b`, si basta para distinguir.
 
 ### El `rfl` que `rw` no hace
 
@@ -507,7 +507,7 @@ example (n : Nat) : double n = 2 * n := by
   rw [Nat.two_mul]
 ```
 
-`double n` y `n + n` son la misma cosa tras un paso δ. Para Lean, las metas `double n = 2 * n` y `n + n = 2 * n` son la misma proposición; para `rw`, que busca formas, no. Tras el `show`, la meta está escrita de la segunda manera, y `Nat.two_mul : 2 * n = n + n` reescribe el lado derecho y cierra.
+`double n` y `n + n` son la misma cosa tras un paso δ. Para Lean, las metas `double n = 2 * n` y `n + n = 2 * n` son la misma proposición; para `rw`, que busca formas, no. Tras el `show`, la meta está escrita de la segunda manera, y `Nat.two_mul : 2 * n = n + n` reescribe el lado derecho y cierra. Sin el `show`, `rw [Nat.two_mul]` reescribiría igual el lado derecho, que está a la vista, pero dejaría `double n = n + n` sin cerrar: su `rfl` final no despliega `double` (sección 20.2). Con el `show`, lo que queda es `n + n = n + n`.
 
 > **Definición (`show`).** `show P` comprueba que la meta es definicionalmente igual a `P` y la sustituye por `P`. No añade ningún razonamiento a la prueba (en el término solo deja una marca `id`, como la de la sección 20.1): por la regla de conversión (sección 16.5), una prueba de `P` ya es una prueba de la meta original.
 
@@ -564,7 +564,7 @@ example (n : Nat) (h : double n = 6) : n + n = 6 := by
   exact h
 ```
 
-En este último ejemplo, el `unfold` es para ti, no para Lean: `exact h` habría funcionado directamente, porque `exact` compara tipos salvo igualdad definicional. Las que necesitan ver la forma desplegada son las tácticas que buscan patrones, como `rw`.
+En este último ejemplo, el `unfold` es para ti, no para Lean: `exact h` habría funcionado directamente, porque `exact` compara tipos salvo igualdad definicional. Las que necesitan ver la forma desplegada son las tácticas que buscan patrones, como `rw`, y su `rfl` final, que no despliega definiciones.
 
 También se puede desplegar con `rw`, poniendo entre corchetes el nombre de la función:
 
@@ -573,7 +573,18 @@ example (n : Nat) : double n = 2 * n := by
   rw [double, Nat.two_mul]
 ```
 
-`rw [double]` reescribe con la ecuación que define a `double`. Con funciones definidas por casos es la forma más cómoda: `rw [f]` aplica la ecuación que corresponda al argumento.
+`rw [double]` reescribe con la ecuación que define a `double`. Con funciones definidas por casos es la forma más cómoda: `rw [f]` aplica la ecuación que corresponda al argumento. Con una función recursiva se ve la diferencia con `unfold`:
+
+```lean
+def sumTo : Nat → Nat
+  | 0 => 0
+  | n + 1 => sumTo n + (n + 1)
+
+example (n : Nat) : sumTo (n + 1) = n + 1 + sumTo n := by
+  rw [sumTo, Nat.add_comm]
+```
+
+Tras `rw [sumTo]` la meta es `sumTo n + (n + 1) = n + 1 + sumTo n`: ha aplicado la segunda ecuación a `sumTo (n + 1)` y no ha tocado `sumTo n`, a la que no corresponde ninguna. `unfold sumTo` habría desplegado también esa, y habría dejado `match n with | 0 => 0 | n.succ => sumTo n + (n + 1)` en el lado derecho.
 
 ### `subst`: eliminar una variable
 

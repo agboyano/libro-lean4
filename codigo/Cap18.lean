@@ -190,6 +190,10 @@ def Vec.toList {α : Type} {n : Nat} : Vec α n → List α
   | .nil => []
   | .cons x v => x :: v.toList
 
+example {α : Type} {n m : Nat} (h : n = m) (v : Vec α n) : Vec α m :=
+  match h with
+  | rfl => v
+
 def Vec.cast {α : Type} {n m : Nat} (h : n = m) (v : Vec α n) : Vec α m :=
   h ▸ v
 
@@ -197,9 +201,9 @@ def abc : Vec Char 3 := .cons 'a' (.cons 'b' (.cons 'c' .nil))
 
 example : Vec Char (1 + 2) := abc
 
-example (k : Nat) (h : k = 3) : Vec Char k := Vec.cast h.symm abc
+example (k : Nat) (h : 3 = k) : Vec Char k := Vec.cast h abc
 
-#eval (Vec.cast (rfl : 3 = 3) abc).toList    -- ['a', 'b', 'c']
+#eval (Vec.cast rfl abc).toList    -- ['a', 'b', 'c']
 
 example : Vec.cast rfl abc = abc := rfl
 

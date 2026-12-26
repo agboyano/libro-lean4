@@ -73,7 +73,7 @@ Para todo entorno y toda expresión. No hay muestra: hay un argumento, y el kern
 | propiedad sobre muestras | muchas entradas | escribir la propiedad | las entradas que no salieron |
 | teorema | todas las entradas | una demostración | que el enunciado no sea el que se quería |
 
-La última casilla es el tema de fondo del capítulo. Un teorema no falla por las entradas. Falla, si falla, por el enunciado.
+La última casilla es el tema de fondo del capítulo. Un teorema no falla por las entradas. Si falla, es casi siempre por el enunciado; lo poco que además hay que dar por bueno (kernel, axiomas, compilador) es el inventario de la sección 24.7.
 
 > **Definición (especificación).** Una *especificación* (specification) de un programa es un enunciado formal que dice qué relación debe haber entre sus entradas y sus resultados. *Verificar* el programa es demostrar que la cumple. Una especificación puede ser *parcial*: decir algo cierto del programa sin determinarlo.
 
@@ -222,8 +222,7 @@ theorem eval_mkDiv (env : Env) (a b : Expr) : eval env (mkDiv a b) = eval env (.
   fun_cases mkDiv a b with
   | case1 x => rfl
   | case2 x y hy =>
-    simp [eval, bind, Except.bind, hy]
-    rfl
+    simp [eval, bind, Except.bind, pure, Except.pure, hy]
   | case3 a b h => rfl
 ```
 
@@ -508,8 +507,7 @@ theorem compile_correct (env : Env) (e : Expr) (stack : List Int) :
         by_cases hy : y = 0
         · subst hy
           rfl
-        · simp [bind, Except.bind, run, step, hy]
-          rfl
+        · simp [bind, Except.bind, pure, Except.pure, run, step, hy]
 ```
 
 (La prueba sigue en `Cap24.lean` con los casos `sub` y `mul`, que son como `add`.)
@@ -577,8 +575,12 @@ theorem evaluate_eq (useMachine : Bool) (env : Env) (e : Expr) :
     evaluate useMachine env e = eval env e := by
   cases useMachine with
   | false => rfl
-  | true => simp [evaluate, evalCompiled_eq, simplify_correct]
+  | true =>
+    show evalCompiled env (simplify e) = eval env e
+    rw [evalCompiled_eq, simplify_correct]
 ```
+
+Con `true`, `evaluate` se calcula a `evalCompiled env (simplify e)`, y el `show` lo deja escrito. `evalCompiled_eq` quita la máquina y `simplify_correct` quita el simplificador.
 
 Los dos caminos dan siempre el mismo resultado. Las dos sesiones de la sección 13.7, la normal y la de `--pila`, coincidían en todas sus líneas. Ya sabemos por qué: para cualquier expresión y cualquier entorno, los dos caminos calculan lo mismo. (Lo que el teorema no cubre de una sesión real se ve en la sección 24.7.)
 
@@ -762,7 +764,7 @@ theorem insert_perm (x : Nat) (l : List Nat) : Perm (x :: l) (insert x l) := by
   | case3 y ys h ih => exact .trans (.swap x y ys) (.cons y ih)
 ```
 
-Insertar `x` en `l` da una permutación de `x :: l`. `insert` tiene dos ecuaciones y un `if`: tres casos, y `fun_induction` los presenta con la función ya desplegada. En los dos primeros, `insert` pone `x` delante y no hay nada que permutar. El tercero es el que trabaja:
+Insertar `x` en `l` da una permutación de `x :: l`. `insert` tiene dos ecuaciones y un `if`: tres casos, y `fun_induction` los presenta con la función ya desplegada. En los dos primeros, `insert` pone `x` delante y no hay nada que permutar. (`.refl` no es una regla de `Perm`: es el teorema `Perm.refl` de la sección anterior, que el punto inicial encuentra igual que a un constructor.) El tercero es el que trabaja:
 
 ```text
 case case3
@@ -833,7 +835,7 @@ theorem insert_sorted (x : Nat) {l : List Nat} (h : Sorted l) : Sorted (insert x
         exact .cons hyz ih
 ```
 
-Un caso por regla de `Sorted`, y dentro, las comparaciones que haría `insert`.
+Un caso por regla de `Sorted`, y dentro, las comparaciones que haría `insert`. Estos `simp` van en medio de la prueba, contra el consejo de la sección 21.4. Aquí solo calculan `insert` con las comparaciones conocidas, y por eso mostramos abajo la meta que deja cada uno; `simp?` da la forma estable, `simp only [insert, hxy, ↓reduceIte]`.
 
 En la alternativa `@cons y z rest hyz tail ih` hay una novedad de sintaxis. Los argumentos `x`, `y` y `rest` del constructor `cons` son implícitos, y hasta ahora salían en el contexto con nombres inaccesibles. La arroba delante del nombre del constructor permite nombrarlos todos, implícitos incluidos, en el orden de la declaración. Aquí los llamamos `y`, `z` y `rest`, porque `x` ya es el elemento que se inserta.
 
@@ -961,6 +963,8 @@ def SortedList.ofList : List Nat → SortedList
 
 No existe ningún `SortedList` desordenado. Cada operación que construye uno debe aportar la prueba, y las funciones que reciben uno pueden contar con el invariante sin comprobarlo. Es la idea con la que empezó el capítulo 8, que los datos que no deberían existir no se puedan construir, llevada a invariantes que ningún tipo de datos corriente puede expresar. `SortedList.ofList` es la ordenación por inserción, y no necesita un teorema que diga que su resultado está ordenado: lo dice su tipo.
 
+Pero su tipo dice solo la mitad de la especificación. `fun _ => .empty` también es un `List Nat → SortedList`: es el `badSort` de la sección 24.4. Que el resultado sea una permutación de la entrada sigue siendo un teorema aparte, o exige un tipo más rico, como el de `sort`.
+
 ¿Cuál conviene?
 
 | | Extrínseca | Intrínseca |
@@ -1021,7 +1025,7 @@ Los axiomas de los teoremas principales del capítulo:
 -- 'Sorting.sort' depends on axioms: [propext, Quot.sound]
 ```
 
-Son `propext` y `Quot.sound`, los mismos que vimos con `simp` y `omega`. No siempre llegan por donde uno espera: `Quot.sound` aparece en `compile_correct` porque `simp` reescribe bajo un `fun` (y para eso usa la extensionalidad de funciones, que depende de él), y `propext` está ya en algunas definiciones del capítulo 13, como `step`, por la manera en que Lean compila sus `match`. `#print axioms` es la única forma fiable de saberlo. Ninguna prueba del capítulo usa `Classical.choice`. `insert_perm`, hecha solo con constructores, no usa ninguno. El capítulo 25 explica qué afirma cada uno de los tres y qué se arriesga al aceptarlos.
+Son `propext` y `Quot.sound`, los mismos que vimos con `simp` y `omega`. No siempre llegan por donde uno espera: `Quot.sound` aparece en `compile_correct` porque `simp` reescribe bajo un `fun` (y para eso usa la extensionalidad de funciones, que depende de él), y `propext` está ya en algunas definiciones del capítulo 13, como `step`, por la manera en que Lean compila sus `match`. `#print axioms` es la única forma fiable de saberlo. Ninguna prueba del capítulo usa `Classical.choice`. `insert_perm`, hecha sin `simp` ni `omega`, no usa ninguno. El capítulo 25 explica qué afirma cada uno de los tres y qué se arriesga al aceptarlos.
 
 Esta lista se llama *base de confianza* (trusted computing base): lo que hay que dar por bueno para creer el resultado: kernel y axiomas para creer el teorema; además, compilador y entorno de ejecución para creer que el ejecutable se comporta como la definición. El enunciado hay que leerlo aparte. No es vacía, y no lo es en ningún sistema. Lo que la verificación consigue es reducirla y, sobre todo, cambiarla de sitio. Sin teoremas, confiar en el programa es confiar en cada una de sus líneas y en que las pruebas cubrieron los casos que importan. Con ellos, es confiar en unos enunciados breves, en un kernel que comprueba muchos otros desarrollos, y en un compilador que comparten todos los programas escritos en Lean. Los errores que la demostración excluye, como una regla de simplificación que pierde un fallo o una instrucción que deja la pila mal, son los que cuesta encontrar con pruebas porque viven en casos raros. Los que no excluye, como entender mal lo que se pedía, son de otra clase, y contra ellos ayuda lo mismo que siempre: enunciados cortos, leídos por más de una persona.
 
@@ -1109,7 +1113,7 @@ La inducción directa sobre `h` no es posible: comprueba qué error da y relee l
 
 ## Resumen
 
-- Un test cubre una entrada; una propiedad sobre muestras, muchas; un teorema, todas. Lo que puede fallar en un teorema es el enunciado.
+- Un test cubre una entrada; una propiedad sobre muestras, muchas; un teorema, todas. Lo que suele fallar en un teorema es el enunciado.
 - Una especificación es un enunciado formal de lo que el programa debe cumplir. Tres preguntas para examinarla: si la cumple algún programa malo, respecto a qué mide, y qué deja fuera.
 - `simplify_correct`: simplificar preserva `eval`. La prueba tiene la estructura del programa: un lema por constructor inteligente (`fun_cases` y análisis del resultado de `eval`) y una inducción estructural.
 - La regla `e * 0 → 0` no se puede demostrar correcta porque no lo es: la meta atascada es un contraejemplo, con `e` dando un error.

@@ -67,7 +67,7 @@ Tres axiomas. `Classical.em` no es uno de ellos: es un teorema, demostrado a par
 
 ### La orden `axiom`
 
-Hasta ahora, toda constante de Lean ha tenido un término detrás: una definición, o una prueba. La orden `axiom` declara una constante sin término.
+Hasta ahora, toda constante que hemos declarado con `def` o con `theorem` ha tenido un término detrás: una definición, o una prueba. La orden `axiom` declara una constante sin término.
 
 ```lean
 axiom myEm : ∀ p : Prop, p ∨ ¬p
@@ -83,7 +83,7 @@ theorem dne_of_myEm (p : Prop) : ¬¬p → p :=
 -- 'Ch25.dne_of_myEm' depends on axioms: [myEm]
 ```
 
-Y queda registrado. `#print axioms` recorre todo aquello de lo que depende el teorema y lista las constantes sin término que encuentra.
+Y queda registrado. `#print axioms` recorre todo aquello de lo que depende el teorema y lista los axiomas que encuentra.
 
 > **Definición (`axiom`).** `axiom c : T` declara una constante `c` de tipo `T` sin dar un término. El kernel la admite sin comprobación. Todo teorema que use `c`, directamente o a través de otros, depende de ella, y `#print axioms` lo muestra.
 
@@ -123,7 +123,7 @@ Mathlib, la biblioteca matemática del capítulo 26, no añade ninguno más: tod
 
 Conviene separar los axiomas de lo que no lo es. Los tipos inductivos, sus recursores, las funciones y los universos son *reglas* de la teoría: lo que el kernel sabe hacer (sección 15.8). Un axioma es un añadido a esas reglas, una constante más. Por eso una prueba hecha solo con constructores, `fun`, aplicaciones y `rfl` responde `does not depend on any axioms` (con la salvedad del capítulo 23: un `match` o un `cases` sobre índices numéricos puede traer `propext`).
 
-Hay una cuarta constante sin término, `sorryAx`, que es lo que deja un `sorry`. No es un axioma en el sentido de este capítulo, sino la marca de una prueba sin terminar; la sección 25.8 vuelve sobre ella.
+Hay un cuarto nombre declarado con `axiom`, `sorryAx`, que es lo que deja un `sorry`. No es un axioma en el sentido de este capítulo, sino la marca de una prueba sin terminar; la sección 25.8 vuelve sobre ella.
 
 ## 25.3 `propext` y `funext`
 
@@ -294,6 +294,16 @@ theorem root_spec : root * root = 49 := Classical.choose_spec exists_root
 -- 'Ch25.root_spec' depends on axioms: [Classical.choice]
 ```
 
+`Classical.choose` no es un axioma nuevo: sale de `Classical.choice`. El paso, a mano, es aplicar el axioma al subtipo de la sección 17.4:
+
+```lean
+noncomputable def rootSub : { n : Nat // n * n = 49 } :=
+  Classical.choice (match exists_root with
+    | ⟨n, h⟩ => ⟨⟨n, h⟩⟩)
+```
+
+Este `match` sí se admite, porque lo que concluye es `Nonempty { n : Nat // n * n = 49 }`, que es una proposición. `Classical.choose h` y `Classical.choose_spec h` son el `.val` y el `.property` de un valor obtenido así.
+
 `root` es un natural cuyo cuadrado es 49. La palabra `noncomputable` delante de `def` es obligatoria y se explica en la sección 25.7; por ahora, léela como lo que dice. Tenemos un número del que sabemos una propiedad y que no podemos evaluar. Es exactamente el estado en que nos dejó la demostración de $\sqrt{2}^{\sqrt{2}}$.
 
 ### Elegir implica el tercero excluido
@@ -310,11 +320,11 @@ Sea `p` una proposición cualquiera. Queremos `p ∨ ¬p`.
 
 2. **Elegir.** Con `Classical.choose` se obtienen `u` y `v`, con `U u` y `V v`. Es decir: `u = True ∨ p`, y `v = False ∨ p`. Son dos disyunciones, y estamos demostrando una proposición, así que podemos analizarlas por casos. Si alguna de las dos da `p`, hemos terminado: `p ∨ ¬p` por la izquierda. Queda el caso `u = True` y `v = False`, en el que `u ≠ v`.
 
-3. **Si `p` valiera, los dos predicados serían el mismo.** Supón `p`. Entonces `U x` y `V x` son ciertos para todo `x`, por su segundo disyunto. Dos proposiciones ciertas son equivalentes, y por `propext`, iguales: `U x = V x` para todo `x`. Por `funext`, `U = V`. Y `Classical.choose` es una función: aplicada al mismo predicado devuelve lo mismo. Luego `u = v`.
+3. **Si `p` valiera, los dos predicados serían el mismo.** Supón `p`. Entonces `U x` y `V x` son ciertos para todo `x`, por su segundo disyunto. Dos proposiciones ciertas son equivalentes, y por `propext`, iguales: `U x = V x` para todo `x`. Por `funext`, `U = V`. Y `Classical.choose` es una función: aplicada a lo mismo devuelve lo mismo. Hay que mirar a qué se aplica: `u` y `v` son `Classical.choose` aplicado a dos pruebas, la de `∃ x, U x` y la de `∃ x, V x`. Cuando `U = V`, las dos prueban la misma proposición y, por la irrelevancia de pruebas (sección 15.4), son iguales. Luego `u = v`.
 
 4. **Conclusión.** En el caso que quedaba, `u ≠ v`. Por el paso 3, `p` implicaría `u = v`. Luego `¬p`, y tenemos `p ∨ ¬p` por la derecha.
 
-El truco está en el paso 3. La elección no sabe nada de `p`. Pero es una función, y una función no puede dar resultados distintos sobre argumentos iguales. Los predicados `U` y `V` están construidos para ser iguales exactamente cuando `p` vale, y la extensionalidad es lo que convierte «se comportan igual» en «son iguales». Al comparar lo que la elección devuelve en uno y otro, se le hace revelar si `p` vale. Los tres ingredientes son necesarios: sin elección no hay `u` ni `v`; sin extensionalidad, `U` y `V` podrían ser distintos aunque `p` valiera, y la elección podría responder cosas distintas.
+El truco está en el paso 3. La elección no sabe nada de `p`. Pero es una función, y una función no puede dar resultados distintos sobre argumentos iguales. Los predicados `U` y `V` están construidos para ser iguales exactamente cuando `p` vale, y la extensionalidad es lo que convierte «se comportan igual» en «son iguales». Al comparar lo que la elección devuelve en uno y otro, se le hace revelar si `p` vale. Los tres ingredientes son necesarios: sin elección, `u` y `v` podrían sacarse de los dos `∃` con `obtain`, porque la meta es una proposición, pero serían dos testigos sueltos y no los valores de una función, y el paso 3 no tendría de dónde concluir `u = v`; sin extensionalidad, `U` y `V` podrían ser distintos aunque `p` valiera, y la elección podría responder cosas distintas.
 
 ```lean
 #print axioms em_diaconescu
@@ -374,7 +384,7 @@ theorem imp_or (p q : Prop) : (p → q) → ¬p ∨ q := by
 
 La implicación clásica, «`p → q` es `¬p ∨ q`». La disyunción obliga a elegir un lado, y qué lado sea depende de si `p` vale: no hay manera de elegirlo sin saberlo.
 
-> **Definición (`by_cases`, caso general).** `by_cases h : p` divide la meta en dos, una con `h : p` y otra con `h : ¬p`. Si hay una instancia de `Decidable p`, la usa, y el paso es constructivo. Si no la hay, usa la instancia clásica `Classical.propDecidable p` (sección 25.6), construida con `Classical.em`, y la prueba pasa a depender de los tres axiomas.
+> **Definición (`by_cases`, caso general).** `by_cases h : p` divide la meta en dos, una con `h : p` y otra con `h : ¬p`. Si hay una instancia de `Decidable p`, la usa, y el paso es constructivo. Si no la hay, usa la instancia clásica `Classical.propDecidable p` (sección 25.6), construida con `Classical.em`, y la prueba pasa a depender de los tres axiomas. `by_cases h : p` equivale a un `if h : p then … else …` escrito bajo `open Classical in`: abre el espacio de nombres `Classical` por su cuenta, y por eso encuentra una instancia que un `if` escrito a mano no ve (secciones 25.6 y 25.7).
 
 ### La deuda del capítulo 17
 
@@ -413,7 +423,7 @@ theorem zero_or_not_cl (n : Nat) : n = 0 ∨ n ≠ 0 := Classical.em (n = 0)
 -- 'Ch25.zero_or_not_cl' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-El mismo enunciado, dos pruebas. La primera contiene un procedimiento: para saber si `n = 0`, compara. Contiene un procedimiento (`Nat.decEq`) que, para un `n` concreto, calcula de qué lado está la disyunción. La segunda invoca un principio general que no mira a `n`: vale por la misma razón por la que valdría para la conjetura de Goldbach.
+El mismo enunciado, dos pruebas. La primera contiene un procedimiento (`Nat.decEq`) que, para un `n` concreto, calcula de qué lado está la disyunción. La segunda invoca un principio general que no mira a `n`: vale por la misma razón por la que valdría para la conjetura de Goldbach.
 
 > **Intuición.** `Decidable p` es *poder averiguar* si `p`. `Classical.em p` es *saber que* `p` o `¬p`, sin poder averiguar cuál. Lo primero implica lo segundo. Lo segundo vale para toda proposición; lo primero, solo para las que tienen un algoritmo.
 
@@ -488,7 +498,7 @@ open Classical in
 noncomputable def indicator (p : Prop) : Nat := if p then 1 else 0
 ```
 
-> **Definición (`noncomputable`).** `noncomputable def` declara una definición para la que no se genera código ejecutable. Existe para la lógica: tiene tipo, se puede desplegar, se pueden demostrar teoremas sobre ella. No se puede ejecutar, ni puede usarla una definición que sí se compile. Es obligatoria cuando la definición depende, para producir un dato, de `Classical.choice` o de otra definición `noncomputable`.
+> **Definición (`noncomputable`).** `noncomputable def` declara una definición para la que no se genera código ejecutable. Existe para la lógica: tiene tipo, se puede desplegar, se pueden demostrar teoremas sobre ella. No se puede ejecutar, ni puede usarla para calcular un dato una definición que sí se compile (dentro de una prueba sí puede: las pruebas se borran). Es obligatoria cuando la definición depende, para producir un dato, de `Classical.choice` o de otra definición `noncomputable`.
 
 `indicator` es una función matemática legítima: vale 1 sobre las proposiciones verdaderas y 0 sobre las falsas. Se puede razonar con ella:
 

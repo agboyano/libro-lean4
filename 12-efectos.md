@@ -431,7 +431,7 @@ La palabra `do` abre un bloque de pasos, uno por línea y con el mismo sangrado.
 - `let x ← paso` da el paso y llama `x` a su resultado. La flecha se escribe `\l`, o con los caracteres `<-`. Si `paso` tiene tipo `m α`, entonces `x` tiene tipo `α`.
 - Un paso a secas, como `checkStock product quantity`, se da sin recoger su resultado. Solo se admite si no hay nada que recoger, es decir, si su tipo es `m Unit`.
 - `let x := valor` es el `let` de siempre, para cálculos que no son pasos.
-- La última línea es el resultado del bloque. `return valor` es `pure valor`.
+- La última línea es el resultado del bloque. `return valor` es `pure valor`. También puede ser un paso, de cualquier tipo `m α`: la regla del `m Unit` solo afecta a los pasos que no son el último.
 
 Parece un programa imperativo, y no lo es. La notación `do` es azúcar sintáctico: una abreviatura que Lean traduce a `>>=` al leer el bloque, guiándose por el tipo que se espera de él.
 
@@ -443,6 +443,7 @@ Parece un programa imperativo, y no lo es. La notación `do` es azúcar sintáct
 > | `paso` seguido de `resto` | `paso >>= fun _ => resto` |
 > | `let x := valor` seguido de `resto` | `let x := valor; resto` |
 > | `return valor`, al final | `pure valor` |
+> | `paso`, al final | `paso` |
 
 Aplica la tabla a `lineCost`, de arriba abajo, y obtendrás `lineCostBind`, letra por letra (con `pure` donde pusimos `.ok`, que para `Except` es lo mismo). «El resto del bloque» es el cuerpo de un `fun`, y por eso un nombre introducido con `←` se puede usar en todas las líneas siguientes. Y si un paso falla, las líneas siguientes no se ejecutan, sin que ningún `if` lo compruebe, porque así es el `bind` de `Except`.
 
@@ -488,7 +489,7 @@ Lean saca el paso incrustado a una línea propia, justo antes de la que lo conti
 
 ### `throw` y `try … catch`
 
-Dentro de un bloque `do` de `Except`, un error se produce con `throw e`, que es otra manera de escribir `.error e`, y se atiende con `try … catch`:
+En `Except`, un error se produce con `throw e`, que es otra manera de escribir `.error e` y es una función corriente, que vale también fuera de un bloque `do`. Dentro de un bloque, el error se atiende con `try … catch`:
 
 ```lean
 #eval (throw (.badQuantity "dos") : Except OrderError Nat)
@@ -507,7 +508,18 @@ def lineCostLenient (product quantityText : String) : Except OrderError Nat := d
 
 `lineCostLenient` es una versión complaciente: si no queda bastante, sirve lo que haya. El bloque tras `try` se intenta; si da un error, se elige una alternativa de `catch` con patrones sobre el error, como en un `match`. El error de existencias se arregla, y cualquier otro se vuelve a lanzar.
 
-Las palabras son las de Python y TypeScript, y el mecanismo es otro: `try … catch` es un `match` sobre un valor de tipo `Except`, con otra sintaxis, y el tipo de la función sigue diciendo qué errores pueden salir de ella.
+Las palabras son las de Python y TypeScript, y el mecanismo es otro: `try … catch` es un `match` sobre un valor de tipo `Except`, con otra sintaxis, y el tipo de la función sigue diciendo qué errores pueden salir de ella. Sin la notación, la misma función se escribe así:
+
+```lean
+def lineCostLenientMatch (product quantityText : String) : Except OrderError Nat :=
+  match lineCost product quantityText with
+  | .error (.outOfStock name available) => lineCost name (toString available)
+  | other => other
+
+#eval lineCostLenientMatch "tostada" "5"    -- Except.ok 660
+```
+
+Cuando no hace falta distinguir errores, tras `catch` puede ir un solo nombre en lugar de alternativas: `catch e => …`.
 
 ## 12.6 `let mut`, `for`, `if` sin `else`: imperativo solo en apariencia
 
@@ -550,19 +562,21 @@ Es la recursión con acumulador de la sección 9.2. La variable `total` es el ac
 Si olvidas el `mut`, el mensaje no deja dudas:
 
 ```text
-Pruebas.lean:4:4: error: Variable `sum` cannot be mutated. Only variables declared using `let mut` can be mutated.
-      If you did not intend to mutate but define `sum`, consider using `let sum` instead
+Pruebas.lean:5:4: error: Variable `total` cannot be mutated. Only variables declared using `let mut` can be mutated.
+      If you did not intend to mutate but define `total`, consider using `let total` instead
 ```
 
 ### Bucles en código puro: `Id.run`
 
-¿Y si la función no puede fallar? La sección 10.5 prometió una notación con `for` para construir un array, en lugar del `foldl`. Un bloque `do` necesita una mónada que le diga cómo encadenar los pasos, y `Array Nat` no lo es. Si lo intentas con un tipo de resultado corriente, Lean te da la solución en el mensaje:
+¿Y si la función no puede fallar? La sección 10.5 prometió una notación con `for` para construir un array, en lugar del `foldl`. Un bloque `do` necesita una mónada que le diga cómo encadenar los pasos, y `Array Nat` no lo es. Si lo intentas con un tipo de resultado que no es una aplicación de tipos, como `Nat`, Lean te da la solución en el mensaje:
 
 ```text
 Pruebas.lean:1:30: error: invalid `do` notation, expected type is not a monad application
   Nat
 You can use the `do` notation in pure code by writing `Id.run do` instead of `do`, where `Id` is the identity monad.
 ```
+
+Con `Array Nat` el mensaje es peor (`failed to synthesize instance of type class ForIn Array (List Nat) ?α`), porque Lean toma `Array` por la mónada y no le encuentra instancia. El remedio es el mismo.
 
 `Id` es la mónada más simple que existe, la *identidad*: `Id α` es `α`, un paso es directamente su resultado, y `bind` se limita a pasárselo a la función siguiente. No añade ningún efecto, y sirve para usar la notación. `Id.run` devuelve el valor de un bloque escrito en ella:
 
@@ -580,7 +594,7 @@ Es el `squares` de la sección 10.5, y sigue siendo aquel `foldl`: su tipo es `N
 
 ### `if` sin `else` y `return` anticipado
 
-Dentro de un bloque `do`, un `if` puede no tener `else`: si la condición no se cumple, no se hace nada. Las ramas de un `if` o de un `match` son a su vez bloques, con sus propios pasos. Este ejemplo recorre los caracteres de una cadena, que `String.toList` entrega como una lista:
+Dentro de un bloque `do`, un `if` puede no tener `else`: si la condición no se cumple, no se hace nada. Lean escribe por ti `else pure ()`, el paso que no hace nada. El `else` sigue siendo obligatorio, como en la sección 7.4; lo que se omite es escribirlo. Las ramas de un `if` o de un `match` son a su vez bloques, con sus propios pasos. Este ejemplo recorre los caracteres de una cadena, que `String.toList` entrega como una lista:
 
 ```lean
 #eval "a1b2".toList                   -- ['a', '1', 'b', '2']
@@ -610,6 +624,8 @@ def firstNegative? (l : List Int) : Option Int := Id.run do
 #eval firstNegative? [3, -1, 4, -5]    -- some (-1)
 #eval firstNegative? [3, 1]            -- none
 ```
+
+Fíjate en que la mónada de este bloque es `Id`, no `Option`. Aquí `Option Int` es un valor corriente, el resultado de la función, y por eso se escribe `return some x` y `return none`, con el constructor a la vista. Con `: Option Int := do`, sin `Id.run`, la mónada sería `Option`, y se escribiría `return x`, con `none` al final.
 
 Es el `return` anticipado que la sección 12.1 echaba de menos, y tampoco es una sentencia: Lean traduce el bucle a una función que, en cada vuelta, dice si hay que seguir o si ya hay resultado. Dentro de un `for` existen también `break` y `continue`. Y hay un `while condición do`, que no usaremos: para los bucles que no recorren una colección, este libro escribe una función recursiva, que deja a la vista la cuestión de la terminación.
 
@@ -689,7 +705,7 @@ def reportAll (lines : List (String × String)) : IO Nat := do
 
 En Python, cualquier función puede escribir en un archivo, y su firma no lo dice: `def f(n: int) -> int` puede hacer lo que quiera por el camino. En Lean, el tipo `Nat → Nat` es una garantía: esa función no lee, no escribe y no depende de nada más que de su argumento. Si una función hace algo de eso, su tipo acaba en `IO`. (Hay dos clases de grietas. Unas son ayudas para depurar, que escriben un mensaje sin que el tipo lo diga: el pánico de la sección 10.5 y la orden `dbg_trace`. Las otras son las funciones marcadas `unsafe`, que Lean aísla del resto y que este libro no usa. Para la lógica, ninguna existe.)
 
-Lo que sostiene la garantía es que de `IO` no se sale. Fuera del código marcado `unsafe`, no hay ninguna función de tipo `IO α → α` que «saque» el resultado de una acción. La única manera de usarlo es la flecha `←`, dentro de otro bloque `do` de `IO`, que a su vez es una acción. Los efectos son contagiosos hacia arriba: quien ejecuta una acción es una acción.
+Lo que sostiene la garantía es que de `IO` no se sale. Fuera del código marcado `unsafe`, no hay ninguna función de tipo `IO α → α` que «saque» el resultado de una acción. La única manera de usarlo es encadenar la acción con `>>=`, que es lo que hace la flecha `←` de un bloque `do`, y lo que resulta vuelve a ser una acción. Los efectos son contagiosos hacia arriba: quien ejecuta una acción es una acción.
 
 Eso ordena los programas. La acción `main` y lo que ella ejecuta forman una capa exterior, que habla con el mundo. Todo lo demás es código puro, que esa capa llama y que no puede llamarla a ella: es lo que se prueba con `#eval`, lo que se reutiliza y, más adelante, lo que se demuestra. Es la separación entre `Main.lean` y la biblioteca que proponía la plantilla del capítulo 6, ahora vigilada por los tipos.
 

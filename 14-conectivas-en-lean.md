@@ -47,7 +47,7 @@ Entre uno y otro hay dos cambios, `Type` por `Prop` y `×` por `∧`, y de ellos
 
 > ¿Qué es `Prop`, y qué son en Lean `∧`, `∨`, `¬` y las demás conectivas? ¿Qué cambia al escribir `theorem` donde antes escribíamos `def`? Y de las trampas que en Python «demostraban» lo falso, ¿cuáles sobreviven?
 
-Las respuestas, por adelantado. `Prop` es el tipo cuyos habitantes son las proposiciones. Las conectivas no son parte del lenguaje: están definidas en la biblioteca con `structure`, `inductive` y `def`, y cada regla del capítulo 2 es un nombre de hipótesis, un `fun`, un constructor, una proyección, un `match` o una aplicación que ya sabes escribir. `theorem` es `def` con otro nombre. Y de las trampas no sobrevive ninguna que no deje rastro.
+Las respuestas, por adelantado. `Prop` es el tipo cuyos habitantes son las proposiciones. Las conectivas, salvo la implicación, que es el tipo función de siempre, no son parte del lenguaje: están definidas en la biblioteca con `structure`, `inductive` y `def`, y cada regla del capítulo 2 es un nombre de hipótesis, un `fun`, un constructor, una proyección, un `match` o una aplicación que ya sabes escribir. `theorem` es `def` con otro nombre. Y de las trampas no sobrevive ninguna que no deje rastro.
 
 Este capítulo no contiene ideas nuevas. Lo que aparece en él lo derivaste en el capítulo 2, lo escribiste como término en el 3 y lo programaste en el 4, y la sintaxis es la de la Parte II. Lo que cambia es que ahora todo eso es una sola cosa.
 
@@ -68,7 +68,7 @@ end CH
 
 El espacio de nombres `CH` (por Curry-Howard) envuelve todos los teoremas del capítulo, porque varios de los nombres de la Parte I, como `absurd`, ya están ocupados en la biblioteca de Lean; la sección 14.5 enseña qué pasa si se omite. Para no repetirlo, **los bloques de las secciones 14.2 a 14.10 que contienen `theorem` o `example` se entienden escritos entre `namespace CH` y `end CH`**, y así están en `codigo/Cap14.lean`.
 
-Empecemos por lo nuevo de la primera línea, `Prop`:
+Empecemos por lo nuevo de la primera línea, `Prop`. En el bloque que sigue, `variable (A B : Prop)` (sección 7.8) pone `A` y `B` al alcance de las órdenes de la sección, también de un `#check`: es la manera de decir «sean `A` y `B` dos proposiciones cualesquiera» sin escribir una definición.
 
 ```lean
 #check Prop    -- Prop : Type
@@ -93,7 +93,7 @@ Hay, pues, tres pisos, y son los mismos que con los datos:
 
 La sección 7.2 dijo que `Type` es el tipo de los tipos de datos. `Prop` es su compañero: el tipo de los tipos que son enunciados. La sección 4.7 los llamó «dos grandes familias» y adelantó que de una proposición solo importa si tiene algún habitante, no cuál. Qué distingue de verdad a `Prop` de `Type`, y por qué Lean los separa, es el tema del capítulo 15, que necesita los ejemplos de este.
 
-El símbolo `∧` se escribe `\and` en el editor, y `A ∧ B` es una proposición cuando `A` y `B` lo son. La sección 14.3 lo define. La flecha es la de siempre, el tipo función, y por eso `A ∧ B → B ∧ A` es a la vez «el tipo de las funciones que convierten pruebas de `A ∧ B` en pruebas de `B ∧ A`» y «la proposición $A \land B \to B \land A$». En Lean las dos frases no se corresponden: son la misma.
+El símbolo `∧` se escribe `\and` en el editor, y `A ∧ B` es una proposición cuando `A` y `B` lo son. La sección 14.3 lo define. Hasta entonces basta la analogía con `×`: `⟨a, b⟩` construye una prueba de `A ∧ B` con una prueba de cada parte, y `p.1` y `p.2` las recuperan; la sección 14.3 dará sus nombres completos y dirá por qué la sintaxis es la misma. La flecha es la de siempre, el tipo función, y por eso `A ∧ B → B ∧ A` es a la vez «el tipo de las funciones que convierten pruebas de `A ∧ B` en pruebas de `B ∧ A`» y «la proposición $A \land B \to B \land A$». En Lean las dos frases no se corresponden: son la misma.
 
 ### `theorem`
 
@@ -142,7 +142,7 @@ example (A B : Prop) (a : A) (b : B) : B ∧ A :=
 
 `example` es un `theorem` (o un `def`) sin nombre: Lean comprueba el cuerpo contra el tipo y lo olvida. Lo usaremos para los ensayos y las variantes.
 
-Lee la cabecera con atención, porque es la forma que tendrán todas. `(A B : Prop)` declara dos proposiciones. `(a : A) (b : B)` declara una prueba de cada una: son las *hipótesis*. Después de los dos puntos va lo que se quiere demostrar. La prueba aplica el teorema `swap` al par `⟨a, b⟩`. Es el problema de la sección 2.7, obtener $B \land A$ de las hipótesis $A$ y $B$ usando `swap`, y volveremos a él.
+Lee la cabecera con atención, porque es la forma que tendrán todas. `(A B : Prop)` declara dos proposiciones. `(a : A) (b : B)` declara una prueba de cada una: son las *hipótesis*. Después de los dos puntos va lo que se quiere demostrar. La prueba aplica el teorema `swap` a `⟨a, b⟩`, la prueba de `A ∧ B` hecha con `a` y `b`. Es el problema de la sección 2.7, obtener $B \land A$ de las hipótesis $A$ y $B$ usando `swap`, y volveremos a él.
 
 > **Intuición (una cabecera es un juicio).** La cabecera de un teorema es un juicio de tipado del capítulo 3 escrito en otro orden. Los parámetros son el contexto $\Gamma$; el tipo que sigue a los dos puntos, la conclusión; el cuerpo, el término. El ejemplo anterior es el juicio $a : A,\ b : B \vdash \mathsf{swap}\ \langle a, b \rangle : B \land A$. Usar una hipótesis, la regla (Hip), es escribir su nombre.
 
@@ -528,7 +528,7 @@ El resto del catálogo, fila por fila:
 | autoaplicación con un tipo recursivo (`SelfFn`) | rechazada al declarar el tipo: Lean no admite un tipo que aparezca a la izquierda de una flecha en los argumentos de su propio constructor (mensaje `non positive occurrence`; sección 8.5, «Para profundizar») |
 | errores del verificador (mypy con una `lambda`, sección 4.6) | lo que se cree es solo el comprobador pequeño de la sección 4.7 |
 
-Tampoco sirve `partial def`, la vía de escape de la sección 9.5: Lean solo la concede cuando el tipo del resultado está habitado. El pacto de caballeros de la Parte I se ha vuelto innecesario.
+Tampoco sirve `partial def`, la vía de escape de la sección 9.5: Lean solo la concede si encuentra por su cuenta un habitante del tipo de la función, y un tipo como `Nat → False` no tiene ninguno. El pacto de caballeros de la Parte I se ha vuelto innecesario.
 
 ## 14.6 Negación: `contrapositive`
 
@@ -624,7 +624,7 @@ theorem triple_negation {A : Prop} (nnnA : ¬¬¬A) : ¬A :=
   contrapositive double_negation_intro nnnA
 ```
 
-En Python hizo falta una función interior con `def` para que mypy revisara el cuerpo. Aquí pasamos `double_negation_intro` como argumento, sin más, y Lean deduce que su `A` es la nuestra.
+En Python hizo falta una función interior con `def` para que mypy revisara el cuerpo. Aquí pasamos `double_negation_intro` como argumento, sin más, y Lean deduce que su `A` es la nuestra. `contrapositive` se usa con `¬¬A` en el lugar de su `B`: el primer argumento debe ser entonces una función `A → ¬¬A`, que es `double_negation_intro` sin aplicar, y el segundo, una prueba de `¬(¬¬A)`, que es `nnnA`.
 
 ### En el núcleo
 
@@ -760,7 +760,7 @@ in the application
 
 (La línea 6 es la del `Or.inr` en un archivo que contiene antes el `namespace CH` y la definición de `absurd`.) Es el error de mypy y de tsc en la sección 4.5, casi con las mismas palabras: allí, `Argument 1 to "absurd" has incompatible type "A"; expected "Never"`. Para obtener un imposible hay que partir de un imposible, y `a` es una prueba de una proposición de la que no sabemos nada.
 
-La diferencia con la Parte I está en lo que vale la frase «los dos caminos están cerrados». En Python había más caminos, los de la sección 4.6, y la conclusión dependía de un pacto. Aquí no. Las construcciones que este capítulo ha presentado son las once reglas del capítulo 2, y la sección 2.7 demostró que con ellas $p \lor \lnot p$ no tiene derivación: con lo que sabemos escribir, no hay prueba. Lean tiene más construcciones que estas, y las iremos viendo; ninguna cambia la situación, aunque eso no lo demostraremos. Tampoco hay modo de que la prueba examine la proposición `A` para decidir qué lado tomar: como dijo la sección 10.7 de los tipos, una definición genérica no puede preguntar qué le ha tocado.
+La diferencia con la Parte I está en lo que vale la frase «los dos caminos están cerrados». En Python había más caminos, los de la sección 4.6, y la conclusión dependía de un pacto. Aquí no. Las construcciones que este capítulo ha presentado son las once reglas del capítulo 2, y la sección 2.7 demostró que con ellas $p \lor \lnot p$ no tiene derivación: con lo que sabemos escribir, no hay prueba. Lean tiene más construcciones que estas, y las iremos viendo; ninguna cambia la situación mientras no se añadan axiomas, aunque eso no lo demostraremos. Tampoco hay modo de que la prueba examine la proposición `A` para decidir qué lado tomar: como dijo la sección 10.7 de los tipos, una definición genérica no puede preguntar qué le ha tocado.
 
 ### `sorry`, la trampa que deja rastro
 
@@ -852,7 +852,7 @@ $$(\lambda p.\, \langle \pi_2\, p, \pi_1\, p \rangle)\ \langle x, y \rangle \lea
 
 Lean tiene una orden para hacer este cálculo.
 
-> **Nuevo concepto (`#reduce`).** La orden `#reduce e` aplica a la expresión `e` las reglas de cálculo del lenguaje hasta que no queda ninguna por aplicar, y muestra el resultado: su *forma normal*. A diferencia de `#eval`, no compila ni ejecuta nada. Trabaja con el término, como hicimos a mano en el capítulo 3, y por eso puede reducir dentro de una función y admite expresiones con variables.
+> **Nuevo concepto (`#reduce`).** La orden `#reduce e` aplica a la expresión `e` las reglas de cálculo del lenguaje hasta que no queda ninguna por aplicar, y muestra el resultado: su *forma normal*. A diferencia de `#eval`, no compila ni ejecuta nada. Trabaja con el término, como hicimos a mano en el capítulo 3, y por eso puede reducir dentro de una función y admite expresiones con variables. Esto vale tal cual para los datos; con las pruebas `#reduce` hace menos, y lo veremos enseguida.
 
 Empecemos por la versión con datos, la de la motivación:
 

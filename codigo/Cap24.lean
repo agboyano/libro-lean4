@@ -66,8 +66,7 @@ theorem eval_mkDiv (env : Env) (a b : Expr) : eval env (mkDiv a b) = eval env (.
   fun_cases mkDiv a b with
   | case1 x => rfl
   | case2 x y hy =>
-    simp [eval, bind, Except.bind, hy]
-    rfl
+    simp [eval, bind, Except.bind, pure, Except.pure, hy]
   | case3 a b h => rfl
 
 theorem simplify_correct (env : Env) (e : Expr) : eval env (simplify e) = eval env e := by
@@ -161,8 +160,7 @@ theorem compile_correct (env : Env) (e : Expr) (stack : List Int) :
         by_cases hy : y = 0
         · subst hy
           rfl
-        · simp [bind, Except.bind, run, step, hy]
-          rfl
+        · simp [bind, Except.bind, pure, Except.pure, run, step, hy]
   | sub a b iha ihb =>
     simp only [compile, run_append, iha, ihb, eval]
     cases eval env a <;> cases eval env b <;> rfl
@@ -180,7 +178,9 @@ theorem evaluate_eq (useMachine : Bool) (env : Env) (e : Expr) :
     evaluate useMachine env e = eval env e := by
   cases useMachine with
   | false => rfl
-  | true => simp [evaluate, evalCompiled_eq, simplify_correct]
+  | true =>
+    show evalCompiled env (simplify e) = eval env e
+    rw [evalCompiled_eq, simplify_correct]
 
 inductive MStep (env : Env) : List Instr × List Int → List Instr × List Int → Prop where
   | intro {instr : Instr} {rest : List Instr} {stack next : List Int}

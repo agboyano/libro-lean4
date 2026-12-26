@@ -238,7 +238,7 @@ El procedimiento con que Lean rellena un argumento de instancia se llama *resolu
 
 Todo ocurre al comprobar los tipos. Cuando el programa se ejecuta, la instancia ya está elegida, y es un argumento más.
 
-Dentro del cuerpo de `combineAll` hay otras dos búsquedas: `Monoid.empty` y `Monoid.combine` necesitan un `Monoid α`, con un `α` del que no se sabe nada. La tabla no tiene esa instancia, pero la función sí: es su propio argumento entre corchetes. Los argumentos de instancia de una función están disponibles para las búsquedas de su cuerpo, y por eso `combineAll` puede pasar a `Monoid.combine` la misma tabla que ha recibido.
+Dentro del cuerpo de `combineAll` hay otras tres búsquedas: `Monoid.empty`, `Monoid.combine` y la llamada recursiva `combineAll xs` necesitan un `Monoid α`, con un `α` del que no se sabe nada. La tabla no tiene esa instancia, pero la función sí: es su propio argumento entre corchetes. Los argumentos de instancia de una función están disponibles para las búsquedas de su cuerpo, y por eso `combineAll` puede pasar a `Monoid.combine` la misma tabla que ha recibido. En `combineAllWith ops xs` la tabla se pasaba a la vista en la llamada recursiva; aquí Lean vuelve a pasar la misma sin que se escriba.
 
 Si no hay instancia, la respuesta es el mensaje de la motivación. Para `#eval combineAll [true, false]`:
 
@@ -272,7 +272,7 @@ def elem {α : Type} [BEq α] (x : α) : List α → Bool
 #eval elem (2, "dos") [(1, "uno"), (2, "dos")]   -- true
 ```
 
-Es `containsBy` sin el argumento `eq`. El `==` del cuerpo es el método de `BEq`, y la instancia que usa es la que `elem` recibe entre corchetes. Quien llama no escribe nada: para `primes`, Lean pasa la instancia de `BEq Nat`; para `words`, la de `BEq String`. Este es también el tipo de `List.contains` que dejamos sin explicar: `{α : Type u_1} → [BEq α] → List α → α → Bool`.
+Es `containsBy` sin el argumento `eq`. El `==` del cuerpo es notación para `BEq.beq x y`, la llamada al único método de `BEq` (igual que antes escribíamos `Monoid.combine x y`), y la instancia que usa es la que `elem` recibe entre corchetes. Quien llama no escribe nada: para `primes`, Lean pasa la instancia de `BEq Nat`; para `words`, la de `BEq String`. Este es también el tipo de `List.contains` que dejamos sin explicar: `{α : Type u_1} → [BEq α] → List α → α → Bool`.
 
 > **Advertencia (el corchete olvidado).** Si en una función genérica usas `==` sin pedir la instancia, Lean no sabe de dónde sacar la comparación. Al quitar `[BEq α]` de la cabecera de `elem`, el error aparece en el cuerpo, en el `==`:
 >
@@ -451,6 +451,8 @@ instance : LE Money := leOfOrd
 #eval if toast ≤ coffee then "tostada" else "café"   -- "café"
 ```
 
+`ltOfOrd` y `leOfOrd` no son valores sueltos. `@ltOfOrd : {α : Type u_1} → [Ord α] → LT α` tiene un argumento de instancia, y Lean le pasa el `Ord Money` que acabamos de declarar: `a < b` queda definido como `compare a b = .lt`. Hay además una novedad de escritura: tras el `:=` de una `instance` vale cualquier expresión del tipo pedido, no solo las llaves.
+
 ### `OfNat`: los literales numéricos
 
 El capítulo 7 dijo que el literal `2` «toma el tipo numérico que el contexto espere», y prometió el mecanismo para este capítulo. Es una clase:
@@ -460,7 +462,7 @@ El capítulo 7 dijo que el literal `2` «toma el tipo numérico que el contexto 
 #eval (OfNat.ofNat 2 : Float)     -- 2.000000
 ```
 
-Cuando escribes `2`, Lean lee `OfNat.ofNat 2`: «el valor que la instancia de `OfNat` para este tipo asigne al número 2». Como `Monoid.empty`, es un método sin argumento del tipo en cuestión, y la instancia se elige por el tipo esperado. Hay instancias para `Nat`, `Int`, `Float` y los demás tipos numéricos, y por eso el mismo literal sirve para todos.
+Cuando escribes `2`, Lean lee `OfNat.ofNat 2`: «el valor que la instancia de `OfNat` para este tipo asigne al número 2». (El número que queda dentro ya no vuelve a pasar por `OfNat`, o no acabaríamos nunca: es un natural «en crudo», que Lean escribe `nat_lit 2` cuando hace falta distinguirlo.) Como `Monoid.empty`, es un método sin argumento del tipo en cuestión, y la instancia se elige por el tipo esperado. Hay instancias para `Nat`, `Int`, `Float` y los demás tipos numéricos, y por eso el mismo literal sirve para todos.
 
 La clase tiene una rareza: dos parámetros, y el segundo no es un tipo sino un número. `OfNat Money 0` es el tipo de «las maneras de leer el literal `0` como un `Money`». Eso permite aceptar unos literales y rechazar otros:
 
@@ -572,7 +574,9 @@ instance {α β : Type} [Monoid α] [Monoid β] : Monoid (α × β) where
 #eval combineAll [(1, "a"), (2, "b"), (3, "c")]    -- (6, "abc")
 ```
 
-La declaración se lee: «para cualesquiera tipos `α` y `β`, si `α` tiene `Monoid` y `β` tiene `Monoid`, entonces `α × β` tiene `Monoid`». No es una instancia, sino una receta para fabricar instancias: una función que recibe dos y devuelve otra.
+La declaración se lee: «para cualesquiera tipos `α` y `β`, si `α` tiene `Monoid` y `β` tiene `Monoid`, entonces `α × β` tiene `Monoid`». No es una instancia suelta, como las de `Nat` y `String`, sino una receta para fabricar instancias: una función que recibe dos y devuelve otra. Lean la apunta en la misma tabla, y por eso la seguiremos llamando instancia.
+
+En `(Monoid.empty, Monoid.empty)` los dos nombres son valores distintos. Del primero se espera un `α`, y usa el `[Monoid α]` de la cabecera; del segundo, un `β`, y usa el `[Monoid β]`. Lo mismo ocurre con las dos llamadas a `Monoid.combine`.
 
 ```lean
 #check @instMonoidProd

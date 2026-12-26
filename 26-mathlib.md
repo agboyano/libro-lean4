@@ -115,7 +115,7 @@ Lo primero que se nota es tipográfico:
 -- fun x ↦ x + 1 : ℝ → ℝ
 ```
 
-`ℕ`, `ℤ`, `ℚ` y `ℝ` son los naturales, los enteros, los racionales y los reales. `ℕ`, `ℤ` y `ℚ` son notación para `Nat`, `Int` y `Rat`, que son de Lean; `ℝ` es un tipo que define Mathlib. Se escriben `\N`, `\Z`, `\Q`, `\R`. Y Lean muestra las funciones con `↦` en lugar de `=>`, porque el `lakefile.toml` de la plantilla lo pide (`pp.unicode.fun = true`). Puedes escribirlas de las dos maneras.
+`ℕ`, `ℤ`, `ℚ` y `ℝ` son los naturales, los enteros, los racionales y los reales. `ℕ`, `ℤ` y `ℚ` son notación para `Nat`, `Int` y `Rat`, que son de Lean; `ℝ` es notación para `Real`, un tipo que define Mathlib. Se escriben `\N`, `\Z`, `\Q`, `\R`. Y Lean muestra las funciones con `↦` en lugar de `=>`, porque el `lakefile.toml` de la plantilla lo pide (`pp.unicode.fun = true`). Puedes escribirlas de las dos maneras.
 
 Los racionales se pueden calcular:
 
@@ -123,7 +123,7 @@ Los racionales se pueden calcular:
 #eval (7 : ℚ) / 21    -- 1 / 3
 ```
 
-Los reales no, y la sección 26.8 dice por qué.
+Los reales, en la práctica, no, y la sección 26.8 dice por qué.
 
 ## 26.3 Lo que ya conoces, con otro nombre
 
@@ -275,7 +275,7 @@ La idea matemática es una sola: un cuadrado no es negativo, y es el lema `sq_no
 |---|---|---|---|
 | `ring` | igualdades polinómicas | no | desigualdades; resta en `ℕ` |
 | `norm_num` | cuentas con literales | no (solo las que se le pasen: `norm_num [h]`) | enunciados con variables |
-| `linarith` | (des)igualdades lineales | sí | productos de variables |
+| `linarith` | (des)igualdades lineales | sí | deducir algo de un producto (p. ej. `0 ≤ a ^ 2`) |
 | `omega` | (des)igualdades lineales en `ℕ`, `ℤ` | sí | reales; multiplicación de variables |
 
 ## 26.5 Tácticas lógicas: `use`, `by_contra`, `push Not`, `ext`
@@ -297,7 +297,7 @@ case h
 
 > **Definición (`use`).** Ante una meta `∃ x, p x`, `use a` da `a` como testigo y deja la meta `p a`. Después intenta cerrarla con comprobaciones baratas (`rfl`, hipótesis del contexto, partir una conjunción); si no puede, la deja entera. Con varios existenciales seguidos, `use a, b`.
 
-Hace lo que `apply Exists.intro 3`: da el testigo y deja la prueba como meta. Cuando la comprobación es un cálculo, no deja nada:
+Hace lo que `apply Exists.intro 3`: da el testigo y deja la prueba como meta. Si lo que queda es un cálculo que `rfl` sabe hacer, como aquí sobre `ℕ`, no deja nada; en el ejemplo anterior quedó una meta porque sobre `ℝ` `rfl` no calcula (sección 26.4):
 
 ```lean
 example : ∃ a b : ℕ, a + b = 10 ∧ a * b = 21 := by
@@ -401,6 +401,8 @@ Try this:
   [apply] exact Nat.mul_assoc a b c
 ```
 
+La respuesta es `Nat.mul_assoc`, el lema del núcleo de Lean que usamos en el capítulo 20, y no el general `mul_assoc` de Mathlib, que sirve igual: `exact?` devuelve el primero que encuentra, no el de nombre más habitual.
+
 `exact?` busca en toda la biblioteca un lema que, aplicado a las hipótesis disponibles, cierre la meta. (En los ejemplos, `|x|` es el valor absoluto de `x`, y `n.factorial` es $n!$.) Si lo encuentra, lo propone, y el editor ofrece sustituir `exact?` por la respuesta con una pulsación. Más ejemplos:
 
 ```lean
@@ -452,8 +454,8 @@ Los nombres de Mathlib siguen convenciones lo bastante estrictas como para acert
 | el nombre describe la conclusión, con los nombres de las operaciones | `mul_comm` | `a * b = b * a` |
 | propiedades con nombre propio: `comm`, `assoc`, `pos`, `nonneg` | `sq_nonneg` | `0 ≤ a ^ 2` |
 | las hipótesis van detrás de `_of_` | `Nat.succ_le_of_lt` | `n < m → n.succ ≤ m` |
-| sin `_of_`, las hipótesis en orden y la conclusión al final | `mul_pos` | `0 < a → 0 < b → 0 < a * b` |
-| una equivalencia termina en `_iff`, o nombra sus dos lados | `sub_nonneg` | `0 ≤ a - b ↔ b ≤ a` |
+| las hipótesis que se sobreentienden no se nombran: basta la conclusión | `mul_pos` | `0 < a → 0 < b → 0 < a * b` |
+| una equivalencia termina en `_iff`, o lleva solo el nombre de su lado izquierdo | `sub_nonneg` | `0 ≤ a - b ↔ b ≤ a` |
 | lo específico de un tipo lleva su prefijo | `Nat.factorial_pos` | `0 < n.factorial` |
 | lo que se dice de un objeto lleva el prefijo de su tipo | `Nat.Prime.two_le` | `Nat.Prime p → 2 ≤ p` |
 
@@ -628,7 +630,7 @@ Pruebas.lean:3:4: error(lean.dependsOnNoncomputable): failed to compile definiti
 noncomputable def root2 : ℝ := Real.sqrt 2
 ```
 
-Un número real, en Mathlib, es una clase de equivalencia de sucesiones de racionales que se aproximan cada vez más entre sí (sucesiones de Cauchy): un cociente, en el sentido de la sección 25.3. Operaciones como la raíz cuadrada, o la comparación de dos reales, no tienen algoritmo, y se definen con los medios de la sección 25.7. Por eso las cuentas con reales se hacen con `norm_num`, que demuestra, y no con `#eval`, que ejecuta. Y por eso esto es un teorema clásico y no una instancia de `Decidable` con contenido:
+Un número real, en Mathlib, es una clase de equivalencia de sucesiones de racionales que se aproximan cada vez más entre sí (sucesiones de Cauchy): un cociente, en el sentido de la sección 25.3. La suma, la resta y el producto de reales sí tienen código, pero lo que devuelven es una sucesión, no un número: `#eval (2 : ℝ) + 1` muestra `Real.ofCauchy (sorry /- 3, 3, 3, … -/)`. Operaciones como la división, la raíz cuadrada o la comparación de dos reales no tienen algoritmo, y se definen con los medios de la sección 25.7. Por eso las cuentas con reales se hacen con `norm_num`, que demuestra, y no con `#eval`, que ejecuta. Y por eso esto es un teorema clásico y no una instancia de `Decidable` con contenido:
 
 ```lean
 example (a b : ℝ) : a = b ∨ a ≠ b := eq_or_ne a b
@@ -740,7 +742,7 @@ theorem infinite_primes' (n : ℕ) : ∃ p, n < p ∧ Nat.Prime p := sorry
 - `use a` da el testigo de un existencial. `by_contra h` es la reducción al absurdo (sin axiomas si la meta es decidible). `push Not` empuja las negaciones hacia dentro (antes `push_neg`, hoy obsoleto). `ext x` reduce una igualdad de funciones o conjuntos a sus componentes.
 - Para encontrar un lema: `exact?`, `apply?`, `rw?`; las convenciones de nombres; la documentación; Loogle; ir a la definición.
 - La infinitud de los primos se formaliza frase a frase, con lemas de Mathlib y tácticas ya conocidas.
-- Con Mathlib, `Classical.choice` aparece en casi todo, porque la construcción de `ℝ` es clásica. Los reales no se ejecutan: se demuestra con `norm_num`, no se evalúa.
+- Con Mathlib, `Classical.choice` aparece en casi todo, porque la construcción de `ℝ` es clásica. Los reales, en la práctica, no se ejecutan: se demuestra con `norm_num`, no se evalúa.
 
 ## Conceptos introducidos
 

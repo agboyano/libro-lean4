@@ -259,6 +259,13 @@ def lineCostLenient (product quantityText : String) : Except OrderError Nat := d
 #eval lineCostLenient "tostada" "5"    -- Except.ok 660
 #eval lineCostLenient "paella" "5"     -- Except.error (OrderError.unknownProduct "paella")
 
+def lineCostLenientMatch (product quantityText : String) : Except OrderError Nat :=
+  match lineCost product quantityText with
+  | .error (.outOfStock name available) => lineCost name (toString available)
+  | other => other
+
+#eval lineCostLenientMatch "tostada" "5"    -- Except.ok 660
+
 -- --- 12.6 `let mut`, `for`, `if` sin `else`: imperativo solo en apariencia ---
 
 def orderTotal (lines : List (String × String)) : Except OrderError Nat := do

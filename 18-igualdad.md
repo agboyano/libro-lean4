@@ -129,7 +129,7 @@ Fijado `a`, la familia `MyEq a` asigna a cada `b` la proposición «`a` es igual
 example : 4 = 4 := Eq.refl 4
 ```
 
-`rfl` es el mismo constructor con el argumento implícito, para no tener que escribirlo:
+`rfl` es el mismo constructor con el argumento implícito, para no tener que escribirlo (en `MyEq.refl` el `a` ya quedó implícito, así que `MyEq.refl` se parece más a `rfl` que a `Eq.refl`):
 
 ```lean
 #print rfl
@@ -180,7 +180,7 @@ La pregunta «¿qué demuestra `rfl`?» se convierte así en «¿qué cálculos 
 
 ### Los cálculos, uno a uno
 
-Las secciones 15.4 y 16.5 hablaron de «iguales por definición» y de «calcular lo necesario» sin desglosarlo. El kernel conoce una lista corta de pasos de cálculo; estos son los principales. Cada uno tiene, por tradición, una letra griega. Los siguientes ejemplos aíslan cada paso; todos se cierran con `rfl`.
+Las secciones 15.4 y 16.5 hablaron de «iguales por definición» y de «calcular lo necesario» sin desglosarlo. El kernel conoce una lista corta de pasos de cálculo; estos son los principales. Cada uno tiene, por tradición, una letra griega. Cada ejemplo pone un paso en primer plano, aunque en los de δ e ι trabaja además otro: tras desplegar `double` hay un β, y antes del ι de `length`, un δ. Todos se cierran con `rfl`.
 
 **δ (delta): desplegar una definición.** Un nombre se sustituye por el cuerpo de su definición.
 
@@ -246,7 +246,7 @@ example : double (2 + 1) = 6 := rfl
 
 Aquí hay un δ para desplegar `double`, un β para aplicar su cuerpo, más despliegues para llegar a la definición de la suma, y, en principio, un ι por cada `succ` que la suma desmonta (con números concretos el kernel usa un atajo: suma en binario).
 
-> **Definición (Igualdad definicional).** Dos expresiones son *iguales por definición* (definitionally equal), o *convertibles*, cuando el kernel las identifica usando solo los pasos δ, β, ι, η, ζ y la irrelevancia de pruebas, aplicados en cualquier lugar de las expresiones y en cualquier sentido. Se escribe $a \equiv b$. No es una proposición de Lean: es un juicio que el verificador hace por su cuenta, y no deja ningún término.
+> **Definición (Igualdad definicional).** Dos expresiones son *iguales por definición* (definitionally equal), o *convertibles*, cuando el kernel las identifica usando los pasos δ, β, ι, η, ζ y la irrelevancia de pruebas (y atajos equivalentes, como la aritmética de literales), aplicados en cualquier lugar de las expresiones y en cualquier sentido. Se escribe $a \equiv b$. No es una proposición de Lean: es un juicio que el verificador hace por su cuenta, y no deja ningún término.
 
 | Paso | Qué identifica | Ejemplo |
 |---|---|---|
@@ -272,7 +272,7 @@ Para ver hasta dónde llega el cálculo sobre una expresión con variables sirve
 
 Con esto hay que distinguir dos nociones, y el capítulo entero depende de no mezclarlas.
 
-> **Nuevo concepto (Igualdad definicional e igualdad proposicional).** La *igualdad definicional*, $a \equiv b$, es la que el kernel comprueba calculando. No se enuncia ni se demuestra dentro de Lean: se cumple o no. La *igualdad proposicional* es la proposición `a = b`, un tipo, que puede aparecer en hipótesis, negarse, cuantificarse, y de la que se dan pruebas. La primera implica la segunda: si $a \equiv b$, entonces `rfl` prueba `a = b`. La segunda no implica la primera: hay igualdades demostrables que no son definicionales.
+> **Nuevo concepto (Igualdad definicional e igualdad proposicional).** La *igualdad definicional*, $a \equiv b$, es la que el kernel comprueba calculando. No se enuncia ni se demuestra dentro de Lean: se cumple o no. La *igualdad proposicional* es la proposición `a = b`, un tipo, que puede aparecer en hipótesis, negarse, cuantificarse, y de la que se dan pruebas. La primera implica la segunda: si $a \equiv b$, entonces `rfl` prueba `a = b` (salvo que el elaborador renuncie a desplegar una definición; véase la advertencia de más abajo). La segunda no implica la primera: hay igualdades demostrables que no son definicionales.
 
 El ejemplo canónico de lo último lo conoces. `n + 0` y `n` son iguales por definición. `0 + n` y `n` no lo son, y sin embargo `0 + n = n` es demostrable (sección 18.6). Otro, con funciones:
 
@@ -297,7 +297,7 @@ but is expected to have type
 
 La frontera depende además de cómo estén *escritas* las definiciones. Si la suma de los naturales hiciera recursión en su primer argumento, `0 + n` se calcularía y `n + 0` no. La igualdad proposicional no depende de eso: `0 + n = n` es verdad se defina la suma como se defina.
 
-> **Advertencia (`rfl` no es `#eval`).** Que `#eval` calcule un resultado no garantiza que `rfl` lo demuestre. `#eval` compila y ejecuta; `rfl` pide al verificador que reduzca términos, y hay definiciones que no se dejan reducir. Dos casos con los que tropezarás. Primero, las funciones definidas con `termination_by`, como `bits` de la sección 9.4: Lean las traduce a una forma interna que, por decisión de diseño, no despliega al comparar.
+> **Advertencia (`rfl` no es `#eval`).** Que `#eval` calcule un resultado no garantiza que `rfl` lo demuestre. `#eval` compila y ejecuta; `rfl` pide al verificador que reduzca términos, y hay definiciones que no se dejan reducir. Dos casos con los que tropezarás. Primero, las funciones definidas con `termination_by`, como `bits` de la sección 9.4: Lean las marca como *irreducibles*: el elaborador, que comprueba el `rfl` antes de entregarlo al kernel, no las despliega, aunque el kernel sabría hacerlo. Es una decisión de diseño.
 >
 > ```lean
 > def bits (n : Nat) : Nat :=
@@ -437,7 +437,7 @@ example (xs : List Nat) (h : xs = []) : xs.length = 0 :=
   h ▸ rfl
 ```
 
-En el primero, `n + 1 = 4` no sale por `rfl`: con `n` variable no hay nada que calcular. Reescrito con `h`, el enunciado es `3 + 1 = 4`, y ese sí.
+En el primero, `n + 1 = 4` no sale por `rfl`: con `n` variable no hay nada que calcular. Reescrito con `h`, el enunciado es `3 + 1 = 4`, y ese sí. Aquí Lean usa `h` al revés: el enunciado menciona `n` y no `3`. Y `rfl`, que no trae tipo propio, recibe como tipo el enunciado ya reescrito.
 
 > **Nuevo concepto (Reescritura con `▸`).** Si `h : a = b`, el término `h ▸ e` tiene el tipo de `e` con `a` cambiado por `b` (o, si el tipo esperado no menciona `b`, con `b` cambiado por `a`). Qué apariciones cambian lo deduce Lean del tipo que se espera. Es $({=}\text{E})$ con el predicado calculado por Lean. No es una operación primitiva: el elaborador la traduce a una sustitución como la de `Eq.subst`.
 
@@ -456,29 +456,33 @@ def Vec.toList {α : Type} {n : Nat} : Vec α n → List α
   | .nil => []
   | .cons x v => x :: v.toList
 
+example {α : Type} {n m : Nat} (h : n = m) (v : Vec α n) : Vec α m :=
+  match h with
+  | rfl => v
+
 def Vec.cast {α : Type} {n m : Nat} (h : n = m) (v : Vec α n) : Vec α m :=
   h ▸ v
 ```
 
-`Vec.cast` recibe una prueba de que dos longitudes son iguales y convierte un vector de la primera en un vector de la segunda. Es una función de `Type`: un programa que recibe una prueba y devuelve un dato. El «predicado» sobre el que actúa la sustitución es aquí la familia `fun k => Vec α k`, que no da proposiciones sino tipos.
+El `example` es la forma explícita: un `match` sobre la prueba, cuyo único caso es `rfl`, y en él `m` es `n` y `v` sirve tal cual. `Eq.subst` aquí no vale, porque su `motive` solo admite proposiciones. Con `▸` se escribe `h ▸ v`, y eso es `Vec.cast`, que recibe una prueba de que dos longitudes son iguales y convierte un vector de la primera en un vector de la segunda. Es una función de `Type`: un programa que recibe una prueba y devuelve un dato. El «predicado» sobre el que actúa la sustitución es aquí la familia `fun k => Vec α k`, que no da proposiciones sino tipos.
 
 ```lean
 def abc : Vec Char 3 := .cons 'a' (.cons 'b' (.cons 'c' .nil))
 
 example : Vec Char (1 + 2) := abc
 
-example (k : Nat) (h : k = 3) : Vec Char k := Vec.cast h.symm abc
+example (k : Nat) (h : 3 = k) : Vec Char k := Vec.cast h abc
 
-#eval (Vec.cast (rfl : 3 = 3) abc).toList    -- ['a', 'b', 'c']
+#eval (Vec.cast rfl abc).toList    -- ['a', 'b', 'c']
 
 example : Vec.cast rfl abc = abc := rfl
 
 end Dep
 ```
 
-El segundo ejemplo no necesita conversión: `1 + 2` y `3` son iguales por definición, y (Conv) se encarga. El tercero sí: `k` es una variable, y que valga `3` lo dice una hipótesis, no un cálculo. Ahí la prueba tiene que intervenir en el término. (`h.symm` da la vuelta a la igualdad, de `k = 3` a `3 = k`; es de la sección siguiente.)
+El segundo ejemplo no necesita conversión: `1 + 2` y `3` son iguales por definición, y (Conv) se encarga. El tercero sí: `k` es una variable, y que valga `3` lo dice una hipótesis, no un cálculo. Ahí la prueba tiene que intervenir en el término.
 
-¿Por qué puede una prueba, aquí, producir un dato, si la sección 17.5 lo prohibía para `∃`? Por la eliminación de singleton. `Eq` tiene un solo constructor, y ese constructor no guarda nada: `a` es un parámetro del tipo, fijado por el enunciado, y no un campo (en `MyEq`, `refl` no tiene ningún argumento). Cumple las dos condiciones de la sección 17.6. Un `match` sobre una prueba de `n = m` no puede aprender nada que no esté ya en el enunciado, y no hay dos pruebas entre las que distinguir.
+¿Por qué puede una prueba, aquí, producir un dato, si la sección 17.5 lo prohibía para `∃`? Por la eliminación de singleton. `Eq` tiene un solo constructor, y ese constructor no guarda nada: `a` es un parámetro del tipo, fijado por el enunciado, y no un campo (en `MyEq`, `refl` no declara ningún argumento propio: el `{a}` que muestra `#check` es el parámetro). Cumple las dos condiciones de la sección 17.6. Un `match` sobre una prueba de `n = m` no puede aprender nada que no esté ya en el enunciado, y no hay dos pruebas entre las que distinguir.
 
 Tampoco hay nada que hacer al ejecutar. `Vec.cast` no recorre el vector ni lo copia: la prueba `h` se borra al compilar (sección 15.6), y lo que queda es la función identidad. El último ejemplo lo dice en el lenguaje del kernel: convertir con `rfl` es, por definición, no hacer nada.
 

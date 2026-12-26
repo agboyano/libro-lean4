@@ -219,7 +219,7 @@ ih : ∃ k, n = 2 * k
 ⊢ ∃ k, n + 2 = 2 * k
 ```
 
-Si `h` se obtuvo con `add_two`, es que el número era de la forma `n + 2`, con una derivación más corta de `IsEven n`. Esa derivación es un argumento recursivo del constructor, y por eso hay hipótesis de inducción: la meta, enunciada para `n`. (El `n✝` es la variable `n` del enunciado, que ha quedado tapada por la del caso.) El resto es sacar el testigo y dar el siguiente.
+Si `h` se obtuvo con `add_two`, es que el número era de la forma `n + 2`, con una derivación más corta de `IsEven n`. Esa derivación es un argumento recursivo del constructor, y por eso hay hipótesis de inducción: la meta, enunciada para `n`. (Tras `induction h`, las variables que eran índices de `h` siguen en el contexto, pero ya nada habla de ellas: aquí es la `n` del enunciado, que se muestra como `n✝` porque la del caso la tapa. Verás lo mismo con `c` en `Le.trans` y con `e` y `v` en la sección 23.8.) El resto es sacar el testigo y dar el siguiente.
 
 > **Definición (inducción sobre la derivación).** Si `h : P a` es una prueba de un predicado inductivo, `induction h with …` produce una meta por cada constructor de `P`. En cada una, los índices se sustituyen por los de la conclusión del constructor, las premisas pasan al contexto, y por cada premisa que sea a su vez una prueba de `P` hay una hipótesis de inducción. También se llama *inducción sobre las reglas* (rule induction).
 
@@ -335,6 +335,8 @@ Es el mismo `cases` del capítulo 19. Allí lo usamos sobre `h : p ∧ q` o `h :
 > ```
 >
 > El índice de `h` es `n + 2`, una expresión, y la táctica no sabría enunciar la hipótesis de inducción. El mensaje da la salida habitual: si basta con una inversión, usa `cases`. Si de verdad hace falta la inducción, enuncia el teorema con una variable en el lugar del índice.
+>
+> `cases` tampoco lo puede todo. Si el índice es una expresión que no está hecha de constructores y variables, como en `h : IsEven (n + m)` o en `h : IsEven (2 * k + 1)`, no sabe decidir si una regla encaja, y falla con `Dependent elimination failed: Failed to solve equation`. La salida es la misma: demostrar antes un lema con una variable en el lugar del índice.
 
 ### La función y el predicado coinciden
 
@@ -449,7 +451,7 @@ theorem MyEq.subst {α : Type} {a b : α} (p : α → Prop) (h : MyEq a b) (ha :
   exact ha
 ```
 
-¿Cuándo debe ser algo un parámetro, y cuándo un índice? Si todos los constructores devuelven el mismo valor en esa posición, es un parámetro, y conviene declararlo así: el recursor queda más sencillo, y `induction` no pone condiciones sobre él. Si algún constructor necesita un valor distinto, es un índice. (La cuenta fiable es la línea `number of parameters` de `#print`, que muestra el tipo completo, parámetros incluidos, tras los dos puntos. Y si declaras tras los dos puntos un argumento que todos los constructores dejan fijo, Lean 4.36 lo convierte en parámetro por su cuenta.) En la sección siguiente hay un caso de cada clase en una misma declaración.
+¿Cuándo debe ser algo un parámetro, y cuándo un índice? Si todos los constructores usan el mismo valor en esa posición, tanto en su conclusión como en las premisas que mencionan a la propia familia, es un parámetro, y conviene declararlo así: el recursor queda más sencillo, y `induction` no pone condiciones sobre él. Si algún constructor necesita un valor distinto, es un índice. (La cuenta fiable es la línea `number of parameters` de `#print`, que muestra el tipo completo, parámetros incluidos, tras los dos puntos. Y si declaras tras los dos puntos un argumento que todos los constructores dejan fijo, Lean 4.36 lo convierte en parámetro por su cuenta.) En la sección siguiente hay un caso de cada clase en una misma declaración.
 
 ## 23.5 Relaciones: `Nat.le`; cierre reflexivo-transitivo
 
@@ -537,6 +539,8 @@ ih : Le a n✝
 
 Si `h₂` es un `step`, entonces `c` es un `n✝ + 1` con `Le b n✝`. La hipótesis de inducción ya da `Le a n✝`, y un `step` más da la meta. La idea de la prueba: pegar a la derivación `h₁` los `step` de `h₂`.
 
+`n✝` lleva cruz porque `n` es un argumento implícito de `step`. En una alternativa solo se nombran los argumentos explícitos del constructor: `| step h ih`, frente a `| add_two n h ih`, donde `n` era explícito. Los implícitos quedan sin nombre accesible.
+
 Por último, la copia y el original coinciden, con dos inducciones sobre derivaciones:
 
 ```lean
@@ -552,7 +556,7 @@ theorem le_iff (m n : Nat) : Le m n ↔ m ≤ n := by
     | step _ ih => exact .step ih
 ```
 
-En la segunda, `h : m ≤ n` es una prueba de `Nat.le m n`, y la inducción es sobre ella. Los hechos sobre `≤` que usas desde el capítulo 16 (`Nat.le_trans`, `Nat.le_refl`, lo que `omega` da por sabido) son teoremas demostrados así, a partir de dos reglas.
+En la segunda, `h : m ≤ n` es una prueba de `Nat.le m n`, y la inducción es sobre ella. Los hechos sobre `≤` que usas desde el capítulo 16 (`Nat.le_trans`, `Nat.le_refl`, lo que `omega` da por sabido) son teoremas demostrados así, a partir de dos reglas. Y `<`, pendiente desde la sección 17.2, no tiene reglas propias: `m < n` es, por definición, `m + 1 ≤ n`.
 
 ### «En varios pasos»
 
@@ -566,7 +570,7 @@ inductive Star {α : Type} (r : α → α → Prop) : α → α → Prop where
 
 $$\frac{}{a \to^{*} a}\ (\text{refl}) \qquad\qquad \frac{a \to b \qquad b \to^{*} c}{a \to^{*} c}\ (\text{step})$$
 
-Desde `a` se llega a `a` sin moverse. Y si de `a` se pasa a `b` en un paso, y desde `b` se llega a `c`, entonces desde `a` se llega a `c`. Aquí `r` es un parámetro, y los dos extremos son índices: la regla `step` cambia el primero.
+Desde `a` se llega a `a` sin moverse. Y si de `a` se pasa a `b` en un paso, y desde `b` se llega a `c`, entonces desde `a` se llega a `c`. Aquí `r` es un parámetro, y los dos extremos son índices: la regla `step` cambia el primero entre su premisa (`Star r b c`) y su conclusión (`Star r a c`).
 
 > **Definición (cierre reflexivo-transitivo).** El *cierre reflexivo-transitivo* de una relación `r` es la menor relación reflexiva y transitiva que contiene a `r`. `Star r a c` lo define inductivamente: hay una cadena `a`, `b₁`, …, `c` de cero o más pasos de `r`.
 
