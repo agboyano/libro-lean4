@@ -26,11 +26,19 @@ def oneTwoThree : MyList := .cons 1 (.cons 2 (.cons 3 .nil))
 
 def factorial (n : Nat) : Nat :=
   match n with
-  | 0 => 1
-  | k + 1 => (k + 1) * factorial k
+  | .zero => 1
+  | .succ k => (k + 1) * factorial k
 
 #eval factorial 5     -- 120
 #eval factorial 25    -- 15511210043330985984000000
+
+-- La misma función, con la escritura habitual de los patrones.
+def factorial' (n : Nat) : Nat :=
+  match n with
+  | 0 => 1
+  | k + 1 => (k + 1) * factorial' k
+
+#eval factorial' 5    -- 120
 
 def sumTo : Nat → Nat
   | 0 => 0
@@ -44,6 +52,9 @@ def power (base : Nat) : Nat → Nat
 
 #eval power 2 10    -- 1024
 #check (power)      -- power : Nat → Nat → Nat
+
+#check power 2         -- power 2 : Nat → Nat
+#eval (power 2) 10     -- 1024
 
 def fib : Nat → Nat
   | 0 => 0

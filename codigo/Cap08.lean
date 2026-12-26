@@ -268,7 +268,7 @@ def countWord (n : Nat) : String :=
 
 def Segment.horizontalSpan (s : Segment) : Float :=
   match s with
-  | ⟨⟨x1, _⟩, ⟨x2, _⟩⟩ => if x1 < x2 then x2 - x1 else x1 - x2
+  | Segment.mk (Point.mk x1 _) (Point.mk x2 _) => if x1 < x2 then x2 - x1 else x1 - x2
 
 #eval diagonal.horizontalSpan    -- 3.000000
 

@@ -92,6 +92,16 @@ function twice<A>(f: (a: A) => A, a: A): A {
   return f(f(a));
 }
 
+// Ningún habitante: A -> B.
+//
+// ERROR ESPERADO (tsc 6.0.2):
+//   error TS2322: Type 'A' is not assignable to type 'B'.
+//     'B' could be instantiated with an arbitrary type which could be unrelated to 'A'.
+//
+// function impossible<A, B>(a: A): B {
+//   return a;
+// }
+
 // Ningún habitante: (A -> B) -> (B -> A).
 //
 // ERROR ESPERADO (tsc 6.0.2), primer intento:
@@ -113,6 +123,14 @@ function twice<A>(f: (a: A) => A, a: A): A {
 // }
 
 // --- 1.5 Primera señal de alarma ---
+
+function impossibleThrow<A, B>(a: A): B {
+  throw new Error("no sé fabricar un B");
+}
+
+function converseFromImpossible<A, B>(f: (a: A) => B): (b: B) => A {
+  return impossibleThrow(f);
+}
 
 function converseThrow<A, B>(f: (a: A) => B): (b: B) => A {
   throw new Error("no sé construir la función inversa");

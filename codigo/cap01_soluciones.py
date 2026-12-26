@@ -2,7 +2,7 @@
 # Comprobar con:  mypy --strict codigo/cap01_soluciones.py  &&  pyright codigo/cap01_soluciones.py
 
 from collections.abc import Callable
-from typing import cast
+from typing import Never, cast
 
 # --- Ejercicio 1.2 ---
 
@@ -84,3 +84,10 @@ def successor(k: int) -> int:
 print(n_times(0, successor, 0))  # 0
 print(n_times(3, successor, 0))  # 3
 print(n_times(7, successor, 0))  # 7
+
+
+# --- Ejercicio 1.9 ---
+
+
+def from_never(x: Never) -> str:
+    return x

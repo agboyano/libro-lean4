@@ -213,3 +213,43 @@ console.log(nTimes(7, successor, 0)); // 7
 Para cada número natural `n`, fijar el primer argumento da una función «aplicar `n` veces» con la firma `(A -> A, A) -> A`. Dos de ellas con `n` distinto son funciones distintas, porque hay argumentos para los que devuelven resultados diferentes: con `A = int`, `f = successor` y `a = 0`, «aplicar `n` veces» devuelve exactamente `n`. Así, «tres veces» devuelve 3 y «siete veces» devuelve 7. Como hay infinitos números naturales, la firma tiene infinitos habitantes.
 
 Una observación: `n_times` usa un bucle `for` sobre `range(n)`, que siempre termina, de modo que no rompe el pacto de la sección 1.5.
+
+## Ejercicio 1.9
+
+**1.** En los dos casos, lo que falta se le pide a `impossibleThrow`:
+
+```typescript
+function pairFromNothing<A, B>(a: A): [A, B] {
+  return [a, impossibleThrow(a)];
+}
+
+function conclusionForFree<A, B>(f: (a: A) => B): B {
+  return impossibleThrow(f);
+}
+```
+
+En la primera, `tsc` deduce que el resultado de `impossibleThrow(a)` debe ser un `B`, porque va en la segunda componente del par. En la segunda, que debe ser el tipo de retorno. Da igual qué se le pase como argumento: `impossibleThrow` no lo mira. Ninguna de las dos funciones devuelve nunca nada, claro: la excepción salta en cuanto se las llama.
+
+**2.**
+
+- $A \to A \land B$ es falso cuando $A$ es verdadera y $B$ es falsa. Elegimos `A = null` y `B = never`. Una implementación honrada, llamada con `null`, devolvería un par de tipo `[null, never]`, y su segunda componente sería un habitante de `never`.
+- $(A \to B) \to B$ es falso cuando $A \to B$ es verdadera y $B$ es falsa, y eso solo ocurre con $A$ falsa y $B$ falsa. Elegimos `A = never` y `B = never`. Hay una función honrada de `never` en `never`, la identidad `(x: never) => x`. Una implementación honrada, llamada con ella, devolvería un habitante de `never`.
+
+En los dos casos la elección es la fila que hacía falso el enunciado en el ejercicio 1.3: un tipo habitado donde la letra es verdadera, y uno vacío donde es falsa.
+
+**3.**
+
+```python
+def from_never(x: Never) -> str:
+    return x
+```
+
+```typescript
+function fromNever(x: never): string {
+  return x;
+}
+```
+
+El verificador acepta `return x` porque un valor de un tipo vacío sirve en cualquier sitio: no hay ningún valor de tipo `Never` que pudiera resultar no ser una cadena. Y no es una trampa, porque la función cumple lo que promete. Promete una cadena *para cada argumento que reciba*, y no puede recibir ninguno, así que no hay ninguna llamada en la que quede en falta. Es el caso 4 del ejercicio 1.1 visto desde dentro, y es `impossible` con el tipo de entrada vacío: de un `A` cualquiera no sale un `B`, pero de un `A` que no tiene habitantes sale lo que se quiera.
+
+Junta las dos mitades del ejercicio. Con una implementación de $A \to B$ se obtendría un habitante del tipo vacío (apartado 2), y con un habitante del tipo vacío se obtiene un valor de cualquier tipo (apartado 3). Que `impossible` se pueda escribir y que el tipo vacío tenga un habitante son la misma avería.

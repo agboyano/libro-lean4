@@ -73,7 +73,7 @@ Las dos posibilidades son desastrosas:
 
 En un lenguaje total el tipo vacío no tiene habitantes (sección 4.6), así que el programa no puede existir.
 
-> **Intuición.** El argumento descansa en que un programa genérico «no puede mirar» sus parámetros de tipo y se comporta igual para todos. La advertencia de la sección 1.1 ya decía algo parecido: un parámetro `A` es «un tipo que no conozco». Hacer de esa idea un teorema exige herramientas que no tenemos, y por eso lo dejamos como intuición. La demostración de que no hay derivación de $p \lor \lnot p$ es la de la sección 2.7, y no depende de este argumento.
+> **Intuición.** El argumento descansa en que un programa genérico «no puede mirar» sus parámetros de tipo y se comporta igual para todos: es la parametricidad que la sección 1.4 distinguió de la totalidad. La advertencia de la sección 1.1 ya decía algo parecido: un parámetro `A` es «un tipo que no conozco». Hacer de esa idea un teorema exige herramientas que no tenemos, y por eso lo dejamos como intuición. La demostración de que no hay derivación de $p \lor \lnot p$ es la de la sección 2.7, y no depende de este argumento.
 
 ### Y si pudiera mirar, tendría que saberlo todo
 
@@ -131,6 +131,10 @@ El adjetivo que se usa para las demostraciones que cumplen el contrato BHK es *c
 > **Definición (Demostración constructiva).** Una demostración es *constructiva* (constructive) si no usa el tercero excluido ni ningún otro principio que solo valga clásicamente; en nuestro sistema, si es una derivación con las once reglas. A la lógica intuicionista se la llama también, por eso, *lógica constructiva*.
 
 Una demostración constructiva de una disyunción dice de qué lado está, y una de un «existe» entrega el testigo. La demostración de la motivación no es constructiva, y ya vimos el síntoma: no entregaba el par. El teorema, en cambio, sí tiene demostraciones constructivas. Una de ellas toma $a = \sqrt{2}$ y $b = \log_2 9$, que son irracionales, y calcula $a^b = 2^{\frac{1}{2}\log_2 9} = \sqrt{9} = 3$. Esta sí es un programa: devuelve un par. Un mismo enunciado puede tener demostraciones de las dos clases, y la diferencia entre ellas es justamente la que le importa a quien quiera ejecutarlas.
+
+Por eso una lógica que nació de una disputa entre matemáticos ha acabado siendo la de la informática. Toma un enunciado de los que interesan a un programador: «para toda lista existe otra, ordenada, con los mismos elementos». Una demostración clásica puede establecerlo sin decir cómo se encuentra esa lista. Una constructiva no tiene esa opción. Por lo que significan «para todo» y «existe» (sección 4.2), es un método que recibe una lista y entrega la lista ordenada, junto con la prueba de que lo está: un algoritmo de ordenación, con su certificado. Y se construye como un programa, componiendo piezas. Cada regla del capítulo 2 combina demostraciones más pequeñas, igual que `compose` combina dos funciones. El capítulo 24 lo hará en Lean, con una función que devuelve en un mismo valor la lista ordenada y la prueba.
+
+> **Intuición (una prueba constructiva es un algoritmo).** En la lógica intuicionista, demostrar un enunciado y escribir el programa que lo cumple son la misma actividad. Las reglas de inferencia son las piezas, y se componen como se componen las funciones.
 
 ### El tercero excluido que sí se puede probar: proposiciones decidibles
 
@@ -645,6 +649,17 @@ Dos textos, de dificultad muy distinta, para quien quiera seguir:
 - Morten Heine Sørensen y Paweł Urzyczyn, *Lectures on the Curry-Howard Isomorphism*, Elsevier, 2006 (volumen 149 de la colección *Studies in Logic and the Foundations of Mathematics*). Es un libro de texto de posgrado. Contiene las demostraciones que aquí hemos enunciado sin probar (normalización, normalización fuerte, completitud, el teorema de Glivenko), un capítulo sobre la lógica clásica y los operadores de control, y la extensión de la correspondencia a los cuantificadores y a los tipos dependientes. Es exigente, y sirve como obra de consulta.
 
 ### Fin de la Parte I
+
+La Parte I ha separado dos preguntas que suelen mezclarse, y con ellas se ordena todo lo visto. Una es *qué se puede enunciar*. La otra, *qué cuenta como demostración*.
+
+| | Demostrar es construir (lógica intuicionista) | Se admite además el tercero excluido (lógica clásica) |
+|---|---|---|
+| **Solo proposiciones**: $\land$, $\lor$, $\to$, $\bot$ | Las once reglas del capítulo 2 y el cálculo lambda del capítulo 3. Cada demostración es un programa total | Demuestra exactamente las tautologías. Sus demostraciones ya no dicen siempre de qué lado está una disyunción |
+| **También «para todo» y «existe»**, sobre valores | Hacen falta tipos dependientes (sección 4.2). Lean razona así por defecto | Lo mismo, con un axioma más. En Lean, `Classical.em` (sección 5.6) |
+
+Python y TypeScript se quedan en la fila de arriba, y ni siquiera allí son de fiar, porque no son totales. Lean trabaja en la de abajo: en la columna izquierda mientras no se le pida otra cosa, y en la derecha cuando se le pide.
+
+Bajar de fila es lo que permite hablar de programas: «esta función ordena cualquier lista» empieza por «para toda lista», y exige tipos que mencionen valores. Quedarse en la columna izquierda es lo que permite ejecutar las demostraciones, y exige prescindir del tercero excluido, o al menos saber cuándo se ha usado.
 
 Con este capítulo termina la parte del libro que se hace con lápiz, papel y dos lenguajes prestados. Has visto qué es una demostración formal y qué es un programa tipado, que los dos son el mismo objeto, y qué lógica resulta de tomarse esa identidad en serio. También has visto por qué Python y TypeScript solo pueden ilustrar la idea: no son totales, sus tipos no pueden hablar de valores y sus verificadores no están hechos para que uno se fíe de ellos. Lean cumple las tres condiciones, pero antes de demostrar con él hay que aprender a programar en él, y eso es la Parte II. Empieza por la instalación ([capítulo 6](06-instalacion-y-entorno.md)) y recorre Lean como lenguaje funcional: funciones, tipos de datos, recursión, polimorfismo, efectos y un pequeño proyecto. La lógica no desaparece: las construcciones irán acompañadas de su lectura como reglas de demostración, y cuando en el [capítulo 14](14-conectivas-en-lean.md) vuelvan `swap`, `compose` y los demás, ahora como teoremas, descubrirás que ya sabías escribirlos.
 

@@ -215,7 +215,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | pánico | panic | Fallo en ejecución que escribe un error y sigue con un valor de relleno | 10.5 |
 | paquete | package | Unidad de distribución de lake: un proyecto con su configuración | 6.4 |
 | par dependiente | dependent pair | Par cuyo segundo tipo depende del valor del primero | 17.1 |
-| parametricidad | parametricity | Propiedad por la que una función genérica no puede inspeccionar sus tipos; solo nombrada | 1.4 |
+| parametricidad | parametricity | Propiedad por la que una función genérica no puede inspeccionar sus tipos y se comporta igual con todos; no es la totalidad, y el libro no la necesita | 1.4 |
 | parámetro (de un tipo inductivo) | parameter | Argumento fijo, el mismo en todos los constructores | 16.1, 23.4 |
 | parámetro de tipo | type parameter | Argumento que es un tipo | 1.1, 10.1 |
 | patrón | pattern | Forma con la que se compara un valor en un `match` | 8.2 |
@@ -242,7 +242,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 | razonamiento hacia atrás | backward reasoning | Partir de la meta y reducirla a metas más simples | 2.6, 19.2 |
 | recursión bien fundada | well-founded recursion | La que se justifica con una medida que decrece | 9.4 |
 | recursión de cola | tail recursion | La llamada recursiva es lo último que se hace | 9.2 |
-| recursión estructural | structural recursion | Cada llamada recibe una parte del argumento | 9.1 |
+| recursión estructural | structural recursion | Cada llamada recibe una parte de uno de los argumentos, siempre el mismo; una parte es un valor del mismo tipo guardado en el constructor, o una parte de él | 9.1 |
 | recursión mutua | mutual recursion | Dos o más funciones que se llaman entre sí | 9.1 |
 | recursor | recursor | La función `T.rec` que cada tipo inductivo trae consigo | 22.2 |
 | redex | redex | Lugar de un término donde se puede dar un paso de reducción | 3.3 |
@@ -262,6 +262,7 @@ Cuando un término tiene dos secciones, la primera es donde aparece y la segunda
 |---|---|---|---|
 | semántica de paso grande | big-step semantics | Relación que dice directamente a qué valor se evalúa una expresión | 23.7 |
 | sentencia | statement | En Python y TypeScript, lo que se ejecuta por su efecto y no vale nada; Lean no las tiene | 7.1 |
+| sistema de tipos basado en conjuntos | set-theoretic types | Los tipos son conjuntos de valores y se combinan con unión, intersección y complemento; solo nombrado | 4.5 |
 | sobrecarga | overloading | Un mismo nombre para operaciones distintas según el tipo | 11.1 |
 | subtipo | subtype | `{ x : α // p x }`: un dato con una prueba sobre él | 17.2 |
 | suma (tipo) | sum type | Tipo con varias variantes, cada una con sus datos | 3.5, 8.3 |
@@ -372,6 +373,7 @@ Para quien llegue desde un mensaje de error o desde otro libro.
 | recursor | recursor |
 | refinement type | tipo refinado |
 | rule induction | inducción sobre derivaciones |
+| set-theoretic types | sistema de tipos basado en conjuntos |
 | shadowing | ocultación |
 | side effect | efecto |
 | signature | firma |

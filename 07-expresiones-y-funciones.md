@@ -82,7 +82,7 @@ Para aplicar una función a un argumento se escribe la función, un espacio y el
 #eval String.length "Lean"    -- 4
 ```
 
-`Nat.succ` es la función «siguiente» de los naturales; `Nat.gcd`, el máximo común divisor; `max`, el mayor de dos valores; y `String.length`, la longitud de una cadena. Donde Python y TypeScript escriben `gcd(12, 18)`, Lean escribe `Nat.gcd 12 18`. Es la notación del cálculo lambda del capítulo 3, en el que aplicar $f$ a $x$ se escribía $f\ x$.
+`Nat.succ` es la función «siguiente» de los naturales; `Nat.gcd`, el máximo común divisor; `max`, el mayor de dos valores; y `String.length`, la longitud de una cadena. Donde Python y TypeScript escriben `gcd(12, 18)`, Lean escribe `Nat.gcd 12 18`. Es la notación del cálculo lambda del capítulo 3, en el que aplicar $f$ a $x$ se escribía $f\ x$. Con dos argumentos, `Nat.gcd 12 18` es `(Nat.gcd 12) 18`: la llamada currificada de aquel capítulo, que la sección 7.3 mira de cerca.
 
 Los paréntesis solo sirven para agrupar, y hacen falta cuando un argumento no es un nombre o un literal suelto. La regla que hay que recordar es que **la aplicación de una función liga más fuerte que cualquier operador**:
 
@@ -273,6 +273,8 @@ def add' : Nat → Nat → Nat := fun a => fun b => a + b
 
 La otra mitad del convenio es que **la aplicación asocia a la izquierda**: `add' 3 4` significa `(add' 3) 4`. Primero se aplica `add'` a `3`, lo que produce una función, y esa función se aplica a `4`. Los dos convenios están hechos el uno para el otro, y gracias a ellos casi nunca hay que escribir paréntesis. Lean admite además la abreviatura `fun a b => a + b` para los `fun` anidados.
 
+Seguiremos diciendo «función de dos argumentos» y «segundo argumento». Es una manera de hablar de una función currificada, de tipo `A → B → C`, y no otra clase de función.
+
 La currificación tiene una lectura lógica que ya conoces del capítulo 2, donde derivamos `curry` y `uncurry`: decir «de $A$ y $B$ se sigue $C$» equivale a decir «de $A$ se sigue que de $B$ se sigue $C$». El tipo `A → B → C` es la segunda forma.
 
 En Python y en TypeScript hay que currificar a propósito, y la versión currificada es una función distinta de la normal, con otro tipo y otra forma de llamarla:
@@ -452,7 +454,7 @@ Hay un detalle que conviene mirar de cerca. Preguntemos por el tipo de las dos c
 
 `2 == 3` tiene tipo `Bool`, el tipo de los valores `true` y `false` de cualquier lenguaje. Pero `2 < 3` tiene tipo `Prop`, y `Prop` es el tipo de las *proposiciones*: enunciados matemáticos, de los que tiene sentido preguntarse si son ciertos y que se pueden demostrar. Un enunciado no es un dato `true` o `false`; es una afirmación.
 
-> **Nuevo concepto (Decidibilidad, versión mínima).** En `if n < m then … else …`, la condición `n < m` es una proposición, no un booleano. Para elegir una rama, Lean necesita un procedimiento que *decida*, calculando, si esa proposición se cumple. Para las comparaciones entre números, caracteres y cadenas ese procedimiento existe y Lean lo encuentra solo; por eso el `if` funciona y por eso `#eval 2 < 3` responde `true`. Una proposición con un procedimiento así se llama *decidible* (decidable).
+> **Nuevo concepto (Decidibilidad, versión mínima).** En `if n < m then … else …`, la condición `n < m` es una proposición, no un booleano. Para elegir una rama, Lean necesita un procedimiento que *decida*, calculando, si esa proposición se cumple. Para las comparaciones entre números, caracteres y cadenas ese procedimiento existe y Lean lo encuentra solo; por eso el `if` funciona y por eso `#eval 2 < 3` responde `true`. Una proposición con un procedimiento así se llama *decidible* (decidable). Una condición booleana, como `n == 0`, también sirve: donde espera una proposición, Lean lee un booleano `b` como la proposición «`b` vale `true`», que siempre es decidible.
 
 No todas las proposiciones son decidibles, pero sí todas las condiciones que escribiremos en la Parte II. El [capítulo 21](21-automatizacion.md) explica el mecanismo completo y la relación entre `Bool` y `Prop`.
 
@@ -474,7 +476,7 @@ El operador `|>` pasa el valor de su izquierda a la función de su derecha: `x |
 #eval 3 + 1 |> square |> double    -- 32
 ```
 
-Se lee de izquierda a derecha, en el orden en que ocurren las cosas, como la tubería `|` de la terminal.
+Se lee de izquierda a derecha, en el orden en que ocurren las cosas, como la tubería `|` de la terminal. Para leerlo así hacen falta dos convenios: `|>` liga más débil que `+`, y encadena hacia la izquierda. La línea es `((3 + 1) |> square) |> double`, es decir, `double (square (3 + 1))`.
 
 El operador `<|` hace lo contrario: `f <| x` significa `f x`. Parece inútil, pero tiene una precedencia muy baja, así que todo lo que queda a su derecha se agrupa sin necesidad de paréntesis:
 
@@ -486,7 +488,7 @@ Piensa en `<|` como en un paréntesis que se abre ahí y se cierra al final de l
 
 ### Composición: `∘`
 
-`f ∘ g` es la composición de funciones de las matemáticas: la función que aplica primero `g` y después `f`. El símbolo se escribe `\circ`.
+`f ∘ g` es la composición de funciones de las matemáticas: la función que aplica primero `g` y después `f`. Es decir, `f ∘ g` es `fun x => f (g x)`. El símbolo se escribe `\circ`.
 
 ```lean
 #check double ∘ square       -- double ∘ square : Nat → Nat
@@ -537,7 +539,7 @@ La recompensa es que el álgebra de la escuela vuelve a funcionar. Como una func
 = 20                       aritmética
 ```
 
-Esta manera de trabajar se llama *razonamiento ecuacional* (equational reasoning). Cada línea es igual a la anterior. Los pasos de «definición» son las β-reducciones del capítulo 3: se sustituyen los parámetros por los argumentos en el cuerpo de la función.
+Esta manera de trabajar se llama *razonamiento ecuacional* (equational reasoning). Cada línea es igual a la anterior. Cada paso de «definición» junta dos cosas: sustituir el nombre por el `fun` que abrevia (sección 7.3) y hacer una β-reducción del capítulo 3 por cada argumento, que sustituye el parámetro por el argumento en el cuerpo. En el primer paso hay dos: `f` por `double` y después `n` por `5`.
 
 La cadena se podía haber hecho en otro orden. Por ejemplo, desplegando primero la `double` de fuera:
 
@@ -597,6 +599,8 @@ La segunda es la división por cero:
 No hay error ni excepción: una función pura no puede lanzarlas. Como veremos en el capítulo 9, en Lean toda función debe devolver un resultado para todos sus argumentos, y el valor elegido para `n / 0` es `0`.
 
 > **Advertencia (la aritmética de `Nat` no es la de los enteros).** Con resta truncada, identidades que das por supuestas dejan de valer. `3 - 5 + 5` es `5`, no `3`, porque `3 - 5` ya es `0`. Si un cálculo puede pasar por valores negativos, usa `Int`. Estas definiciones parecen arbitrarias, pero tienen una ventaja que apreciaremos al demostrar: la resta y la división están definidas para todos los argumentos. A cambio, propiedades como $(a - b) + b = a$ solo valen con una hipótesis, aquí $b \le a$.
+
+Son convenciones peligrosas para quien las olvida, y conviene saber desde ahora cómo se convive con ellas. Para la lógica son inofensivas: ningún teorema dirá que siete entre cero «es» cero en la aritmética de la escuela, y las propiedades de la división que solo valen con divisor distinto de cero llevarán esa condición como hipótesis (sección 9.3). El riesgo está en el programa, que puede seguir adelante con un `0` donde debería haberse detenido. Hay tres defensas, y las veremos por este orden: usar `Int` cuando el cálculo puede pasar por negativos; devolver un tipo que admita que falte el resultado, como hace el capítulo 10 con `Option` y el evaluador del capítulo 13 con la división entre cero; y pedir como argumento la prueba de que el divisor no es cero, que es lo que permiten los tipos de la Parte III.
 
 ### Literales numéricos e `Int`
 
@@ -1091,7 +1095,7 @@ def circlePerimeter (r : Float) : Float := 2 * circlePi * r
 - Las funciones de varios argumentos están currificadas: `A → B → C` es `A → (B → C)` y `f a b` es `(f a) b`. Por eso se pueden aplicar parcialmente.
 - `|>`, `<|`, `∘` y `(· + 1)` ahorran paréntesis y funciones anónimas.
 - Todas las funciones son puras y todos los valores, inmutables. Por eso cualquier expresión se puede sustituir por otra igual. La evaluación es estricta, pero el orden solo afecta al coste.
-- La condición de un `if`, como `n < m`, es una proposición (`Prop`), no un `Bool`. Funciona porque Lean sabe decidirla; el capítulo 21 lo explica.
+- La condición de un `if`, como `n < m`, es una proposición (`Prop`), no un `Bool`. Funciona porque Lean sabe decidirla; el capítulo 21 lo explica. Un `Bool`, como `n == 0`, también sirve de condición: Lean lo lee como la proposición «vale `true`».
 - En `Nat` la resta trunca (`2 - 5` es `0`) y dividir entre cero da `0`. Un literal numérico toma el tipo que espere el contexto y, si no lo hay, es un `Nat`. Las conversiones entre tipos numéricos son explícitas, salvo la de `Nat` a `Int`.
 - `namespace` pone un prefijo a los nombres y `open` permite omitirlo; `section` delimita el alcance de `open` y de `variable`, que añade parámetros comunes. `import` trae otro módulo entero y no tiene que ver con los espacios de nombres.
 - `sorry` es un hueco de cualquier tipo. Lean lo acepta con un aviso y se niega a evaluarlo.

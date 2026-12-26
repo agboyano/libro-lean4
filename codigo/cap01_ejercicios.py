@@ -4,6 +4,7 @@
 # Comprobar con:  mypy --strict codigo/cap01_ejercicios.py
 
 from collections.abc import Callable
+from typing import Never
 
 # --- Ejercicio 1.2 ---
 
@@ -39,4 +40,11 @@ def pair_with[A, B, C](f: Callable[[A], B], g: Callable[[A], C]) -> Callable[[A]
 
 
 def n_times[A](n: int, f: Callable[[A], A], a: A) -> A:
+    raise NotImplementedError
+
+
+# --- Ejercicio 1.9 ---
+
+
+def from_never(x: Never) -> str:
     raise NotImplementedError

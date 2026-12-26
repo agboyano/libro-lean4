@@ -281,7 +281,7 @@ def firstTwo {α : Type} : List α → Option (α × α)
 
 def doubleAll : List Nat → List Nat
   | [] => []
-  | x :: xs => 2 * x :: doubleAll xs
+  | x :: xs => (2 * x) :: doubleAll xs
 
 def lengths : List String → List Nat
   | [] => []
@@ -344,7 +344,7 @@ def foldList {α β : Type} (f : β → α → β) (init : β) : List α → β
 #eval words.foldl (fun acc w => s!"({acc} {w})") "·"    -- "(((· sol) luna) mar)"
 #eval words.foldr (fun w acc => s!"({w} {acc})") "·"    -- "(sol (luna (mar ·)))"
 
-#eval ((List.range 10).filter (· % 2 == 1)).map (· ^ 2) |>.foldl (· + ·) 0    -- 165
+#eval (((List.range 10).filter (· % 2 == 1)).map (· ^ 2)).foldl (· + ·) 0    -- 165
 
 #eval List.range 10
   |>.filter (· % 2 == 1)

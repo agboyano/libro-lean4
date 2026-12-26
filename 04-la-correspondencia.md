@@ -438,6 +438,8 @@ Los verificadores lo aceptan porque `A | B` y `B | A` son el mismo tipo. Pero la
 
 > **Advertencia (`A | B` no es $A \lor B$).** La unión de tipos de Python y TypeScript es un modelo imperfecto de la disyunción: pierde el lado cuando los dos tipos coinciden o se solapan, y no permite el análisis por casos sobre tipos genéricos. Para leer un tipo como una disyunción hace falta la etiqueta.
 
+> **Para profundizar.** La unión `A | B` y la suma con etiqueta responden a dos maneras de entender qué es un tipo. En los *sistemas de tipos basados en conjuntos* (set-theoretic types), un tipo es un conjunto de valores, y con los tipos se opera como con conjuntos: unión, intersección, complemento. La unión de un conjunto consigo mismo es el mismo conjunto, y por eso `int | int` es `int`. Así se comportan las uniones de Python y de TypeScript, y es el diseño del sistema de tipos que se está incorporando al lenguaje Elixir. En los *tipos algebraicos*, que son los del capítulo 3 y los de Lean, la suma $A + A$ tiene el doble de habitantes que $A$, porque cada uno lleva su etiqueta. Los dos diseños son útiles para programar. Solo el segundo corresponde a la disyunción.
+
 ### Falso y `absurd`
 
 El tipo vacío es `Never` en Python y `never` en TypeScript, y su regla, (Absurd), dice que de un valor de tipo vacío se obtiene uno de cualquier tipo. En TypeScript se escribe tal cual:
@@ -661,7 +663,7 @@ El cálculo lambda simplemente tipado es total, y ya tenemos la demostración: l
 
 > **Definición (Consistencia).** Una lógica es *consistente* (consistent) si $\bot$ no es demostrable en ella. Un sistema de tipos, leído como una lógica, es *consistente* si su tipo vacío no tiene habitantes: ningún programa cerrado que el verificador acepte tiene el tipo vacío.
 
-La sección 2.7 dio la definición para la deducción natural; esta la extiende a cualquier sistema de tipos con un tipo vacío. Donde hay regla ($\bot\text{E}$), ser inconsistente equivale a que *todo* tipo esté habitado, y entonces que un programa tenga un tipo no informa de nada.
+La sección 2.7 dio la definición para la deducción natural; esta la extiende a cualquier sistema de tipos con un tipo vacío. Donde hay regla ($\bot\text{E}$), ser inconsistente equivale a que *todo* tipo esté habitado, y entonces que un programa tenga un tipo no informa de nada. Es la piedra de toque de la sección 1.5, vista desde el otro lado: con un habitante del tipo vacío y la regla ($\bot\text{E}$) se escribe `impossible`, y con un `impossible` total se obtenía un habitante del tipo vacío (sección 1.4). Que $A \to B$ no tenga habitantes y que el sistema sea consistente son la misma condición.
 
 > **Proposición.** Un lenguaje total cuyo tipo vacío no tiene valores es consistente.
 

@@ -72,6 +72,8 @@ Vale la pena detenerse en tres filas.
 
 Las filas de $\land$ y $\to$ coinciden con las dos filas del diccionario provisional del capítulo 1 (par y función). No es casualidad, pero para poder afirmarlo necesitamos antes las definiciones.
 
+Fíjate además en el vocabulario de la tabla: «junto con», «la indicación de cuál», «un método que transforma». Son maneras de construir datos y programas a partir de otros más pequeños. Esa es la aplicación de esta lógica, y la razón de que ocupe un capítulo en un libro de programación: sus demostraciones son objetos que se componen y, como veremos, se ejecutan.
+
 ## 2.2 Reglas de inferencia, juicios y contextos
 
 ### Fórmulas

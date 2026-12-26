@@ -5,6 +5,7 @@
 Al terminar este capítulo sabrás:
 
 - escribir funciones recursivas sobre `Nat`, sobre listas y sobre árboles, con `match` o por ecuaciones, y explicar por qué Lean las acepta sin pedir nada;
+- decir qué es una parte de un valor, reconocer si una llamada recursiva es estructural y explicar qué la distingue de la recursión habitual con `n - 1`;
 - transformar una función recursiva en otra con acumulador, y decir qué se gana con la recursión de cola;
 - explicar qué se rompería si Lean aceptara una función que no termina o un análisis por casos incompleto, y relacionarlo con las pruebas de lo falso del capítulo 4;
 - indicar con `termination_by` la medida que decrece en una recursión que no es estructural, y leer el mensaje con el que Lean dice que no ha podido comprobarlo;
@@ -51,23 +52,29 @@ Lean sí lo comprueba. El capítulo 7 dijo, a propósito de `7 / 0`, que en Lean
 
 ### Recursión sobre `Nat`
 
-Una función es *recursiva* cuando su definición se usa a sí misma. El ejemplo de siempre es el factorial: $0! = 1$ y $(k+1)! = (k+1) \cdot k!$. En Lean:
+Una función es *recursiva* cuando su definición se usa a sí misma. El capítulo 8 enseñó una, `MyList.length`, y dijo qué forma tenía: una alternativa por constructor, y una llamada recursiva por cada aparición del tipo dentro de sí mismo. Esa receta es la idea de toda esta sección: **la forma de la función copia la forma del tipo**.
+
+Apliquémosla a `Nat`, que es un tipo inductivo con dos constructores (sección 8.5): `Nat.zero`, sin datos, y `Nat.succ`, que guarda otro natural. El ejemplo de siempre es el factorial: $0! = 1$ y $(k+1)! = (k+1) \cdot k!$.
 
 ```lean
 def factorial (n : Nat) : Nat :=
   match n with
-  | 0 => 1
-  | k + 1 => (k + 1) * factorial k
+  | .zero => 1
+  | .succ k => (k + 1) * factorial k
 
 #eval factorial 5     -- 120
 #eval factorial 25    -- 15511210043330985984000000
 ```
 
-Hay una novedad en la segunda alternativa: el patrón `k + 1`. En el capítulo 8 vimos que `Nat` es un tipo inductivo con dos constructores, `Nat.zero` y `Nat.succ`, y que un patrón es un constructor aplicado a patrones. Los dos patrones de `factorial` son eso mismo con otra escritura.
+Compárala con la función sobre listas:
 
-> **Nuevo concepto (Los patrones `0` y `k + 1`).** Sobre un `Nat`, el patrón `0` significa `Nat.zero` y el patrón `k + 1` significa `Nat.succ k`: coincide con cualquier natural que no sea el cero, y da el nombre `k` a su anterior. Entre los dos cubren todos los naturales.
+| | `MyList.length` | `factorial` |
+|---|---|---|
+| Constructor sin datos del mismo tipo | `.nil` | `.zero` |
+| Constructor que guarda un valor del mismo tipo | `.cons _ tail` | `.succ k` |
+| Llamada recursiva | sobre `tail` | sobre `k` |
 
-Si `n` vale 5, el patrón `k + 1` coincide con `k = 4`. No hay ninguna resta: 5 es `Nat.succ 4`, y el patrón se limita a desmontarlo. También se pueden escribir los patrones `.zero` y `.succ k`, con el mismo efecto; el libro usará la forma `0` y `k + 1`, que es la habitual.
+El patrón `.succ k` coincide con cualquier natural que no sea el cero, y da el nombre `k` a su anterior. Si `n` vale 5, coincide con `k = 4`. Es importante ver lo que *no* ocurre: no se ha hecho ninguna resta. El 5 es `Nat.succ 4`, y el patrón se limita a desmontarlo, igual que `.cons _ tail` saca la cola de una lista sin calcular nada.
 
 La evaluación de `factorial` sigue las reglas de siempre: sustituir un nombre por su definición, y un `match` sobre un valor construido, por la alternativa que coincide.
 
@@ -85,14 +92,69 @@ La evaluación de `factorial` sigue las reglas de siempre: sustituir un nombre p
 En la sección 7.2 quedó dicho que una definición solo puede usar nombres definidos antes. `factorial` usa `factorial`, que está a medio definir. Lean lo permite, pero no a cualquier precio: antes de aceptar una definición recursiva comprueba que su evaluación termina siempre. Con `factorial` lo comprueba así:
 
 - la función examina su argumento `n` con un `match`;
-- la única llamada recursiva está en la alternativa `k + 1`, y recibe `k`;
+- la única llamada recursiva está en la alternativa `.succ k`, y recibe `k`;
 - `k` es una *parte* de `n`: lo que queda al quitarle un constructor `Nat.succ`.
 
 Cada llamada recibe, pues, un valor con un constructor menos que la anterior. Y un valor de un tipo inductivo es finito: como vimos en la sección 8.5, se ha construido en un número finito de pasos a partir de un caso base. Quitando constructores de uno en uno se llega por fuerza al final.
 
-> **Definición (Recursión estructural).** Una función es *recursiva estructural* (structurally recursive) si cada llamada recursiva recibe, en el lugar de uno de sus argumentos (el mismo en todas las llamadas), una parte de ese argumento obtenida con un patrón. Lean acepta toda definición recursiva estructural sin pedir ninguna justificación.
+La palabra «parte» lleva todo el peso, así que conviene fijarla.
 
-La comprobación es puramente sintáctica. Lean no «entiende» qué calcula `factorial`, ni ejecuta nada: mira de dónde sale el argumento de cada llamada recursiva.
+> **Definición (Parte de un valor).** Las *partes* de un valor de un tipo inductivo son los valores de ese mismo tipo que guarda su constructor, y las partes de estos.
+
+| Valor | Sus partes | No son partes |
+|---|---|---|
+| `Nat.succ k` | `k`, y las partes de `k` | |
+| `MyList.cons head tail` | `tail`, y las partes de `tail` | `head`, que es un `Nat` |
+| `Tree.node left value right` | `left`, `right`, y las partes de ambos | `value`, que es un `Nat` |
+
+Una parte se obtiene con un patrón, que le quita al valor uno o varios constructores. No se obtiene calculando.
+
+> **Definición (Recursión estructural).** Una función es *recursiva estructural* (structurally recursive) si hay uno de sus argumentos, el mismo en todas las llamadas, tal que cada llamada recursiva recibe en su lugar una parte de él. Lean acepta toda definición recursiva estructural sin pedir ninguna justificación.
+
+Unos casos, para afinar el criterio. `f` es la función que se está definiendo:
+
+| Llamada recursiva | En la alternativa | ¿Estructural? |
+|---|---|---|
+| `factorial k` | `.succ k` | Sí: `k` es una parte de `Nat.succ k` |
+| `tail.length` | `.cons _ tail` | Sí: `tail` es una parte de la lista |
+| `f (n - 1)`, `f (n / 2)` | cualquiera | No: el argumento sale de una cuenta, no de un patrón |
+| `f (k + 2)` | `.succ k` | No: `k + 2` no es una parte de `Nat.succ k`; es mayor |
+
+La comprobación es puramente sintáctica. Lean no «entiende» qué calcula `factorial`, ni ejecuta nada: mira de dónde sale el argumento de cada llamada recursiva. Que una llamada no sea estructural no condena la función. Significa que su terminación necesita otro argumento, y de eso trata la sección 9.4.
+
+### La solución habitual, y lo que cambia
+
+En casi cualquier otro lenguaje el factorial se escribe con una comparación y una resta:
+
+```python
+def factorial(n: int) -> int:
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+```
+
+Se parece mucho a la versión de Lean, y la diferencia es fácil de pasar por alto. Aquí la llamada recursiva recibe `n - 1`, que es el resultado de una cuenta. Que ese resultado esté «más cerca del final», y que la cadena de restas pase alguna vez por el cero, son hechos de la aritmética que nadie ha comprobado. De hecho son falsos: `factorial(-1)` pasa por −2, −3, −4… y acaba en `RecursionError`. Es el defecto de `half` en la motivación, y mypy acepta la función por la misma razón.
+
+En la versión de Lean no hay nada que comprobar sobre la aritmética, porque no hay aritmética. `k` no se calcula a partir de `n`: estaba dentro de `n`, y el patrón lo saca. Es menor por construcción. Y el argumento problemático no existe: no hay ningún `Nat` que no sea ni `Nat.zero` ni el `Nat.succ` de otro. Un tipo inductivo y una función que copia su forma dan la terminación gratis; eso es lo que hace tan cómoda la recursión estructural, y es la razón de que Lean la busque antes que ninguna otra cosa.
+
+Lean admite también la versión con `n - 1`. Entonces la recursión deja de ser estructural y hay que justificar que `n - 1` es menor que `n`, cosa que a veces Lean hace solo y a veces no (sección 9.4).
+
+### La escritura habitual: `0` y `k + 1`
+
+Nadie escribe `.zero` y `.succ k`. Para los naturales Lean admite una escritura más cercana a las matemáticas, y es la que el libro usará desde aquí.
+
+> **Nuevo concepto (Los patrones `0` y `k + 1`).** Sobre un `Nat`, el patrón `0` significa `Nat.zero` y el patrón `k + 1` significa `Nat.succ k`: coincide con cualquier natural que no sea el cero, y da el nombre `k` a su anterior. Entre los dos cubren todos los naturales.
+
+```lean
+def factorial' (n : Nat) : Nat :=
+  match n with
+  | 0 => 1
+  | k + 1 => (k + 1) * factorial' k
+
+#eval factorial' 5    -- 120
+```
+
+`factorial'` es la misma función que `factorial`, con los mismos dos patrones escritos de otra manera. El `k + 1` de la izquierda de la flecha no es una suma que Lean tenga que deshacer: es el constructor `Nat.succ`, con otra ropa. Del mismo modo, `k + 2` es `Nat.succ (Nat.succ k)`, y así sucesivamente. Cuando un patrón con `+` te haga dudar, tradúcelo a constructores.
 
 ### Definiciones por ecuaciones
 
@@ -121,7 +183,18 @@ def power (base : Nat) : Nat → Nat
 #check (power)      -- power : Nat → Nat → Nat
 ```
 
-`power` tiene dos argumentos, y la recursión es estructural en el segundo. No hay que decir en cuál: Lean busca uno que sirva.
+Son cuatro líneas, y en ellas trabajan a la vez tres ideas que conviene separar:
+
+- **Currificación** (sección 7.3). El tipo es `Nat → Nat → Nat`: `power` recibe la base y devuelve una función, que es la que recibe el exponente. Las dos alternativas definen esa segunda función, `power base`.
+- **Patrones.** `0` y `n + 1` son los dos constructores de `Nat`, y examinan el exponente. La base no se examina: tiene nombre, y es la misma en las dos alternativas.
+- **Recursión estructural.** La llamada `power base n` recibe, en el lugar del exponente, la parte `n` de `n + 1`. La base viaja sin cambios. No hay que decir en qué argumento es estructural la recursión: Lean busca uno que sirva.
+
+```lean
+#check power 2         -- power 2 : Nat → Nat
+#eval (power 2) 10     -- 1024
+```
+
+`power 2` es una función completa, «dos elevado a», y aplicarla a `10` es el segundo paso de `power 2 10`.
 
 Un patrón puede quitar más de un constructor, y entonces la llamada recursiva puede recibir una parte de una parte. La sucesión de Fibonacci necesita los dos anteriores:
 
@@ -312,7 +385,7 @@ where
 #eval sumToAcc 100         -- 5050
 ```
 
-La función que hace el trabajo es la auxiliar `go`, definida con el `where` de la sección 7.4; aquí es recursiva, cosa que entonces no vimos. Su segundo argumento, `acc`, lleva la suma de lo ya recorrido. `sumToAcc` solo la pone en marcha con el acumulador a cero.
+La función que hace el trabajo es la auxiliar `go`, definida con el `where` de la sección 7.4; aquí es recursiva, cosa que entonces no vimos. Su segundo argumento, `acc`, lleva la suma de lo ya recorrido. `sumToAcc` solo la pone en marcha con el acumulador a cero. En `go` se juntan tres cosas ya vistas: una definición local, dos patrones separados por comas y la recursión estructural en el primer argumento. Lo único nuevo es el papel del segundo.
 
 ```text
   sumToAcc 3
@@ -345,6 +418,8 @@ y continúa con más de un millón de líneas `sumTo`, una por llamada pendiente
 Las dos versiones son recursivas estructurales, y Lean acepta las dos por la misma razón: `go` quita un constructor a su primer argumento en cada llamada. La recursión de cola no tiene que ver con que la función esté bien definida. Tiene que ver con lo que cuesta ejecutarla.
 
 > **Advertencia (totalidad no es rapidez, ni memoria).** Que Lean acepte una definición garantiza que su evaluación termina en un número finito de pasos. No dice cuántos, ni cuánta memoria necesitan. `sumTo 10000000` tiene un valor bien definido, aunque esa manera de calcularlo agote la pila. `fib 100` también, aunque con la definición de la sección 9.1 su cálculo no acabaría en toda una vida: cada llamada hace otras dos. El ejercicio 9.5 pide una versión con acumuladores que responde al instante.
+
+> **Advertencia (nadie vigila la posición de cola).** Que una función sea recursiva de cola no figura en su tipo, y Lean no lo comprueba: en la versión 4.36.0 no hay ninguna anotación para exigirlo. Un cambio pequeño la pierde sin que nada avise. Si en la segunda alternativa de `go` se escribe `(k + 1) + go k acc`, la función sigue pasando el verificador y sigue dando `5050` para `100`, pero con diez millones agota la pila igual que `sumTo`. Algunos lenguajes permiten marcar una función para que el compilador la rechace si deja de ser recursiva de cola, como hace Scala con `@tailrec`. En Lean la defensa es otra: probar con una entrada grande las funciones que deban aguantarla, o escribir el recorrido con la notación `for` del capítulo 12, que suma esos diez millones de números sin gastar pila.
 
 El acumulador cambia a veces el coste de forma más drástica. Invertir una lista con la receta de la sección anterior obliga a añadir la cabeza al final de la cola invertida, y `append` recorre entera su primera lista cada vez:
 
@@ -1027,9 +1102,10 @@ def chain : Nat → Tree
 
 ## Resumen
 
-- Sobre `Nat`, el patrón `0` es `Nat.zero` y el patrón `k + 1` es `Nat.succ k`. Una definición por ecuaciones (`def f : Nat → Nat` seguida de alternativas) abrevia un `match` sobre los argumentos.
-- Una función es recursiva estructural si cada llamada recursiva recibe una parte de su argumento, obtenida con un patrón. Lean la acepta sin más, porque los valores de un tipo inductivo son finitos. La receta: una alternativa por constructor, una llamada por cada dato del mismo tipo.
-- Con un acumulador, la cuenta se hace antes de la llamada recursiva y esta queda en posición de cola. Una función recursiva de cola no gasta pila; es el bucle de Lean.
+- Una función recursiva sobre un tipo inductivo copia la forma del tipo: una alternativa por constructor, y una llamada recursiva por cada dato del mismo tipo que el constructor guarda.
+- Sobre `Nat`, el patrón `0` es `Nat.zero` y el patrón `k + 1` es `Nat.succ k`: desmonta el número, no resta. Una definición por ecuaciones (`def f : Nat → Nat` seguida de alternativas) abrevia un `match` sobre los argumentos.
+- Las partes de un valor son los valores del mismo tipo que guarda su constructor, y las partes de estos. Una función es recursiva estructural si cada llamada recursiva recibe una parte de uno de sus argumentos, siempre el mismo. Lean la acepta sin más, porque los valores de un tipo inductivo son finitos. En la recursión habitual, con `n - 1`, el argumento sale de una cuenta, y que sea menor hay que justificarlo aparte.
+- Con un acumulador, la cuenta se hace antes de la llamada recursiva y esta queda en posición de cola. Una función recursiva de cola no gasta pila; es el bucle de Lean. Lean no comprueba que una función lo sea, ni permite exigirlo.
 - Toda función aceptada con `def` es total: termina, cubre todos los casos y entrega un valor de su tipo. Si Lean aceptara una función que no termina o un `match` incompleto, el tipo vacío tendría habitantes y todo tipo los tendría: es la inconsistencia de Python y TypeScript que mostró el capítulo 4.
 - `7 / 0` es `0` porque la división es una función total de tipo `Nat → Nat → Nat` y algún valor tiene que dar.
 - Si la recursión no es estructural, hace falta una medida: un natural que decrece en cada llamada. `termination_by` la indica, y Lean tiene que demostrar que decrece, usando las condiciones de los `if` que rodean la llamada. A veces no lo consigue aunque sea cierto (`gcdMod`); el remedio, `decreasing_by`, llega en el capítulo 21.
@@ -1038,12 +1114,12 @@ def chain : Nat → Tree
 
 ## Conceptos introducidos
 
-- Función recursiva; patrones `0` y `k + 1` sobre `Nat` (sección 9.1)
-- Recursión estructural (structural recursion); por qué termina (sección 9.1)
+- Función recursiva; la forma de la función copia la forma del tipo; patrones `.zero` y `.succ k`, y su escritura habitual `0` y `k + 1` (sección 9.1)
+- Parte de un valor; recursión estructural (structural recursion); por qué termina; contraste con la recursión sobre `n - 1` (sección 9.1)
 - Definición por ecuaciones; parámetros antes de los dos puntos y patrones después; patrones como `n + 2` (sección 9.1)
 - Recursión mutua, `mutual … end`, solo presentada (sección 9.1)
 - Recursión sobre `MyList` y `Tree`: `length`, `sum`, `append`, `size`, `toList`, `insert`; árbol binario de búsqueda (sección 9.2)
-- Acumulador (accumulator); recursión de cola (tail recursion); función auxiliar recursiva con `where` (sección 9.2)
+- Acumulador (accumulator); recursión de cola (tail recursion); función auxiliar recursiva con `where`; Lean no comprueba la posición de cola (sección 9.2)
 - Totalidad en Lean: terminación, exhaustividad, ausencia de excepciones; qué se rompería sin ellas (sección 9.3)
 - Por qué `n / 0` es `0` (sección 9.3)
 - `=` en la condición de un `if`, en versión mínima (sección 9.4)

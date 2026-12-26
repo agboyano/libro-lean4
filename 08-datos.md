@@ -76,7 +76,7 @@ deriving Repr
 
 La orden `structure` declara un tipo nuevo, `Point`. Tras `where` va la lista de sus *campos* (fields), uno por línea, con su tipo. (Este `where` no tiene relación con el de las definiciones locales de la sección 7.4; es la misma palabra en otro papel.) La última línea, `deriving Repr`, pide a Lean que genere el código necesario para mostrar en pantalla valores de este tipo. La añadiremos a todos los tipos del capítulo, y la sección 8.6 explica qué hace.
 
-Para construir un valor se da un valor a cada campo, entre llaves:
+Para construir un valor se da un valor a cada campo, entre llaves. Las llaves son una notación: debajo hay una función corriente que fabrica el punto, y la veremos dentro de dos apartados.
 
 ```lean
 def origin : Point := { x := 0.0, y := 0.0 }
@@ -207,7 +207,7 @@ def diagonal : Segment := { source := origin, target := corner }
 -- { source := { x := 0.000000, y := 0.000000 }, target := { x := 0.000000, y := 4.000000 } }
 ```
 
-Las proyecciones se encadenan, y `with` admite una ruta como `target.x` para cambiar un campo de un campo.
+Las proyecciones se encadenan, y `with` admite una ruta como `target.x` para cambiar un campo de un campo. En `Segment.length` hay dos cosas distintas con el mismo punto: `s.source` y `s.target` son proyecciones, y `.distance` es una llamada con la notación de punto de la sección 7.1. La expresión entera es `Point.distance s.source s.target`.
 
 ### Dos estructuras iguales son dos tipos distintos
 
@@ -326,7 +326,7 @@ def heading : Direction := .south
 #eval heading    -- Direction.south
 ```
 
-Un nombre que empieza por un punto, como `.south`, se completa con el tipo que Lean espera en ese lugar. La anotación dice que `heading` es un `Direction`, de modo que `.south` es `Direction.south`. Como con `⟨…⟩`, hace falta que el contexto determine el tipo.
+Un nombre que empieza por un punto, como `.south`, se completa con el tipo que Lean espera en ese lugar. La anotación dice que `heading` es un `Direction`, de modo que `.south` es `Direction.south`. Como con `⟨…⟩`, hace falta que el contexto determine el tipo. Ese contexto no es siempre una anotación: también sirven el tipo del parámetro al que se pasa el valor y el tipo de resultado de la definición en la que aparece, y más adelante veremos otros.
 
 ### Usar una enumeración: `match`
 
@@ -344,7 +344,7 @@ def Direction.turnRight (d : Direction) : Direction :=
 #eval heading.turnRight.turnRight    -- Direction.north
 ```
 
-`match d with` examina el valor `d`. Debajo hay una *alternativa* por línea: una barra, un *patrón* (pattern), la flecha `=>` y una expresión. Lean compara `d` con los patrones, de arriba abajo, y el valor del `match` es el de la expresión que acompaña al primero que coincide. Esto es la *coincidencia de patrones* (pattern matching). Aquí cada patrón es un constructor, y `.north` vale por `Direction.north` porque Lean sabe que `d` es un `Direction`.
+`match d with` examina el valor `d`. Debajo hay una *alternativa* por línea: una barra, un *patrón* (pattern), la flecha `=>` y una expresión. Lean compara `d` con los patrones, de arriba abajo, y el valor del `match` es el de la expresión que acompaña al primero que coincide. Esto es la *coincidencia de patrones* (pattern matching). Aquí cada patrón es un constructor, y `.north` vale por `Direction.north` porque Lean sabe que `d` es un `Direction`. A la derecha de la flecha, `.east` vale por `Direction.east` por otro motivo: el tipo de resultado declarado es `Direction`. La primera alternativa, escrita entera, sería `| Direction.north => Direction.east`.
 
 `match` es una expresión, como el `if`: tiene un tipo y un valor, y todas las alternativas deben dar un resultado del mismo tipo. El resultado no tiene por qué ser del tipo que se examina:
 
@@ -658,7 +658,7 @@ will match one of the preceding alternatives
 
 La segunda alternativa es *redundante*: el comodín de la primera ya coincide con todo, y nunca se llegaría a ella.
 
-> **Advertencia (un constructor sin punto es una variable).** Un patrón que es un nombre suelto coincide con cualquier valor y le da ese nombre: se comporta como el comodín. Si olvidas el punto delante de un constructor, eso es lo que escribes:
+> **Advertencia (un constructor sin punto puede ser una variable).** Un patrón que es un nombre suelto, si ese nombre no es el de un constructor que esté al alcance en ese punto (como lo están `true` y `false`), coincide con cualquier valor y le da ese nombre: se comporta como el comodín. Si olvidas el punto delante de un constructor, eso es lo que sueles escribir:
 >
 > ```lean
 > def pointsNorth (d : Direction) : Bool :=
@@ -716,17 +716,17 @@ Aquí el comodín es obligatorio. `Nat` tiene infinitos valores, y ninguna lista
 
 ### Patrones dentro de patrones
 
-Un patrón es un constructor aplicado a patrones. Hasta ahora los patrones de dentro eran variables o comodines, pero pueden ser cualquier patrón. Como una estructura tiene un constructor, también se puede examinar con `match`, y el constructor anónimo `⟨…⟩` sirve de patrón:
+Un patrón es un constructor aplicado a patrones. Hasta ahora los patrones de dentro eran variables o comodines, pero pueden ser cualquier patrón. Como una estructura tiene un constructor, también se puede examinar con `match`:
 
 ```lean
 def Segment.horizontalSpan (s : Segment) : Float :=
   match s with
-  | ⟨⟨x1, _⟩, ⟨x2, _⟩⟩ => if x1 < x2 then x2 - x1 else x1 - x2
+  | Segment.mk (Point.mk x1 _) (Point.mk x2 _) => if x1 < x2 then x2 - x1 else x1 - x2
 
 #eval diagonal.horizontalSpan    -- 3.000000
 ```
 
-El patrón dice: un segmento hecho de dos puntos, cada uno hecho de dos números, de los que interesan el primero de cada uno. Hay una sola alternativa y el `match` es exhaustivo, porque `Segment` y `Point` tienen un único constructor. El mismo resultado se obtiene con proyecciones, `s.source.x` y `s.target.x`. Con las estructuras suele ser cuestión de gusto. Con los tipos suma, los patrones anidados ahorran escribir un `match` dentro de otro, como verás en el ejercicio 8.6.
+El patrón dice: un segmento hecho de dos puntos, cada uno hecho de dos números, de los que interesan el primero de cada uno. Como cada uno de los dos tipos tiene un solo constructor, el constructor anónimo `⟨…⟩` sirve también de patrón, y el mismo se abrevia `⟨⟨x1, _⟩, ⟨x2, _⟩⟩`. Hay una sola alternativa y el `match` es exhaustivo, porque `Segment` y `Point` tienen un único constructor. El mismo resultado se obtiene con proyecciones, `s.source.x` y `s.target.x`. Con las estructuras suele ser cuestión de gusto. Con los tipos suma, los patrones anidados ahorran escribir un `match` dentro de otro, como verás en el ejercicio 8.6.
 
 > **Nuevo concepto (Patrón).** Un *patrón* describe la forma de un valor. Puede ser: una variable, que coincide con todo y le da nombre; el comodín `_`, que coincide con todo sin dar nombre; un literal; o un constructor aplicado a tantos patrones como argumentos tenga. Las variables de un patrón son nombres nuevos, visibles solo en su alternativa.
 

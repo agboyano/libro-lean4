@@ -1,5 +1,7 @@
 # Capítulo 14. La Parte I, en Lean: conectivas y términos de prueba
 
+> **Dónde estamos.** Empieza la Parte III, *Lean como lógica* (capítulos 14 a 18). Del mapa de la [introducción](00-introduccion.md), es la segunda condición: tipos que hablan de valores. Los enunciados pasan a ser tipos de Lean, primero los de la lógica proposicional de la Parte I y después los que llevan «para todo», «existe» e igualdad, que Python y TypeScript no podían ni escribir. Las demostraciones se escriben todavía como programas corrientes, término a término. Al terminarla sabrás enunciar una propiedad de un programa y entender qué es una prueba suya.
+
 ## Objetivos de aprendizaje
 
 Al terminar este capítulo sabrás:

@@ -1,5 +1,7 @@
 # Capítulo 6. Instalación y entorno
 
+> **Dónde estamos.** Empieza la Parte II, *Lean como lenguaje de programación* (capítulos 6 a 13). Del mapa de la [introducción](00-introduccion.md), se ocupa de la primera condición: un lenguaje total. Verás cómo consigue Lean que toda función cubra todos los casos (capítulo 8), termine (capítulo 9) y declare en su tipo los fallos y los efectos (capítulos 10 y 12). No se demuestra nada todavía, pero cada construcción llega con su lectura lógica. Al terminarla sabrás escribir programas completos en Lean.
+
 ## Objetivos de aprendizaje
 
 Al terminar este capítulo sabrás:

@@ -38,3 +38,22 @@ function pairWith<A, B, C>(f: (a: A) => B, g: (a: A) => C): (a: A) => [B, C] {
 function nTimes<A>(n: number, f: (a: A) => A, a: A): A {
   throw new Error("por hacer");
 }
+
+// --- Ejercicio 1.9 ---
+
+// La «implementación» tramposa de la sección 1.5. No la cambies.
+function impossibleThrow<A, B>(a: A): B {
+  throw new Error("no sé fabricar un B");
+}
+
+function pairFromNothing<A, B>(a: A): [A, B] {
+  throw new Error("por hacer");
+}
+
+function conclusionForFree<A, B>(f: (a: A) => B): B {
+  throw new Error("por hacer");
+}
+
+function fromNever(x: never): string {
+  throw new Error("por hacer");
+}

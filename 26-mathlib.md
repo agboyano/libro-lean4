@@ -1,5 +1,7 @@
 # Capítulo 26. Mathlib
 
+> **Dónde estamos.** Empieza la Parte VII, *Hacia la práctica* (capítulos 26 y 27). El mapa de la [introducción](00-introduccion.md) está completo: sabes qué garantiza Lean y por qué. Lo que queda es dejar de construirlo todo a mano. El capítulo 26 presenta Mathlib, la biblioteca donde las matemáticas ya están hechas, y el 27 orienta sobre cómo seguir según lo que quieras hacer.
+
 ## Objetivos de aprendizaje
 
 Al terminar este capítulo sabrás:

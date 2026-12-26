@@ -73,3 +73,21 @@ function successor(k: number): number {
 console.log(nTimes(0, successor, 0)); // 0
 console.log(nTimes(3, successor, 0)); // 3
 console.log(nTimes(7, successor, 0)); // 7
+
+// --- Ejercicio 1.9 ---
+
+function impossibleThrow<A, B>(a: A): B {
+  throw new Error("no sé fabricar un B");
+}
+
+function pairFromNothing<A, B>(a: A): [A, B] {
+  return [a, impossibleThrow(a)];
+}
+
+function conclusionForFree<A, B>(f: (a: A) => B): B {
+  return impossibleThrow(f);
+}
+
+function fromNever(x: never): string {
+  return x;
+}

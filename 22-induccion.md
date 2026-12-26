@@ -1,5 +1,7 @@
 # Capítulo 22. Inducción como recursión dependiente
 
+> **Dónde estamos.** Empieza la Parte V, *Inducción* (capítulos 22 y 23). Es la herramienta que faltaba para demostrar algo sobre infinitos valores a la vez: todos los naturales, todas las listas, todas las ejecuciones de un programa. No es una idea nueva: la inducción es la recursión estructural del capítulo 9, con un tipo que depende del valor. Al terminarla sabrás demostrar propiedades de funciones recursivas y definir relaciones mediante reglas, como las de la Parte I.
+
 ## Objetivos de aprendizaje
 
 Al terminar este capítulo sabrás:

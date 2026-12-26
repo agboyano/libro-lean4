@@ -127,7 +127,7 @@ def compose {α β γ : Type} (f : α → β) (g : β → γ) : α → γ :=
 -- @compose : {α β γ : Type} → (α → β) → (β → γ) → α → γ
 ```
 
-En `twice (· ++ "!") "hola"`, Lean deduce que `α` es `String`. En la llamada a `compose` deduce tres tipos: `α` es `String`, `β` es `Nat` y `γ` es `Nat`.
+En `twice (· ++ "!") "hola"`, Lean deduce que `α` es `String`. En la llamada a `compose` deduce tres tipos: `α` es `String`, `β` es `Nat` y `γ` es `Nat`. Esa llamada junta además dos cosas de la sección 7.3. `compose` tiene dos parámetros y devuelve una función, y en `compose String.length (· * 2) "hola"` esa función se aplica enseguida a `"hola"`: es `(compose String.length (· * 2)) "hola"`.
 
 > **Advertencia (una variable de tipo sin declarar).** Si en la cabecera de una definición usas un nombre de tipo que no existe, Lean 4.36.0 no protesta: lo toma por una variable de tipo y la añade él mismo como argumento implícito. Así, `def typo (n : Nta) : Nta := n` se acepta, y es una función genérica sobre un tipo cualquiera llamado `Nta`; el error por haber escrito mal `Nat` aparecerá más tarde y en otro sitio. Este libro declara siempre las variables de tipo, y te recomendamos lo mismo.
 
@@ -356,7 +356,15 @@ def readings : MyList (Option Nat) := .cons none (.cons (some 21) .nil)
 
 ### `Prod`: pares
 
-Para devolver dos resultados hace falta un par. El tipo de los pares es `Prod α β`, que se escribe casi siempre `α × β`, con el símbolo `×` (`\times`):
+Para devolver dos resultados hace falta un par. El tipo de los pares es `Prod α β`, y no hay nada nuevo en él. Es una estructura con dos parámetros de tipo y dos campos:
+
+```lean
+structure Prod (α β : Type) where
+  fst : α
+  snd : β
+```
+
+Con lo que sabes del capítulo 8, un par sería `Prod.mk 3 "tres"`, de tipo `Prod Nat String`, y sus componentes se leerían con `.fst` y `.snd`. Casi nunca se escribe así, porque cada pieza tiene su abreviatura. `α × β`, con el símbolo `×` (`\times`), es `Prod α β`. `(a, b)` es `Prod.mk a b`, o `⟨a, b⟩`. Y `.1` y `.2` son los campos `.fst` y `.snd`:
 
 ```lean
 def divMod (n d : Nat) : Nat × Nat := (n / d, n % d)
@@ -367,15 +375,7 @@ def divMod (n d : Nat) : Nat × Nat := (n / d, n % d)
 #check (3, "tres")       -- (3, "tres") : Nat × String
 ```
 
-Un par se construye con paréntesis y una coma, y sus componentes se leen con `.1` y `.2`. No hay nada nuevo debajo. `Prod` es una estructura con dos parámetros de tipo y dos campos:
-
-```lean
-structure Prod (α β : Type) where
-  fst : α
-  snd : β
-```
-
-Así que `(3, "tres")` es otra manera de escribir `Prod.mk 3 "tres"` o `⟨3, "tres"⟩`, y `.1` y `.2` son los campos `.fst` y `.snd`. La estructura `NatAndString` de la sección 8.7 era el caso particular `Nat × String`, con otros nombres.
+La estructura `NatAndString` de la sección 8.7 era el caso particular `Nat × String`, con otros nombres.
 
 Un par se puede desmontar con un patrón, en un `match` o directamente en un `let`:
 
@@ -444,7 +444,7 @@ def words : List String := ["sol", "luna", "mar"]
 -- [(1, "uno"), (2, "dos")] : List (Nat × String)
 ```
 
-`::` asocia a la derecha: `1 :: 2 :: []` es `1 :: (2 :: [])`. `[2, 3, 5, 7]` es otra manera de escribir `2 :: 3 :: 5 :: 7 :: []`, o sea, para cuatro `cons` y un `nil`. La lista es una lista enlazada inmutable, como `MyList`: añadir un elemento por delante es inmediato y no modifica la lista original; llegar al elemento *n*-ésimo cuesta *n* pasos.
+`::` asocia a la derecha: `1 :: 2 :: []` es `1 :: (2 :: [])`. `[2, 3, 5, 7]` es otra manera de escribir `2 :: 3 :: 5 :: 7 :: []`, o sea, cuatro `cons` y un `nil`. En cuanto a la precedencia, `::` liga más débil que la aplicación y que `*`, pero más fuerte que `+`: `x + 1 :: xs` se lee `x + (1 :: xs)`, que es un error. Ante la duda, pon paréntesis: `(x + 1) :: xs`. La lista es una lista enlazada inmutable, como `MyList`: añadir un elemento por delante es inmediato y no modifica la lista original; llegar al elemento *n*-ésimo cuesta *n* pasos.
 
 Las tres notaciones sirven también como patrones:
 
@@ -487,7 +487,7 @@ Casi todo lo que escribimos a mano para `MyList` en el capítulo 9 está ya hech
 
 El operador `++`, que conocías para las cadenas, concatena listas. `List.zip` empareja los elementos de dos listas hasta que se acaba la más corta. `List.range n` es la lista de los naturales menores que `n`. Y `l[i]?` es el elemento que ocupa la posición `i`, contando desde cero, envuelto en un `Option` porque la posición puede no existir.
 
-Las que reciben la lista como primer argumento se llaman con la notación de punto, porque sus nombres completos empiezan por `List.`: `primes.length` es `List.length primes`. Son funciones genéricas con el tipo de los elementos como argumento implícito:
+Las que reciben la lista como primer argumento se llaman con la notación de punto, porque sus nombres completos empiezan por `List.`: `primes.length` es `List.length primes`. La regla de la sección 7.1 necesita aquí una precisión: lo que va delante del punto ocupa el primer argumento explícito *cuyo tipo es `List`*, que no siempre es el primero de todos. Por eso `primes.map f`, que verás enseguida, es `List.map f primes`, y por eso funcionaba `(safeDiv 7 2).map (· + 1)` con `Option.map`. Son funciones genéricas con el tipo de los elementos como argumento implícito:
 
 ```lean
 #check @List.length     -- @List.length : {α : Type u_1} → List α → Nat
@@ -507,7 +507,7 @@ Estas dos funciones hacen con una `List` lo que las dos últimas de la motivaci�
 ```lean
 def doubleAll : List Nat → List Nat
   | [] => []
-  | x :: xs => 2 * x :: doubleAll xs
+  | x :: xs => (2 * x) :: doubleAll xs
 
 def lengths : List String → List Nat
   | [] => []
@@ -591,7 +591,7 @@ def foldList {α β : Type} (f : β → α → β) (init : β) : List α → β
 #eval foldList (· * ·) 1 primes    -- 210
 ```
 
-`foldList` lleva un acumulador de tipo `β`, que empieza valiendo `init`. Por cada elemento `x`, de izquierda a derecha, lo sustituye por `f acumulador x`. Al acabarse la lista, el acumulador es el resultado.
+`foldList` lleva un acumulador, que empieza valiendo `init`. Hay una tercera novedad, además de los dos argumentos: el acumulador tiene su propia variable de tipo, `β`, porque no tiene por qué ser del tipo de los elementos. Por eso `f` es asimétrica: recibe el acumulador y un elemento, y devuelve el acumulador nuevo. Por cada elemento `x`, de izquierda a derecha, lo sustituye por `f acumulador x`. Al acabarse la lista, el acumulador es el resultado.
 
 ```text
   foldList (· + ·) 0 [2, 3, 5]
@@ -631,7 +631,7 @@ Existe también `List.foldr`, que pliega desde la derecha. Con una operación qu
 Las tres funciones se combinan. La suma de los cuadrados de los impares menores que 10:
 
 ```lean
-#eval ((List.range 10).filter (· % 2 == 1)).map (· ^ 2) |>.foldl (· + ·) 0    -- 165
+#eval (((List.range 10).filter (· % 2 == 1)).map (· ^ 2)).foldl (· + ·) 0    -- 165
 
 #eval List.range 10
   |>.filter (· % 2 == 1)

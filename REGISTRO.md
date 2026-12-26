@@ -14,6 +14,8 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 
 | Concepto | Cap./sección | Definición en una línea | Estado |
 |---|---|---|---|
+| las tres condiciones (mapa del libro) | Introducción | Lenguaje total, tipos que hablan de valores, verificador fiable; solo como orientación: nada de la introducción puede darse por sabido en los capítulos | escrito |
+| tipos dependientes; núcleo (kernel) (solo nombrados) | Introducción | Tipos que mencionan valores; programa pequeño que comprueba términos. Vista previa de `nth`, `Vec.zip` e `insertionSort_correct`, sin explicar | escrito |
 | habitante; tipo habitado (inhabited type) | 1.2 | Valor de un tipo; tipo con al menos un valor | escrito |
 | tipo vacío (empty type), `Never`/`never` | 1.2 | Tipo sin habitantes; sirve para anotar funciones que no devuelven | escrito |
 | función genérica; parámetro o variable de tipo | 1.1 | Función cuya firma menciona tipos que elige quien la llama; `def f[A, B]`, `function f<A, B>` | escrito |
@@ -26,8 +28,12 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 | `swap`, `first`, `identity`, `compose` | 1.1, 1.3 | Conmutatividad de ∧, proyección, $A \to A$, transitividad de → | escrito |
 | `pick_left`/`pick_right`; `zero_times`, `once`, `twice` | 1.4 | Firmas con varios e infinitos habitantes | escrito |
 | falacia de la conversa, `converse` | 1.4 | $(A \to B) \to (B \to A)$: firma sin habitantes | escrito |
+| `impossible`, firma $A \to B$ | motivación, 1.4 | La firma más sencilla sin habitantes; mypy rechaza la firma, tsc el cuerpo | escrito |
+| argumento del tipo vacío | 1.4 | Elegir los parámetros de tipo (habitado/vacío según la fila que hace falso el enunciado) para que la implementación entregase un habitante de un tipo vacío | escrito |
+| genérico / total / paramétrico; parametricidad | 1.4 | Solo «Para profundizar»: la totalidad da que la firma está habitada; la parametricidad, cómo se comporta. `pick_by_type`; C++ en prosa | escrito |
 | firma habitada ⇒ tautología | 1.4 | Enunciada sin demostración, para pares y funciones y sin trampas; el recíproco es falso (anunciado) | escrito |
 | trampas: `raise`/`throw`, recursión sin fin | 1.5 | Permiten «implementar» cualquier firma; `cast` y `as any` solo en el ejercicio 1.7 | escrito |
+| $A \to B$ como piedra de toque | 1.5 | Si `impossible` se puede escribir, toda firma está habitada (`impossibleThrow`, `converseFromImpossible`); equivale a la consistencia (4.6) | escrito |
 | pacto de no hacer trampas | 1.5 | Convenio de la Parte I: sin excepciones, sin no terminación, sin vías de escape | escrito |
 | lenguaje total (informal) | 1.5 | Toda función termina y devuelve resultado en todos los casos; definición precisa pendiente (4.7) | escrito |
 | modus ponens como `apply` (solo ejercicio) | Ej. 1.4 | Aparece en un ejercicio; no puede darse por sabido | escrito |
@@ -98,6 +104,7 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 | diccionario de nociones cap. 2 ↔ cap. 3 | 4.3 | hipótesis/variable, descarga/ligadura, introducción/construcción, eliminación/uso, sustitución, rodeo/redex, normalización/normalización fuerte, consistencia/$\mathbf{0}$ vacío, propiedad de la disyunción/suma que decide | escrito |
 | `modus_ponens`, `swap`, `curry`, `uncurry`, `compose`, `trivial` en Python y TypeScript | 4.4 | Transcripción de los términos de prueba; varios parámetros se leen como hipótesis sucesivas; `Callable[[tuple[A, B]], C]` frente a `Callable[[A, B], C]`. En TypeScript, camelCase (`modusPonens`) | escrito |
 | unión discriminada; `Either` (alias en Python con `type`); por qué `A \| B` no es ∨ | 4.5 | Suma con etiqueta (`Left`/`Right`, campo `tag`). La unión sin etiqueta pierde el lado si los tipos coinciden y no admite análisis por casos genérico (`or_swap_untagged` es la identidad) | escrito |
+| sistemas de tipos basados en conjuntos frente a tipos algebraicos (solo «Para profundizar») | 4.5 | Unión de conjuntos (`int \| int` es `int`; Python, TypeScript, Elixir) frente a suma con etiqueta ($A + A$ duplica); solo la segunda es la disyunción | escrito |
 | `absurd` en Python y TypeScript; `assert_never`; `Never`/`never` como subtipo de todo | 4.5 | TS: `absurd<A>(x: never): A { return x; }`. Python: `def absurd(x: Never) -> Never: assert_never(x)`, porque mypy rechaza `-> A` (`[type-var]`); una función `-> Never` no admite `return` | escrito |
 | exhaustividad del análisis por casos | 4.5 | Rama final `case _: assert_never(s)` / `default: return absurd(s)`: el verificador comprueba que no queda ningún caso | escrito |
 | `Not[A]`/`Not<A>`; `or_swap`, `contrapositive`, `disjunctive_syllogism` | 4.5 | ¬A como función al tipo vacío; `contrapositive` es `compose` con el vacío; silogismo disyuntivo como ejemplo completo (derivación, término, código) | escrito |
@@ -111,6 +118,7 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 | tercero excluido, analizado; alias `ExcludedMiddle`; oráculo | 5.1 | Un `excluded_middle` genérico y total daría la misma etiqueta para toda `A` (argumento informal de uniformidad); leído como programa sería un oráculo que decide cualquier pregunta (problema de la parada) | escrito |
 | lógica clásica; regla (TE); clásicamente / intuicionistamente demostrable | 5.1 | Las once reglas más $\Gamma \vdash A \lor \lnot A$ sin premisas. Completitud (enunciada): clásicamente demostrable = tautología | escrito |
 | lógica intuicionista / constructiva; demostración constructiva | 5.2 | Disyunción intuicionista («sé cuál») frente a clásica («no fallan las dos»). Constructiva: sin tercero excluido ni equivalentes; entrega el lado del «o» y el testigo del «existe». No demostrable ≠ refutable | escrito |
+| una prueba constructiva es un algoritmo (intuición) | 5.2 | «Para toda lista existe una ordenada con los mismos elementos»: su prueba constructiva es un algoritmo de ordenación con certificado; las reglas se componen como funciones. Anuncio de 24.6 | escrito |
 | proposición decidible (informal) | 5.2 | Hay un programa total que determina cuál se cumple, la proposición o su negación, y da la prueba. `em_int`, `em_never`, `decide_even` como ilustración. `Decidable` solo nombrado (cap. 21) | escrito |
 | $A \to \lnot\lnot A$, $\lnot\lnot\lnot A \to \lnot A$ en código | 5.3 | `double_negation_intro` (con `def` interior), `triple_negation` = `contrapositive(double_negation_intro, ·)`. $\lnot\lnot A$ se lee «$A$ no se puede refutar» | escrito |
 | eliminación de la doble negación; reducción al absurdo | 5.3, 5.4 | $\lnot\lnot A \to A$; intento fallido `double_negation_elim` (5.3); no derivable (corolario de 5.4). Sí vale delante de una negación y para proposiciones decidibles | escrito |
@@ -120,6 +128,7 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 | continuación; operador de control; call/cc (informal) | 5.5 | Tipo de call/cc = ley de Peirce. `call_cc` simulado con excepciones y `with_excluded_middle` son **ilustración**. Griffin (1990), enunciado: control ↔ lógica clásica; se pierde la propiedad de la disyunción, no la consistencia | escrito |
 | postura de Lean ante lo clásico (prosa); axioma (mínimo) | 5.6 | Núcleo constructivo; tercero excluido como teorema que depende de axiomas (`Classical.em`, solo nombrado); en `Prop`, sin contenido computacional; definiciones no computables; decidir (`Decidable`) ≠ saber. Desarrollo en el cap. 25 | escrito |
 | nota histórica (II) y lecturas | 5.7 | Brouwer 1908, Heyting 1930, Kolmogórov 1925/1932, Glivenko 1929, Gödel–Gentzen 1933, Gentzen 1935, Church 1940, Prawitz 1965, Griffin 1990, Martin-Löf, Coquand–Huet. Wadler (CACM 2015); Sørensen y Urzyczyn (Elsevier 2006) | escrito |
+| mapa de las lógicas (tabla 2×2) | 5.7 | Qué se puede enunciar (solo proposiciones / también ∀ y ∃ sobre valores) frente a qué cuenta como demostración (intuicionista / clásica); dónde están Python/TS, el cálculo lambda y Lean | escrito |
 
 ## Parte II
 
@@ -144,6 +153,7 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 | orden (command); expresión, valor | 7.1 | Un archivo es una lista de órdenes (`def`, `#eval`…); dentro de ellas todo son expresiones, con tipo y valor. No hay sentencias ni `return` | escrito |
 | aplicación por yuxtaposición; precedencia | 7.1 | `f x y`, sin paréntesis ni comas; liga más fuerte que cualquier operador; `f(x)` pegado no es una llamada | escrito |
 | notación de punto `e.f` | 7.1, 7.8 | Si `e : T`, `e.f` es `T.f e`; `(5).succ`; funciona con funciones propias `def T.f` | escrito |
+| notación de punto, precisión | 10.3 | Lo que va delante del punto ocupa el primer argumento explícito cuyo tipo es `T`, no necesariamente el primero: `primes.map f` es `List.map f primes` | escrito |
 | `def`, `:=`, anotación de tipo `:` | 7.2 | `def nombre (parámetros) : tipo := expresión`; sin reasignación ni redefinición; solo usa nombres anteriores | escrito |
 | inferencia de tipos | 7.2 | Lean deduce el tipo del resultado; el libro anota siempre parámetros y resultado en el nivel superior | escrito |
 | `#print` | 7.2 | Muestra la definición de un nombre (salida de varias líneas, en comentarios bajo la orden) | escrito |
@@ -158,6 +168,7 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 | `if … then … else` | 7.4 | Condicional como expresión; `else` obligatorio; ramas del mismo tipo; `else if` | escrito |
 | `==`, `!=`, `<`, `>`, `<=`, `>=`, `≤`, `≥` | 7.4 | Comparaciones; `==` da `Bool`, `<` da `Prop`. `=` y `≠` no se han presentado | escrito |
 | decidibilidad (mínimo); `Prop` (anticipo) | 7.4 | `n < m` es una proposición (`Prop`: «tipo de los enunciados»), no un `Bool`; Lean debe tener un procedimiento que la decida para ramificar; remite al 21. `Prop` sigue sin explicarse de verdad (14.1) | escrito |
+| un `Bool` como condición de `if` | 7.4 | Donde se espera una proposición, un booleano `b` se lee como «`b` vale `true`», siempre decidible (una frase; el mecanismo, en 21.3) | escrito |
 | `\|>`, `<\|`, `∘`, `(· + 1)` | 7.5 | `x \|> f` y `f <\| x` son `f x`; composición (`\circ`); `·` (`\.`) abrevia `fun x => …` | escrito |
 | función pura, inmutabilidad | 7.6 | El resultado depende solo de los argumentos, sin efectos; en Lean todas lo son; los efectos irán en el tipo (`IO`, cap. 12) | escrito |
 | razonamiento ecuacional | 7.6 | Sustituir un nombre por su definición y una expresión por su valor, en cualquier orden; descripción del lenguaje, no teorema | escrito |
@@ -191,12 +202,14 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 | tipo sin constructores; `nomatch` | 8.7 | `inductive Impossible where`; `nomatch i` es el `match` sin alternativas (ex falso). `Empty` y `False` no se han presentado | escrito |
 | lectura lógica de los datos (intuición) | 8.7 | Estructura ↔ ∧, tipo suma ↔ ∨, `match` ↔ razonamiento por casos, `Unit` ↔ ⊤, tipo sin constructores ↔ ⊥; `structure` es un `inductive` de un constructor. Marcada como intuición hasta el 14 | escrito |
 | `Shape`, `Point`, `Figure` (ejemplo del capítulo) | 8.1–8.4 | Figuras geométricas: `Shape.circle`/`rectangle`/`triangle` con `Float`; `Shape.area`, `Shape.name`, `Shape.scale` | escrito |
-| función recursiva; patrones `0` y `k + 1` sobre `Nat` | 9.1 | `k + 1` es `Nat.succ k`; también `.zero`/`.succ k` y `n + 2`. Evaluación paso a paso por razonamiento ecuacional | escrito |
-| recursión estructural | 9.1 | Cada llamada recursiva recibe una parte del argumento obtenida con un patrón; Lean la acepta sin justificación (comprobación sintáctica; los valores inductivos son finitos) | escrito |
+| función recursiva; patrones `.zero`/`.succ k` y su escritura `0` y `k + 1` | 9.1 | Primero con constructores (`factorial`), después con la escritura habitual (`factorial'`); `k + 1` es `Nat.succ k` y no una resta; `n + 2`. Evaluación paso a paso por razonamiento ecuacional | escrito |
+| parte de un valor | 9.1 | Valores del mismo tipo que guarda el constructor, y sus partes; se obtienen con un patrón, no calculando | escrito |
+| recursión estructural | 9.1 | Cada llamada recursiva recibe una parte de uno de los argumentos (el mismo en todas); Lean la acepta sin justificación (comprobación sintáctica; los valores inductivos son finitos). Contraste con `factorial(n - 1)` de Python | escrito |
 | definición por ecuaciones | 9.1 | `def f : Nat → Nat` seguido de alternativas `\| pat => …`, sin `:=` ni `match`; parámetros con nombre antes de `:`; varios patrones separados por comas | escrito |
 | recursión mutua, `mutual … end` (solo presentada) | 9.1 | `isEven`/`isOdd`; no se usa después | escrito |
 | recursión sobre `MyList` y `Tree`; árbol binario de búsqueda | 9.2 | `MyList.length`/`sum`/`append`/`reverse`/`toTree`/`sort`, `Tree.size`/`toList`/`insert`; receta: una alternativa por constructor, una llamada por dato recursivo | escrito |
 | acumulador; recursión de cola; `where` con auxiliar recursiva `go` | 9.2 | La llamada recursiva es el resultado, sin operación pendiente; no gasta pila (es el bucle de Lean). Python y Node no optimizan la llamada de cola (`RecursionError`, `RangeError`) | escrito |
+| Lean no comprueba la posición de cola | 9.2 | Advertencia: no hay anotación para exigirla en v4.36.0; un cambio pequeño la pierde sin aviso (comparación con `@tailrec` de Scala) | escrito |
 | totalidad en Lean | 9.3 | Toda función aceptada con `def` es total: terminación comprobada, `match` exhaustivo, sin excepciones ni nulos. Sin ello `Impossible` tendría habitantes (`loop`, `anything`, `fromCoin` rechazadas); es la inconsistencia de 4.6. Totalidad no es garantía de coste | escrito |
 | por qué `n / 0 = 0` | 9.3 | `/` es total de tipo `Nat → Nat → Nat`; se elige un valor para el caso sin sentido (`n % 0 = n`); los teoremas llevarán la hipótesis | escrito |
 | `=` en una condición (mínimo) | 9.4 | `if n = 0 then …`: proposición decidible, como `n < m`. Solo en condiciones; la igualdad se explica en el 18. Con `==` Lean no consigue probar la terminación | escrito |
@@ -216,6 +229,7 @@ Programación imperativa y orientada a objetos; Python y TypeScript a nivel de u
 | `Prod`, `α × β`, `(a, b)`, `.1`/`.2`, `.fst`/`.snd` | 10.2 | Par; estructura con dos parámetros (`Prod.mk`, `⟨a, b⟩`); patrón `(a, b)` en `match` y en `let`; las ternas son pares anidados a la derecha. `NatAndString` era `Nat × String` | escrito |
 | `Sum`, `α ⊕ β`, `.inl`, `.inr` | 10.2 | Suma con etiqueta (`\oplus`); `NatOrString` era `Nat ⊕ String`; es el `Either` de la Parte I | escrito |
 | `List`, `[]`, `::`, `[a, b, c]`, `++` | 10.3 | Lista enlazada inmutable de la biblioteca; las tres notaciones valen como patrones; `::` asocia a la derecha | escrito |
+| precedencia de `::` | 10.3 | Más débil que la aplicación y que `*`, más fuerte que `+`: `x + 1 :: xs` es un error; ante la duda, paréntesis | escrito |
 | funciones de `List` usadas | 10.3 | `List.length`, `List.reverse`, `List.head?`, `List.getLast?`, `List.take`, `List.drop`, `List.isEmpty`, `List.contains`, `List.zip`, `List.range`, `List.replicate`, `l[i]?`; después `List.toArray`, `List.mergeSort` | escrito |
 | función de orden superior; predicado (booleano) | 10.4 | Función que recibe o devuelve funciones; «predicado» = función `α → Bool` (el predicado `α → Prop` es del 16) | escrito |
 | `List.map`, `List.filter`, `List.foldl`, `List.foldr`; `List.all`, `List.any`, `List.find?`; `\|>.` | 10.4 | Transformar, seleccionar, plegar con acumulador (`foldl` = bucle = `go` de 9.2); `e \|>.f x` es `(e).f x`. Versiones propias `mapList`, `filterList`, `foldList` | escrito |

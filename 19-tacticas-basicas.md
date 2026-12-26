@@ -1,5 +1,7 @@
 # Capítulo 19. Del término a la táctica
 
+> **Dónde estamos.** Empieza la Parte IV, *Tácticas* (capítulos 19 a 21). No añade nada a la lógica: las tres condiciones del mapa de la [introducción](00-introduccion.md) ya están cubiertas. Añade comodidad. Una táctica es un programa que escribe por ti el término de prueba, y el kernel comprueba ese término como cualquier otro. Al terminarla sabrás demostrar paso a paso, reescribir con igualdades y dejar a la automatización lo rutinario, sabiendo qué término hay debajo.
+
 ## Objetivos de aprendizaje
 
 Al terminar este capítulo sabrás:

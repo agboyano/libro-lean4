@@ -101,6 +101,18 @@ def twice[A](f: Callable[[A], A], a: A) -> A:
     return f(f(a))
 
 
+# Ningún habitante: A -> B.
+#
+# ERROR ESPERADO (mypy 2.3.1), en la firma:
+#   error: A function returning TypeVar should receive at least one argument
+#          containing the same TypeVar  [type-var]
+# AVISO (pyright):
+#   warning: TypeVar "B" appears only once in generic function signature
+#
+# def impossible[A, B](a: A) -> B:
+#     return a
+
+
 # Ningún habitante: (A -> B) -> (B -> A).
 #
 # ERROR ESPERADO (mypy 2.3.1), primer intento:
@@ -121,6 +133,18 @@ def twice[A](f: Callable[[A], A], a: A) -> A:
 #         return f(b)
 #
 #     return g
+
+
+# El argumento del tipo vacío, con A = Never y B = None.
+def to_none(x: Never) -> None:
+    return None
+
+
+# Para profundizar: una función genérica que no es paramétrica.
+def pick_by_type[A](x: A, y: A) -> A:
+    if isinstance(x, int):
+        return x
+    return y
 
 
 # --- 1.5 Primera señal de alarma ---

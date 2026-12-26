@@ -22,6 +22,23 @@ except RecursionError as error:
     print(f"RecursionError: {error}")
     # RecursionError: maximum recursion depth exceeded
 
+# --- 9.1 La solución habitual del factorial ---
+
+
+def factorial(n: int) -> int:
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+
+
+print(factorial(5))  # 120
+
+try:
+    factorial(-1)
+except RecursionError as error:
+    print(f"RecursionError: {error}")
+    # RecursionError: maximum recursion depth exceeded
+
 # --- 9.2 Tres maneras de sumar ---
 
 print(sys.getrecursionlimit())  # 1000

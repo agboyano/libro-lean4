@@ -29,6 +29,8 @@ Archivo de trabajo; no forma parte del libro. Lo sigue quien escriba cada capít
 - Ningún nombre de biblioteca sin comprobar con `#check`. Ningún mensaje de error ni salida de `#eval`/`#check` que no venga de una ejecución real.
 - No digas que una prueba es constructiva sin mirar `#print axioms`.
 
+- (desde el 26-12-2026; ver PLAN.md, sección 7) R1: el mapa antes que el terreno, cada Parte empieza con «Dónde estamos». R2: la forma explícita antes que su abreviatura. R3: si un ejemplo junta varios conceptos nuevos o recientes, el texto los nombra uno a uno.
+
 ## Verificación (obligatoria, con ejecución real)
 
 ```bash

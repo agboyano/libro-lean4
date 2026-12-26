@@ -12,7 +12,7 @@ Vienen del encargo y no se reabren en cada capítulo.
 |---|---|
 | F1 | Todo el código Lean compila con Lean 4 **v4.36.0** (`leanprover/lean4:v4.36.0`). Mathlib, tag `v4.36.0`, solo en la Parte VII. |
 | F2 | Partes I–VI: solo el núcleo (lo que trae la toolchain). Ni Mathlib ni Batteries. |
-| F3 | Parte I sin código Lean (solo Python, TypeScript y reglas formales). Única excepción: caja «Vista previa» con `swap` al final del capítulo 4. |
+| F3 | Parte I sin código Lean (solo Python, TypeScript y reglas formales). Única excepción: caja «Vista previa» con `swap` al final del capítulo 4. La introducción, que queda fuera de la Parte I, muestra tres fragmentos de Lean copiados de los capítulos 16, 21 y 24, sin explicarlos. |
 | F4 | ∀ y ∃ en la tabla del capítulo 4: ejemplo informal en notación matemática y una frase que explica por qué no hay código. Desarrollo real en los capítulos 16 y 17. |
 | F5 | Partes II y III sin tácticas. Recursión estructural o `termination_by` sin `decreasing_by`; arrays con `a[i]?`, `a[i]!` o iteración; pruebas como términos. |
 | F6 | `Decidable` en dos tiempos: nota de dos líneas en el primer `if n < m` (capítulo 7); tratamiento completo en el capítulo 21; contraste con la lógica clásica en el 25. |
@@ -47,6 +47,10 @@ Otros hilos: el **evaluador de expresiones** (se construye en el 13, se le da se
 
 A quién va dirigido y qué se asume; cómo leer el libro (en orden, tecleando); versión fijada y por qué importa; convenciones tipográficas y significado de cada caja; cómo están organizados el código y las soluciones.
 
+### Introducción — `00-introduccion.md`
+
+Añadida el 26-12-2026 tras la lectura de un revisor externo (sección 7). Sin numerar y sin ejercicios. Tres deseos que Python y TypeScript no cumplen (índice en rango, longitudes iguales, ordenación que ordena); las tres condiciones que organizan el libro (lenguaje total, tipos que hablan de valores, verificador fiable) y qué Parte se ocupa de cada una; los tres deseos en Lean como vista previa; para qué sirve; por qué Lean. Código en `codigo/intro.py` e `intro.ts`. El primer capítulo de cada Parte (1, 6, 14, 19, 22, 24, 26) empieza con una caja «Dónde estamos» que remite a este mapa.
+
 ### Parte I — Programas que son pruebas
 
 #### Capítulo 1 — Tipos habitados: la pregunta de Curry-Howard — `01-tipos-habitados.md`
@@ -56,8 +60,8 @@ Arranca con dos preguntas de programador: ¿qué significa que un tipo esté hab
 1. Una firma que solo admite una implementación
 2. Tipos habitados y tipos vacíos (`Never`, `never`)
 3. Genéricos en Python (PEP 695) y TypeScript; lectura de una firma como enunciado
-4. Tres firmas: una con un habitante, una con varios, una con ninguno
-5. Primera señal de alarma: `raise`, bucles infinitos y `Any`
+4. Tres firmas: una con un habitante, una con varios, una con ninguno ($A \to B$, `impossible`, y la conversa); el argumento del tipo vacío; «Para profundizar»: genérico, total, paramétrico
+5. Primera señal de alarma: `raise`, bucles infinitos y `Any`; $A \to B$ como piedra de toque (si `impossible` se puede escribir, toda firma está habitada)
 6. Qué viene: mapa de la Parte I; nota histórica breve (Curry, Howard, BHK, Gentzen, Church)
 
 #### Capítulo 2 — Lógica proposicional como reglas: deducción natural — `02-deduccion-natural.md`
@@ -479,5 +483,52 @@ Confirmadas por el autor del encargo; ya no están abiertas.
 
 | Hallazgo | Consecuencia |
 |---|---|
-| `mypy --strict` rechaza toda firma cuyo tipo de retorno sea una variable de tipo que no aparece en los argumentos (`[type-var]`); pyright da un aviso. Afecta a `def impossible[A, B](a: A) -> B` y a `def absurd[A](x: Never) -> A`. | Capítulo 1: el ejemplo de tipo sin habitante es `converse` ($(A \to B) \to (B \to A)$), que sí supera la heurística. Capítulo 4: `absurd` en Python debe escribirse de otro modo (candidato: `def absurd(x: Never) -> Never`, que sirve como cualquier `A` porque `Never` es subtipo de todo); se decide compilando. |
+| `mypy --strict` rechaza toda firma cuyo tipo de retorno sea una variable de tipo que no aparece en los argumentos (`[type-var]`); pyright da un aviso. Afecta a `def impossible[A, B](a: A) -> B` y a `def absurd[A](x: Never) -> A`. | Capítulo 1: `impossible` se escribe solo en TypeScript, y el rechazo de mypy se cuenta en el texto (desde el 26-12-2026; antes el ejemplo era solo `converse`, $(A \to B) \to (B \to A)$, que sí supera la heurística y sigue como segundo ejemplo). Capítulo 4: `absurd` en Python debe escribirse de otro modo (candidato: `def absurd(x: Never) -> Never`, que sirve como cualquier `A` porque `Never` es subtipo de todo); se decide compilando. |
 | Con `mypy --strict`, devolver un valor `Any` desde una función genérica da `[no-any-return]`. | La «prueba falsa» con `Any` del capítulo 4 debe pasar por `cast` o por otra vía que se compruebe. |
+
+## 7. Lectura externa de la Parte I y de los capítulos 7–9 (26-12-2026)
+
+Un revisor que programa en C++ y en lenguajes funcionales leyó la Parte I y los capítulos 7 a 9. Sus notas no se conservan aparte: esta sección recoge lo que decían, qué se hizo con cada una y qué queda sin usar. El criterio del autor para los cambios: riguroso pero pedagógico; el lector construye una visión desde arriba, con conceptos generales claros.
+
+### 7.1 Reglas de exposición
+
+Valen para todo el libro desde esta fecha, y están también en `revision/PROCEDIMIENTO.md`.
+
+| Id | Regla | Dónde se aplicó primero |
+|---|---|---|
+| R1 | El mapa antes que el terreno: las tres condiciones de 4.7 se adelantan a la introducción y se retoman al abrir cada Parte («Dónde estamos») | `00-introduccion.md`; capítulos 1, 6, 14, 19, 22, 24, 26; tabla de las lógicas en 5.7 |
+| R2 | El concepto antes que el azúcar sintáctico: primero la forma explícita, después la abreviatura | 9.1: `factorial` con `.zero`/`.succ k` antes que con `0`/`k + 1` |
+| R3 | Un ejemplo que junta varios conceptos los nombra, en una lista corta | 9.1 (`power`), 9.2 (`go` de `sumToAcc`) |
+
+### 7.2 Observaciones del revisor y qué se hizo
+
+| Observación | Qué se hizo |
+|---|---|
+| El principio es muy teórico, «parece un libro universitario matemático». Falta una sección inicial: «nos gustaría poder hacer esto, y esto, y esto; no podemos», con intentos en Python y TypeScript | `00-introduccion.md`: los tres deseos, con salida real de los verificadores |
+| Decir al principio que tiene utilidad práctica, más allá de las matemáticas: núcleos de sistemas operativos, criptografía, uso por modelos de lenguaje | Introducción, «Para qué sirve» |
+| Nombrar a los parientes (Idris, Coq) y por qué Lean; algo sobre el autor y los logros | Introducción, «Por qué Lean» |
+| $A \to B$ aparece casi como una nota «y es la clave»; puede ser el hilo del capítulo 1 | Capítulo 1: `impossible` en la motivación, en 1.4 y en 1.5; ejercicio 1.9; frase de vuelta en 4.6 |
+| Genérico y paramétrico no son lo mismo; las plantillas de C++ son genéricas y no paramétricas | 1.4, «Para profundizar» (genérico, total, paramétrico), con tabla y un ejemplo en Python; C++ solo en prosa; el nombre «parametricidad», en 5.1 |
+| La lógica intuicionista tiene como aplicación la computación: «construir algoritmos de demostración con piezas componibles». Conviene un ejemplo | 2.1 (una frase) y 5.2 (la prueba constructiva de «toda lista tiene una ordenada» es un algoritmo de ordenación) |
+| «La diferencia entre lógica proposicional y de primer orden con la intuicionista es la clave» (línea ambigua) | Leída como dos ejes: qué se puede enunciar y qué cuenta como demostración. Tabla 2×2 en 5.7 |
+| A quien le interese la diferencia entre suma con etiqueta y unión le interesarán los sistemas de tipos basados en conjuntos (Elixir) | 4.5, «Para profundizar» |
+| Muy importantes: la definición de proposición decidible (5.2) y la intuición «no hay que elegir bando» (5.6) | Sin cambio en su sitio; la segunda se cita además en la introducción |
+| `1 / 0 = 0` y `7 - 9 = 0`: «un clásico, peligroso» | 7.7: cómo se convive con ello (`Int`, `Option`, la prueba de que el divisor no es cero) y dónde está el riesgo |
+| El capítulo 9 «empieza muy duro y ni se nota». El patrón `k + 1` tiene «mucha magia»: destacarlo comparándolo con la solución habitual | 9.1 reordenada; contraste con `factorial(n - 1)` en Python |
+| La definición de recursión estructural «es vital, pero no está bien explicada»; ayudaría el ejemplo con tipos inductivos además de con `k + 1`. «El azúcar sintáctico es muy bueno una vez entiendes el concepto; antes, solo dificulta» | 9.1: definición de «parte de un valor», definición nueva y tabla de casos; de aquí sale R2 |
+| «`power` recibe dos parámetros»: no exactamente, por la currificación; el ejemplo mezcla recursión estructural, currificación y patrones inductivos | 9.1: desglose en tres puntos y `#check power 2`; de aquí sale R3. En 7.3 se declara que «función de dos argumentos» es una manera de hablar |
+| La recursión de cola no es explícita ni se puede exigir; un cambio pequeño la quita sin aviso | 9.2: advertencia. Comprobado en v4.36.0: no hay ninguna anotación para exigirla |
+
+Con R2 y R3 se repasaron además los capítulos 7, 8 y 10 (26-12-2026). Lo corregido: un `Bool` como condición de `if` y la precedencia de `|>` (7); el patrón anidado con `Segment.mk (Point.mk …)` antes que con `⟨…⟩` y la advertencia sobre constructores sin punto (8); `Prod` declarado antes que sus abreviaturas, la precisión de la notación de punto (`primes.map f` es `List.map f primes`) y la precedencia de `::` (10). Los capítulos 11 en adelante no se han repasado con estas reglas.
+
+### 7.3 Observaciones que no cambian el texto
+
+El revisor las anotó como opinión sobre el lenguaje, no sobre el libro: la currificación cuesta buenos mensajes de error; la notación de punto y las tuberías le gustan («aunque no componen»); los literales polimórficos no siempre convienen (compárese con OCaml); la inferencia de tipos no es completa; `Float` es IEEE 754, bueno para el rendimiento y peligroso; el tipo de la función va mezclado con los parámetros, y Lean tiene otra forma de escribirlo (ya se enseña en 9.1); la sintaxis le parece muy clara para esto. Una frase sobre cómo construye Rust los tipos «específicos» quedó cortada en la nota.
+
+### 7.4 Pendiente y material sin usar
+
+- **12.7, «Para profundizar», opcional y sin escribir.** El revisor: la mónada `IO`, como en Haskell, se llama función pura «pero no lo parece», y los lenguajes funcionales recientes exploran otros diseños de efectos. Cabría un párrafo que los nombre.
+- **`impossible` en C++, con código.** El libro lo cuenta en prosa. La versión con código: una plantilla `template <class A, class B> B impossible(A a)` que, con `if constexpr`, devuelve `a` si `A` es convertible a `B`, `B{}` si `B` se puede construir por omisión, y lanza una excepción en otro caso. Enseña las tres maneras de habitar la firma: no volver (`throw`, `std::abort`), mirar los tipos (`if constexpr`, especializaciones, `std::is_…`) y forzar la memoria (`reinterpret_cast`, `std::bit_cast`). Los `concepts` de C++20 limitan con qué tipos se usa una plantilla, pero no le impiden mirarlos. No se incluye porque el libro no usa C++ (regla F3).
+- **Tabla de parametricidad por lenguaje**, tampoco incluida: Haskell, casi del todo (`seq` es una excepción menor); Scala y Java, en parte (`isInstanceOf`/`instanceof` y las conversiones forzadas la rompen); C++, no.
+- **La parametricidad no es necesaria para la consistencia.** Un sistema puede analizar por casos un universo de códigos de tipos y seguir siendo consistente; `impossible` sigue sin poder escribirse porque tendría que valer también para el tipo vacío. El capítulo 1 usa ese argumento, pero no menciona los universos de códigos.
+- **Longitud.** Tras estos cambios, los capítulos 7 (8.759 palabras sin código) y 9 (9.301) superan las 8.000 del encargo; 2, 4 y 5 ya las superaban.

@@ -1,5 +1,7 @@
 # Capítulo 1. Tipos habitados: la pregunta de Curry-Howard
 
+> **Dónde estamos.** Empieza la Parte I, *Programas que son pruebas* (capítulos 1 a 5). Del mapa de la [introducción](00-introduccion.md), aquí se explica la idea de fondo, que un tipo puede leerse como un enunciado y un programa como su demostración, y se ve por qué Python y TypeScript incumplen las tres condiciones. No hay Lean todavía. Al terminarla sabrás qué es exactamente una demostración, qué es un programa «sin trampas» y por qué son la misma cosa.
+
 ## Objetivos de aprendizaje
 
 Al terminar este capítulo sabrás:
@@ -8,6 +10,7 @@ Al terminar este capítulo sabrás:
 - escribir funciones genéricas en Python (sintaxis de la versión 3.12) y en TypeScript, y comprobarlas con mypy, pyright y tsc;
 - leer la firma de una función genérica como un enunciado de lógica proposicional, y su implementación como un argumento a favor de ese enunciado;
 - distinguir, entre varias firmas, las que tienen un habitante, las que tienen muchos y las que no tienen ninguno, y relacionarlo con las tablas de verdad;
+- mostrar que una firma no tiene implementación con el argumento del tipo vacío, y explicar por qué $A \to B$ es la firma que un lenguaje no debe dejar implementar;
 - señalar al menos dos maneras en que Python y TypeScript permiten «implementar» una firma que no debería tener implementación.
 
 ## Prerrequisitos
@@ -43,7 +46,11 @@ Los corchetes `[A, B]` que siguen al nombre declaran dos *parámetros de tipo*: 
 
 No puedes devolver `("hola", 42)`, porque `A` y `B` podrían no ser `str` e `int`. No puedes fabricar un valor de tipo `B` de la nada, porque no sabes qué tipo es `B`: ni cuáles son sus valores, ni qué operaciones admite. El único valor de tipo `B` que tienes a mano es la segunda componente de `p`, y el único de tipo `A` es la primera. Para devolver un par `(B, A)` solo queda una opción: poner la segunda delante y la primera detrás.
 
-Al hacer la función más general, el tipo ha pasado de no decir casi nada a determinar la implementación. Y eso plantea dos preguntas que van a ocuparnos durante toda la Parte I:
+Al hacer la función más general, el tipo ha pasado de no decir casi nada a determinar la implementación.
+
+Lleva ahora la generalidad al extremo. Te piden una función con la firma `def impossible[A, B](a: A) -> B`: recibe un valor de un tipo cualquiera `A` y devuelve un valor de otro tipo cualquiera `B`. Intenta escribir el cuerpo. Tienes un `a`, que es un `A`, y te piden un `B`. Devolver `a` no sirve, porque `B` puede ser otro tipo. Devolver `0` o `"hola"` tampoco, porque `B` puede no ser ni `int` ni `str`. No hay nada que devolver.
+
+Las dos firmas son igual de generales y corren suertes opuestas: `swap` admite una sola implementación, e `impossible`, ninguna. Esta segunda firma, $A \to B$, va a acompañarnos todo el capítulo, porque la manera en que un lenguaje la trata dice si sus tipos sirven para algo más que para programar. De momento plantea, con `swap`, dos preguntas que van a ocuparnos durante toda la Parte I:
 
 1. Hay tipos para los que existe una implementación y tipos para los que no. ¿Qué distingue a unos de otros?
 2. Cuando una función genérica como `swap` pasa el verificador de tipos, ¿qué hemos establecido exactamente, aparte de que «los tipos cuadran»?
@@ -405,7 +412,34 @@ Se puede aplicar `f` ninguna vez, una, dos, tres… Cada número de veces da una
 
 ### Ningún habitante
 
-Ahora una firma de aspecto inocente:
+Vuelve a la firma de la motivación, la más sencilla de las que no se pueden implementar:
+
+$$A \to B$$
+
+«Si $A$, entonces $B$», para dos proposiciones cualesquiera: de cualquier cosa se seguiría cualquier otra. No es una tautología: cuando $A$ es verdadera y $B$ es falsa, $A \to B$ es falsa.
+
+En TypeScript, el único cuerpo que a uno se le ocurre es devolver lo recibido, y es incorrecto:
+
+```typescript
+function impossible<A, B>(a: A): B {
+  return a;
+}
+```
+
+```text
+error TS2322: Type 'A' is not assignable to type 'B'.
+  'B' could be instantiated with an arbitrary type which could be unrelated to 'A'.
+```
+
+En Python no se llega ni a eso. mypy rechaza *la firma* `def impossible[A, B](a: A) -> B`, antes de mirar el cuerpo: «`A function returning TypeVar should receive at least one argument containing the same TypeVar`». Sospecha de toda función que promete devolver un tipo del que no ha recibido nada. pyright avisa, sin llegar a dar error, de algo parecido: «`TypeVar "B" appears only once in generic function signature`» (y lo mismo para `A`): una variable de tipo que aparece una sola vez no relaciona nada con nada.
+
+La intuición dice que no hay de dónde sacar un `B`: no nos dan ninguno, y de `B` no sabemos nada. Pero una intuición no es un argumento, y aquí hay uno que no deja escapatoria. Una función genérica es una sola definición que vale para *todas* las elecciones de `A` y de `B` (sección 1.2). Elijamos la peor: para `B`, el tipo vacío `never`; para `A`, un tipo habitado, como `null`. Si `impossible` existiera y devolviera un resultado para cualquier argumento, la llamada `impossible<null, never>(null)`, en la que los ángulos fijan a mano los dos parámetros de tipo, devolvería un valor de tipo `never`. No hay ninguno. Luego `impossible` no existe.
+
+Fíjate en qué tipos hemos elegido: uno habitado para $A$ y uno vacío para $B$. Es la fila de la tabla de verdad que hacía falso el enunciado, $A$ verdadera y $B$ falsa, leída con tipos.
+
+> **Nuevo concepto (El argumento del tipo vacío).** Para mostrar que una firma genérica no tiene ninguna implementación que devuelva siempre un resultado, basta encontrar una elección de sus parámetros de tipo con la que esa implementación entregaría un habitante de un tipo vacío. La fila de la tabla de verdad que hace falso el enunciado dice qué elegir: un tipo habitado para cada letra verdadera y un tipo vacío para cada letra falsa.
+
+Probémoslo con una firma de aspecto más inocente:
 
 $$(A \to B) \to (B \to A)$$
 
@@ -466,25 +500,52 @@ error TS2322: Type 'B' is not assignable to type 'A'.
 error TS2345: Argument of type 'B' is not assignable to parameter of type 'A'.
 ```
 
-No es falta de ingenio. Para devolver un `A` hay que tener un `A`, y aquí no hay de dónde sacarlo: no nos dan ninguno, no sabemos fabricarlo porque `A` es un tipo desconocido, y la única herramienta disponible, `f`, consume valores de `A` en lugar de producirlos. Esta firma no tiene ninguna implementación como las que hemos escrito hasta ahora: funciones que, para cualquier argumento, devuelven un resultado.
+No es falta de ingenio. Para devolver un `A` hay que tener un `A`, y aquí no hay de dónde sacarlo: no nos dan ninguno, y la única herramienta disponible, `f`, consume valores de `A` en lugar de producirlos.
 
-> **Advertencia (un ejemplo más simple que mypy no deja escribir).** El tipo sin habitantes más sencillo sería $A \to B$: «dado un `A` cualquiera, devuelve un `B` cualquiera». Si lo intentas en Python con `def impossible[A, B](a: A) -> B`, mypy rechaza *la firma*, antes de mirar el cuerpo: «`A function returning TypeVar should receive at least one argument containing the same TypeVar`». Y pyright avisa, sin llegar a dar error, de otra cosa: «`TypeVar "B" appears only once in generic function signature`» (y lo mismo para `A`): una variable de tipo que aparece una sola vez no relaciona nada con nada. La regla de mypy, que sospecha de una función que promete devolver un tipo del que no ha recibido nada, es una versión tosca del razonamiento que acabamos de hacer. `tsc` no tiene ninguna de las dos: acepta la firma y rechaza cualquier cuerpo honrado.
+El argumento del tipo vacío lo confirma. La fila que hacía falso el enunciado tiene $A$ falsa y $B$ verdadera, así que elegimos `A = Never` y `B = None`. Para esos tipos sí hay una función de `A` en `B`, y no hace ninguna trampa:
+
+```python
+def to_none(x: Never) -> None:
+    return None
+```
+
+`to_none` devuelve `None` para cualquier argumento que reciba. No recibirá ninguno, porque no hay valores de tipo `Never`, pero eso no le quita honradez. Si `converse` existiera, `converse(to_none)` sería una función de `None` en `Never`, y `converse(to_none)(None)`, un valor de tipo `Never`. Tampoco esta firma tiene ninguna implementación como las que hemos escrito hasta ahora: funciones que, para cualquier argumento, devuelven un resultado.
 
 ### Qué distingue a unas firmas de otras
 
-Tenemos, pues, firmas habitadas que resultan ser tautologías ($A \land B \to B \land A$, la transitividad) y una firma sin habitantes que no lo es (la conversa). La relación es general en un sentido, y conviene enunciarla con cuidado.
+Tenemos, pues, firmas habitadas que resultan ser tautologías ($A \land B \to B \land A$, la transitividad) y dos firmas sin habitantes que no lo son ($A \to B$ y la conversa). La relación es general en un sentido, y conviene enunciarla con cuidado.
 
 > **Proposición (enunciada sin demostración).** Tomemos una firma genérica construida solo con parámetros de tipo, pares y funciones. Si existe una función que la implementa y que, para cualquier argumento, termina y devuelve un resultado, sin usar ninguna de las vías de escape de las que hablaremos en la sección 1.5 (y cuya lista completa tendrá que esperar al capítulo 4), entonces el enunciado correspondiente es una tautología.
 
-De momento es una afirmación que te pido que aceptes; se podrá enunciar con precisión y justificar, para un lenguaje sin esas vías de escape, en el [capítulo 4](04-la-correspondencia.md). Pero ya da un método útil: **si el enunciado no es una tautología, no pierdas el tiempo buscando la implementación**. Basta con encontrar una fila de la tabla de verdad que lo haga falso.
+De momento es una afirmación que te pido que aceptes; el [capítulo 4](04-la-correspondencia.md) la enuncia con precisión y la demuestra, para un lenguaje sin esas vías de escape. Pero los dos ejemplos anteriores enseñan por qué cabe esperarla. Si el enunciado no es una tautología, alguna fila de su tabla de verdad lo hace falso, y esa fila dice con qué tipos una implementación honrada tendría que entregar un habitante de un tipo que no tiene ninguno. De ahí sale un método útil: **si el enunciado no es una tautología, no pierdas el tiempo buscando la implementación**. Basta con encontrar la fila que lo hace falso.
 
 ¿Y al revés? ¿Toda tautología tiene un programa que la habita? Sería lo natural, y la respuesta es que no. Hay tautologías perfectamente respetables, con su tabla de verdad llena de «verdadero», para las que no existe ningún programa de este tipo. La más famosa es «$A$ o no $A$». Para verlo necesitamos filas del diccionario que aún no tenemos (la disyunción y la negación), así que queda pendiente para el [capítulo 5](05-intuicionista-y-clasica.md). Lo adelanto aquí porque es la primera pista de algo importante: la lógica que hablan los programas no es exactamente la de las tablas de verdad. Es una lógica algo más exigente, en la que afirmar algo obliga a aportar la evidencia.
 
-> **Para profundizar.** Decíamos que `swap` solo admite una implementación. El argumento que dimos («no sé nada de `A` ni de `B`, luego solo puedo recolocar lo que me dan») es informal, y además depende de las mismas condiciones que la proposición anterior, y de una más: que la función trate los valores de tipo `A` como cajas cerradas. Python y TypeScript no lo garantizan, porque permiten preguntar a cualquier valor por su tipo o compararlo con otro. Su versión rigurosa se llama *parametricidad* (parametricity) y queda fuera de este libro. No la necesitaremos: a partir de aquí nos importará si un tipo tiene habitantes, no cuántos.
+> **Para profundizar (genérico, total, paramétrico).** En este capítulo se cruzan tres propiedades que conviene no confundir.
+>
+> - *Genérico*: el código se escribe una vez y sirve para muchos tipos.
+> - *Total*: la función termina y devuelve un resultado para cualquier argumento. La sección 1.5 vuelve sobre la palabra.
+> - *Paramétrico*: el código no puede averiguar qué tipos le han tocado, y por eso se comporta igual con todos. La propiedad se llama *parametricidad* (parametricity).
+>
+> | Propiedad de una función genérica | Qué permite concluir de su firma |
+> |---|---|
+> | Es total, y el verificador ha comprobado su cuerpo una sola vez, para unos `A` y `B` desconocidos | Que la firma está habitada: el enunciado tiene una demostración |
+> | Además es paramétrica | *Cómo* se comporta: `identity` es la única implementación de $A \to A$, y `swap`, la única de la suya |
+>
+> La lectura lógica solo necesita la primera fila, y el argumento del tipo vacío no usa nada más. La segunda fila es la que respalda lo que dijimos en la motivación, que `swap` admite una sola implementación, y Python y TypeScript no la garantizan, porque permiten preguntar a un valor por su tipo:
+>
+> ```python
+> def pick_by_type[A](x: A, y: A) -> A:
+>     if isinstance(x, int):
+>         return x
+>     return y
+> ```
+>
+> Pasa el verificador, y no es ni `pick_left` ni `pick_right`: con dos enteros devuelve el primero, y con dos cadenas, el segundo. Otros lenguajes se alejan más. Las plantillas (templates) de C++ son genéricas, pero el compilador comprueba por separado, para cada tipo concreto con el que se usan, todo lo que en el cuerpo depende de ese tipo, y el cuerpo puede consultarlo y hacer una cosa distinta en cada caso. Allí no se cumple ninguna de las dos filas, y la firma de una plantilla dice muy poco de lo que hace. En este libro no necesitaremos la parametricidad: a partir de aquí nos importará si un tipo tiene habitantes, no cuántos.
 
 ## 1.5 Primera señal de alarma
 
-La proposición anterior llevaba una condición sospechosa: «sin usar ninguno de los recursos que veremos en la sección 1.5». Ha llegado el momento de verlos, porque sin esa condición es falsa.
+La proposición anterior llevaba una condición sospechosa: «sin usar ninguna de las vías de escape de las que hablaremos en la sección 1.5». Ha llegado el momento de verlas, porque sin esa condición es falsa.
 
 Dijimos que la conversa no se puede implementar. Sin embargo, mypy, pyright y tsc aceptan sin una sola queja el código siguiente:
 
@@ -523,7 +584,29 @@ Si leemos estos programas con el diccionario de la sección 1.3, las «demostrac
 
 Nadie aceptaría esos argumentos, y sin embargo los verificadores aceptan los programas. Peor aún: los dos trucos no dependen en nada de la firma. Con `raise` o con una llamada recursiva a uno mismo se puede «implementar» *cualquier* firma, es decir, «demostrar» cualquier enunciado, verdadero o falso.
 
-Compara ahora con `never_returns`, de la sección 1.2. Aquella función tampoco devolvía nunca, pero lo declaraba en su tipo: `-> Never`. Las de esta sección hacen lo mismo y lo ocultan tras un tipo de retorno que parece prometer un valor. Los dos lenguajes permiten que cualquier función, sea cual sea su tipo, se comporte como si su tipo de retorno fuera vacío.
+### La firma que lo implementa todo
+
+Los dos trucos sirven igual para la firma de la motivación:
+
+```typescript
+function impossibleThrow<A, B>(a: A): B {
+  throw new Error("no sé fabricar un B");
+}
+```
+
+Y quien tiene esta función no necesita ningún otro truco. Para «implementar» una firma cualquiera le basta con pasarle lo que tenga a mano y dejar que el verificador elija el tipo del resultado:
+
+```typescript
+function converseFromImpossible<A, B>(f: (a: A) => B): (b: B) => A {
+  return impossibleThrow(f);
+}
+```
+
+`tsc` lo acepta: como resultado de `impossibleThrow` toma el tipo que hace falta devolver, y lo mismo haría con cualquier otro. También con el vacío: la llamada `impossibleThrow<null, never>(null)`, la que en la sección 1.4 mostraba que `impossible` no podía existir, pasa el verificador con el tipo `never`.
+
+> **Nuevo concepto (La firma que no debe tener habitantes).** $A \to B$ es la piedra de toque de un lenguaje que quiera leerse como una lógica. Si esa firma tiene una implementación, todas la tienen, y que un programa pase el verificador deja de decir nada sobre su tipo. Un lenguaje solo sirve para demostrar si en él `impossible` no se puede escribir.
+
+Python y TypeScript no pasan la prueba. Compara ahora con `never_returns`, de la sección 1.2. Aquella función tampoco devolvía nunca, pero lo declaraba en su tipo: `-> Never`. Las de esta sección hacen lo mismo y lo ocultan tras un tipo de retorno que parece prometer un valor. Los dos lenguajes permiten que cualquier función, sea cual sea su tipo, se comporte como si su tipo de retorno fuera vacío.
 
 Hay más agujeros, que examinaremos uno por uno en el [capítulo 4](04-la-correspondencia.md): el tipo `Any` de Python y `any` de TypeScript, que desactivan la comprobación; las conversiones forzadas de tipo; los valores `None`, `null` y `undefined` colándose donde no se esperan; y los comentarios que mandan callar al verificador. El ejercicio 1.7 te invita a encontrar alguno por tu cuenta.
 
@@ -535,7 +618,7 @@ Hay más agujeros, que examinaremos uno por uno en el [capítulo 4](04-la-corres
 - toda función devuelva un resultado en todos los casos, sin excepciones ni casos olvidados;
 - no haya manera de desactivar el verificador.
 
-Un lenguaje así se llama *total*, y definiremos el término con precisión más adelante. En un lenguaje total, que un programa tenga un tipo sí garantiza que ese tipo está habitado, y la lectura lógica deja de ser una analogía. Lean es un lenguaje de ese tipo en todo lo que cuenta como demostración (las pocas salidas que ofrece para programar, que veremos en la Parte II, quedan marcadas y no sirven para demostrar nada), y buena parte de sus decisiones de diseño, que irás conociendo a partir de la Parte II, existen exactamente para cerrar los agujeros de esta sección.
+Un lenguaje así se llama *total*, y definiremos el término con precisión más adelante. En un lenguaje total, que un programa tenga un tipo sí garantiza que ese tipo está habitado, `impossible` no se puede escribir, y la lectura lógica deja de ser una analogía. Lean es un lenguaje de ese tipo en todo lo que cuenta como demostración (las pocas salidas que ofrece para programar, que veremos en la Parte II, quedan marcadas y no sirven para demostrar nada), y buena parte de sus decisiones de diseño, que irás conociendo a partir de la Parte II, existen exactamente para cerrar los agujeros de esta sección.
 
 Mientras tanto, durante la Parte I seguiremos usando Python y TypeScript bajo un pacto de caballeros: **no hacer trampas**. Nada de excepciones, nada de recursión que no termine, nada de vías de escape. Con ese pacto, lo que diremos será correcto; y cuando haga falta romperlo para enseñar algo, lo avisaremos.
 
@@ -617,15 +700,35 @@ def n_times[A](n: int, f: Callable[[A], A], a: A) -> A:
     raise NotImplementedError
 ```
 
+**Ejercicio 1.9 (★★★).** La firma $A \to B$, por los dos lados. La plantilla de TypeScript incluye `impossibleThrow`, la «implementación» tramposa de la sección 1.5.
+
+1. Usando `impossibleThrow` como única trampa, sin ningún `throw` ni recursión tuyos, «implementa» estas dos firmas:
+
+   ```typescript
+   function pairFromNothing<A, B>(a: A): [A, B] {
+     throw new Error("por hacer");
+   }
+
+   function conclusionForFree<A, B>(f: (a: A) => B): B {
+     throw new Error("por hacer");
+   }
+   ```
+
+2. Sus enunciados son los apartados 2 y 3 del ejercicio 1.3, y ninguno es una tautología. Aplica a cada firma el argumento del tipo vacío: elige para `A` y para `B` uno de los tipos `null` y `never`, de modo que una implementación honrada tuviera que entregar un habitante de `never`. Compara tu elección con la fila que hacía falso el enunciado.
+3. En sentido contrario: escribe, sin trampas, una función `fromNever` que reciba un `never` y devuelva un `string` (en Python, `from_never`, de `Never` en `str`). ¿Por qué la acepta el verificador? ¿Por qué no es una trampa, si promete una cadena y no fabrica ninguna?
+
 ## Resumen
 
 - Un habitante de un tipo es un valor de ese tipo. Un tipo está habitado si tiene al menos uno, y es vacío si no tiene ninguno. `Never` en Python y `never` en TypeScript son tipos vacíos.
 - Los tipos de función también se habitan: preguntar si una firma se puede implementar es preguntar si su tipo está habitado.
 - Una función genérica es una única definición que sirve para todos los valores de sus parámetros de tipo. Cuanto más general es la firma, menos libertad deja a la implementación.
 - La firma de una función genérica se puede leer como un enunciado de lógica proposicional (pares como «y», funciones como «implica») y su cuerpo, como una demostración. `swap` demuestra la conmutatividad de la conjunción; `compose`, la transitividad de la implicación.
-- Con funciones que siempre terminan y devuelven un resultado, si una firma está habitada, su enunciado es una tautología. Por eso la conversa, $(A \to B) \to (B \to A)$, no se puede implementar.
+- Con funciones que siempre terminan y devuelven un resultado, si una firma está habitada, su enunciado es una tautología. Por eso $A \to B$ y la conversa, $(A \to B) \to (B \to A)$, no se pueden implementar.
+- El argumento del tipo vacío lo muestra caso a caso: se eligen los parámetros de tipo, habitados o vacíos según la fila que hace falso el enunciado, de modo que la implementación tendría que entregar un habitante de un tipo vacío.
 - El recíproco es falso: hay tautologías sin programa. Es la primera pista de que la lógica de los programas no es la de las tablas de verdad.
 - Python y TypeScript permiten «implementar» cualquier firma lanzando una excepción o no terminando. Vistos como lógicas, demuestran cualquier cosa. Tomarse en serio la idea exige un lenguaje total, y Lean lo es.
+- $A \to B$ es la piedra de toque: quien puede implementarla puede implementar cualquier firma. Un lenguaje solo sirve para demostrar si en él `impossible` no se puede escribir.
+- Que una firma esté habitada depende de la totalidad. Que además determine el comportamiento de la función, como en `swap`, depende de otra propiedad, la parametricidad, que este libro no necesita.
 - Por ahora todo esto es una analogía. Los capítulos 2 a 4 la convierten en un resultado preciso: la correspondencia de Curry-Howard.
 
 ## Conceptos introducidos
@@ -636,7 +739,10 @@ def n_times[A](n: int, f: Callable[[A], A], a: A) -> A:
 - Tipos de tupla `tuple[A, B]` y `[A, B]`; tipos de función `Callable[[A], B]` y `(a: A) => B`; notaciones $A \times B$ y $A \to B$ (secciones 1.1 y 1.2)
 - Firma como enunciado; evidencia; diccionario provisional: par ↔ conjunción, función ↔ implicación (sección 1.3)
 - `swap`, `first`, `identity`, `compose` (secciones 1.1 y 1.3)
-- Falacia de la conversa, `converse`, como ejemplo de firma sin habitantes (sección 1.4)
+- `impossible`, de firma $A \to B$, y la falacia de la conversa, `converse`, como ejemplos de firmas sin habitantes (motivación y sección 1.4)
+- El argumento del tipo vacío; relación con la fila de la tabla de verdad que hace falso el enunciado (sección 1.4)
 - Relación entre firmas habitadas y tautologías, en un solo sentido (sección 1.4)
+- Genérico, total y paramétrico; parametricidad (parametricity), solo como «Para profundizar» (sección 1.4)
 - Trampas: `raise`/`throw` y recursión sin fin como «demostraciones» de cualquier enunciado; el pacto de no hacer trampas (sección 1.5)
+- $A \to B$ como piedra de toque: si `impossible` se puede escribir, toda firma está habitada (sección 1.5)
 - Lenguaje total, de forma informal (sección 1.5)

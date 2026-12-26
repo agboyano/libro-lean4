@@ -1,5 +1,7 @@
 # Capítulo 24. Especificar y verificar funciones
 
+> **Dónde estamos.** Empieza la Parte VI, *Verificación de programas y lógica clásica* (capítulos 24 y 25). Aquí se recoge el fruto: se cumplen los deseos de la [introducción](00-introduccion.md), y se demuestra que una ordenación ordena y que un compilador conserva el significado de lo que compila. El final de este capítulo y el capítulo 25 hacen inventario de lo que hay que dar por bueno para creer un teorema de Lean, que es la tercera condición del mapa, y abren la puerta a la lógica clásica.
+
 ## Objetivos de aprendizaje
 
 Al terminar este capítulo sabrás:

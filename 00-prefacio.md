@@ -15,14 +15,17 @@ No se da por sabido nada más. El cálculo lambda, la deducción natural, la ló
 
 ## Cómo leerlo
 
-En orden. Cada capítulo usa solo lo que se ha explicado en los anteriores, y está escrito para que no haga falta consultar nada fuera del libro. Todos los capítulos tienen la misma forma: objetivos, prerrequisitos, una pregunta que motiva el capítulo, el desarrollo, ejercicios, un resumen y la lista de conceptos nuevos.
+Empieza por la [introducción](00-introduccion.md). Es breve, y da el mapa: qué problema resuelve Lean, qué tres condiciones tiene que cumplir un lenguaje para resolverlo y qué parte del libro se ocupa de cada una. El primer capítulo de cada parte empieza con una nota, «Dónde estamos», que sitúa esa parte en el mapa.
+
+Después, en orden. Cada capítulo usa solo lo que se ha explicado en los anteriores, y está escrito para que no haga falta consultar nada fuera del libro. Todos los capítulos tienen la misma forma: objetivos, prerrequisitos, una pregunta que motiva el capítulo, el desarrollo, ejercicios, un resumen y la lista de conceptos nuevos.
 
 Con el teclado delante. Los ejemplos son cortos a propósito: se aprende mucho más tecleándolos, cambiándolos y leyendo los mensajes de error que leyéndolos. Los ejercicios van marcados con una, dos o tres estrellas (★, ★★, ★★★) según su dificultad, y todos tienen solución en el Apéndice F, en un archivo por capítulo.
 
-El libro tiene siete partes:
+El libro tiene una introducción y siete partes:
 
 | Parte | Capítulos | Contenido |
 |---|---|---|
+| — | Introducción | El problema, el mapa del libro y para qué sirve Lean |
 | I | 1–5 | La correspondencia de Curry-Howard, con Python y TypeScript; todavía sin Lean |
 | II | 6–13 | Lean como lenguaje de programación |
 | III | 14–18 | Lean como lógica: proposiciones, y pruebas escritas como programas |
@@ -31,7 +34,7 @@ El libro tiene siete partes:
 | VI | 24–25 | Verificación de programas y lógica clásica |
 | VII | 26–27 | Mathlib, la gran biblioteca matemática de Lean, y cómo seguir |
 
-La Parte I no contiene código Lean. Es deliberado: la idea central se entiende mejor en lenguajes que ya conoces, y entender también por qué en ellos *falla* es la mejor explicación de por qué Lean está diseñado como está.
+La Parte I no contiene código Lean (la introducción enseña tres fragmentos, solo para que veas adónde vamos). Es deliberado: la idea central se entiende mejor en lenguajes que ya conoces, y entender también por qué en ellos *falla* es la mejor explicación de por qué Lean está diseñado como está.
 
 ## Versión de Lean
 
@@ -70,6 +73,8 @@ Los pasajes destacados llevan una etiqueta que indica qué son:
 > **Nuevo concepto.** Una idea que conviene retener porque reaparecerá a menudo.
 
 > **Para profundizar.** Material opcional. Puedes saltártelo sin perder el hilo.
+
+> **Dónde estamos.** Al principio de cada parte: qué lugar ocupa en el mapa de la introducción y qué sabrás hacer al terminarla.
 
 ## El código del libro
 
